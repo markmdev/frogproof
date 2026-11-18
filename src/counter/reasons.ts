@@ -27,6 +27,7 @@ export type ReasonValues = {
   'stretch-in-group': NoValues;
   'rounds-not-known': NoValues;
   'row-never-read': { row: number };
+  'range-backwards': { from: number; to: number };
   'repeat-reaches': NoValues;
   'not-notation': NoValues;
 };

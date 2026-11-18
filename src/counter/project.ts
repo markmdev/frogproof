@@ -23,7 +23,7 @@ export type SizeLine =
   | { kind: 'skipped' }
   | { kind: 'mismatch'; found: number; sizes: number; starts: boolean }
   | { kind: 'start'; count: number | null; stated: number | null }
-  | { kind: 'row'; numbers: number[]; times: number; body: SizeBody; stated: number | null; backwards?: number }
+  | { kind: 'row'; numbers: number[]; times: number; body: SizeBody; stated: number | null; backwards?: { from: number; to: number } }
   | { kind: 'repeat'; lines: number; more: number; stated: number | null }
   | { kind: 'count'; says: number | null; half: number | null }
   | { kind: 'setAside'; n: number }
@@ -186,7 +186,7 @@ export function projectLine(line: Line, i: number, issue: ListLengthIssue | null
     case 'Rows': {
       const numbers = range(line.from, line.to);
       const row = projectRow(line, numbers, numbers.length, i);
-      return line.from > line.to ? { ...row, backwards: line.from } : row;
+      return line.from > line.to ? { ...row, backwards: { from: line.from, to: line.to } } : row;
     }
     case 'NextRow':
       return projectRow(line, [], 1, i);

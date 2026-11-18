@@ -41,6 +41,7 @@ const wordings: [string, Record<string, number | string>, string][] = [
     'the repeat changes the count each time, and how many times it is worked is not known',
   ],
   ['row-never-read', { row: 7 }, 'row 7 is not written out before this line'],
+  ['range-backwards', { from: 7, to: 4 }, 'rows 7 to 4 run backwards, so this line was not counted'],
   ['repeat-reaches', {}, 'it repeats a line that could not be followed'],
   ['not-notation', {}, 'this line could not be read'],
 ];
@@ -131,6 +132,7 @@ const numberKeys: Record<ReasonCode, string[]> = {
   'stretch-in-group': [],
   'rounds-not-known': [],
   'row-never-read': ['row'],
+  'range-backwards': ['from', 'to'],
   'repeat-reaches': [],
   'not-notation': [],
 };

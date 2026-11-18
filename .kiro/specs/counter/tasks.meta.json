@@ -62,7 +62,7 @@
     },
     "9.2 Write property test: messages use knitters' words, only the reason's numbers, and the singular for 1": {
       "status": "passed",
-      "lastRunTimestamp": 1795042808196
+      "lastRunTimestamp": 1795043606549
     }
   },
   "executionHistory": {
@@ -440,6 +440,34 @@
         "executionId": "cde51e9a-3d34-4344-b34f-9c070b0d5bc9",
         "chatSessionId": "sess_49145b1c-de67-40b9-bcb5-c33bbe2a5a85",
         "timestamp": 1795042866470
+      }
+    ],
+    "11.1 Implement the scoring rules": [
+      {
+        "executionId": "538638ff-c24e-4662-8c88-0f89883dbbf2",
+        "chatSessionId": "sess_6fd0bdf9-3aac-4225-b397-61eedaa613dd",
+        "timestamp": 1795043410341
+      }
+    ],
+    "11.2 Implement the score command": [
+      {
+        "executionId": "538638ff-c24e-4662-8c88-0f89883dbbf2",
+        "chatSessionId": "sess_6fd0bdf9-3aac-4225-b397-61eedaa613dd",
+        "timestamp": 1795043639590
+      }
+    ],
+    "11.3 Write unit tests for the scoring rules": [
+      {
+        "executionId": "538638ff-c24e-4662-8c88-0f89883dbbf2",
+        "chatSessionId": "sess_6fd0bdf9-3aac-4225-b397-61eedaa613dd",
+        "timestamp": 1795043639596
+      }
+    ],
+    "11. `npm run score`": [
+      {
+        "executionId": "538638ff-c24e-4662-8c88-0f89883dbbf2",
+        "chatSessionId": "sess_6fd0bdf9-3aac-4225-b397-61eedaa613dd",
+        "timestamp": 1795043773569
       }
     ]
   }

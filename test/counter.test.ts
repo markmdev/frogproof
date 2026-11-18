@@ -537,18 +537,23 @@ test('a row worked 0 times does nothing and, without a stated count, has no colo
   ]);
 });
 
-test('a Rows line whose range runs backwards is grey row-never-read with its first number', () => {
+test('a Rows line whose range runs backwards is grey range-backwards with its two numbers', () => {
   const results = counted('Cast on 10 stitches\nRows 7-4: k to end\nNext row: repeat row 7');
   assert.deepEqual(results.slice(1), [
-    coloured('grey', null, 'row-never-read', { row: 7 }),
+    coloured('grey', null, 'range-backwards', { from: 7, to: 4 }),
     coloured('grey', null, 'row-never-read', { row: 7 }),
   ]);
+});
+
+test('a row reference whose range runs backwards is grey range-backwards with its two numbers', () => {
+  const results = counted(`${twoRows}\nNext row: repeat rows 2-1 (10 sts)\nNext row: k10`);
+  assert.deepEqual(results.slice(3), [coloured('grey', 10, 'range-backwards', { from: 2, to: 1 }), green(10)]);
 });
 
 test('a backwards Rows line with a stated count keeps that count and sets unread doubt', () => {
   const results = counted('Cast on 10 stitches\nRows 7-4: k to end (24 sts)\nNext row: k30');
   assert.deepEqual(results.slice(1), [
-    coloured('grey', 24, 'row-never-read', { row: 7 }),
+    coloured('grey', 24, 'range-backwards', { from: 7, to: 4 }),
     {
       worked: true,
       colour: 'grey',

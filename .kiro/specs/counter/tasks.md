@@ -388,8 +388,8 @@ design says.
 - [x] 10. Checkpoint: before the commands
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
-- [ ] 11. `npm run score`
-  - [ ] 11.1 Implement the scoring rules
+- [x] 11. `npm run score`
+  - [x] 11.1 Implement the scoring rules
     - Create `src/score/score.ts` with `Hit`, `Expected`, `PatternScore`, `parseExpected(json, file)` (throws with
       the file and what is wrong when `title` or `sizes` is missing, or, for `small/` and `garments/`, `hits` or its
       `part`, `lines`, `sizes`, `corrected`), `isHit` (the two rules of `sets/README.md` literally: some entry and
@@ -399,7 +399,7 @@ design says.
     - No pattern-specific logic
     - _Requirements: 19.2, 19.3, 19.4, 19.5_
 
-  - [ ] 11.2 Implement the score command
+  - [x] 11.2 Implement the score command
     - Create `src/cli/score.ts`: read every pattern folder of `sets/small`, `sets/garments` (`original.txt`,
       `corrected.txt`, `expected.json`) and `sets/clean` (`reading.txt`, `expected.json`) in folder-name order,
       for reading only; run `check`; print `formatScore`; exit 0 whatever the score; on a file that cannot be read,
@@ -407,7 +407,7 @@ design says.
       printed to stdout
     - _Requirements: 19.1, 19.4, 19.6_
 
-  - [ ]* 11.3 Write unit tests for the scoring rules
+  - [x]* 11.3 Write unit tests for the scoring rules
     - Create `test/score.test.ts`: `isHit` on hand-made `Result`s (a hit; an earlier false red inside `part` making a
       later right red a miss; a red outside `part` ignored; a corrected line still red; `sizes` as `"all"` and as a
       list; two entries where only the second hits); `hasRed`; `parseExpected` on the real shapes and broken ones;

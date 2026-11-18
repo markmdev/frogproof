@@ -72,6 +72,8 @@ function words(code: string, values: Values): string {
       return 'the repeat changes the count each time, and how many times it is worked is not known';
     case 'row-never-read':
       return `row ${values.row} is not written out before this line`;
+    case 'range-backwards':
+      return `rows ${values.from} to ${values.to} run backwards, so this line was not counted`;
     case 'repeat-reaches':
       return 'it repeats a line that could not be followed';
     case 'not-notation':

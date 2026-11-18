@@ -363,6 +363,8 @@ sections 3, 5, 6 and 7. "Grey" always forgets the other count (section 7). "Unre
 **A row line** is worked as a list of bodies, one per time:
 
 - `Row n: body` once; `Rows a-b: body` once per number; `Next row: body` once; `Next row xK: body` K times.
+- **A range that runs backwards** (`Rows 7-4:`, or a body `repeat rows 7-4`): unreadable, grey `range-backwards`
+  with from and to as written; the line's own range is looked at first. Nothing is remembered under its numbers.
 - **A row worked 0 times** (K = 0, written `x0` or `-`) works no body and does nothing: the count stays. If the
   line states a count in this size it is compared by section 7; if not, the line has no colour
   (`{ worked: true, colour: null }`). The reach gets an entry that does nothing. Its body is not looked at.
@@ -683,6 +685,7 @@ Every red or grey outcome carries a code and the numbers that go into its messag
 | `stretch-in-group` | | a repeat holds a part that runs to the end |
 | `rounds-not-known` | | the repeat changes the count each time, and how many times it is worked is not known |
 | `row-never-read` | row | row {row} is not written out before this line |
+| `range-backwards` | from, to | rows {from} to {to} run backwards, so this line was not counted |
 | `repeat-reaches` | | it repeats a line that could not be followed |
 | `not-notation` | | this line could not be read |
 

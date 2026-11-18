@@ -120,9 +120,11 @@ function afterWork(state: SizeState, work: Work, stated: number | null, line: nu
 }
 
 type Rows = SizeState['rows'];
-type Resolved = { bodies: SizeElement[][]; remembered: [number, SizeElement[][]][] } | { missing: number };
+type Resolved = { bodies: SizeElement[][]; remembered: [number, SizeElement[][]][] } | { reason: Reason };
 
 const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+
+const backwards = (from: number, to: number): Reason => ({ code: 'range-backwards', values: { from, to } });
 
 function resolveRow(rows: Rows, line: RowLine): Resolved {
   const body = line.body;
@@ -132,9 +134,10 @@ function resolveRow(rows: Rows, line: RowLine): Resolved {
       remembered: line.numbers.map((n) => [n, [body.elements]]),
     };
   }
+  if (body.from > body.to) return { reason: backwards(body.from, body.to) };
   const named = range(body.from, body.to);
-  const missing = named.length === 0 ? body.from : named.find((n) => !rows.has(n));
-  if (missing !== undefined) return { missing };
+  const missing = named.find((n) => !rows.has(n));
+  if (missing !== undefined) return { reason: { code: 'row-never-read', values: { row: missing } } };
   const worked = Array.from({ length: Math.max(line.times, named.length) }, (_, j) => named[j % named.length]);
   const bodiesOf = (rs: number[]): SizeElement[][] => rs.flatMap((r) => rows.get(r) ?? []);
   const last = line.numbers.length - 1;
@@ -200,7 +203,7 @@ function workRow(state: SizeState, bodies: SizeElement[][], stated: number | nul
 
 function stepRow(state: SizeState, line: RowLine, lineNumber: number): Step {
   if (line.backwards !== undefined) {
-    const reason: Reason = { code: 'row-never-read', values: { row: line.backwards } };
+    const reason = backwards(line.backwards.from, line.backwards.to);
     return withReach(unreadable(state, reason, line.stated), { kind: 'block' });
   }
   if (line.times === 0) {
@@ -208,9 +211,8 @@ function stepRow(state: SizeState, line: RowLine, lineNumber: number): Step {
     return withReach(step, { kind: 'nothing' });
   }
   const resolved = resolveRow(state.rows, line);
-  if ('missing' in resolved) {
-    const reason: Reason = { code: 'row-never-read', values: { row: resolved.missing } };
-    return withReach(unreadable(state, reason, line.stated), { kind: 'block' });
+  if ('reason' in resolved) {
+    return withReach(unreadable(state, resolved.reason, line.stated), { kind: 'block' });
   }
   const { step, tried, read } = workRow(state, resolved.bodies, line.stated, lineNumber);
   const rows = new Map([...state.rows, ...resolved.remembered]);
