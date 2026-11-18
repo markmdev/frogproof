@@ -199,6 +199,10 @@ function workRow(state: SizeState, bodies: SizeElement[][], stated: number | nul
 }
 
 function stepRow(state: SizeState, line: RowLine, lineNumber: number): Step {
+  if (line.backwards !== undefined) {
+    const reason: Reason = { code: 'row-never-read', values: { row: line.backwards } };
+    return withReach(unreadable(state, reason, line.stated), { kind: 'block' });
+  }
   if (line.times === 0) {
     const step = line.stated === null ? noColour(state) : statedOnRow(state, line.stated, state.count, lineNumber);
     return withReach(step, { kind: 'nothing' });

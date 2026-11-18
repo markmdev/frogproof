@@ -537,6 +537,27 @@ test('a row worked 0 times does nothing and, without a stated count, has no colo
   ]);
 });
 
+test('a Rows line whose range runs backwards is grey row-never-read with its first number', () => {
+  const results = counted('Cast on 10 stitches\nRows 7-4: k to end\nNext row: repeat row 7');
+  assert.deepEqual(results.slice(1), [
+    coloured('grey', null, 'row-never-read', { row: 7 }),
+    coloured('grey', null, 'row-never-read', { row: 7 }),
+  ]);
+});
+
+test('a backwards Rows line with a stated count keeps that count and sets unread doubt', () => {
+  const results = counted('Cast on 10 stitches\nRows 7-4: k to end (24 sts)\nNext row: k30');
+  assert.deepEqual(results.slice(1), [
+    coloured('grey', 24, 'row-never-read', { row: 7 }),
+    {
+      worked: true,
+      colour: 'grey',
+      count: null,
+      reason: { code: 'row-works', values: { works: 30, have: 24 }, doubt: 'unreadable' },
+    },
+  ]);
+});
+
 test('a Cast on with a list of the wrong length after numbered rows forgets them', () => {
   const results = everySize(`Sizes: 5\n${twoRows}\nCast on 18 (21) stitches\nNext row: repeat row 1`);
   assert.deepEqual(results[5], all(5, coloured('grey', null, 'row-never-read', { row: 1 })));

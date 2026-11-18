@@ -249,7 +249,7 @@ design says.
 - [x] 6. Checkpoint: rules 1 to 3 hold end to end
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
-- [ ] 7. Counter: the lines of sections 6 and 7
+- [x] 7. Counter: the lines of sections 6 and 7
   - [x] 7.1 Implement rows by number and rows worked again, with unit tests
     - In `src/counter/count-size.ts`: a row line as a list of bodies (`Row n` once, `Rows a-b` once per number,
       `Next row` once, `Next row xK` K times), each time on what the time before left, the first wrong or unreadable
@@ -367,8 +367,8 @@ design says.
 - [x] 8. Checkpoint: the counter is complete
   - Ensure all tests pass (`npm test`), including the section 9 worked example; ask the user if questions arise.
 
-- [ ] 9. Messages
-  - [ ] 9.1 Implement the messages with unit tests
+- [x] 9. Messages
+  - [x] 9.1 Implement the messages with unit tests
     - Create `src/messages.ts` exporting `message(code, values)` (one `switch` over the codes of the design's
       Reasons table, wordings exactly as given; the doubt ending ", but a chart came before", ", but a divided row
       came before", ", but a line that could not be read came before" when `values.doubt` is set; an unknown code
@@ -378,14 +378,14 @@ design says.
       thrown error for an unknown code
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6_
 
-  - [ ]* 9.2 Write property test: messages use knitters' words, only the reason's numbers, and the singular for 1
+  - [x]* 9.2 Write property test: messages use knitters' words, only the reason's numbers, and the singular for 1
     - In `test/messages.test.ts`: any code with any non-negative numbers and any doubt gives a non-empty string
       without "token", "parse", "node", "state", "notation", with only the passed numbers, and without "1 stitches",
       "1 sizes", "are 1" or "1 are"; any non-code string throws
     - **Property 14: Messages use knitters' words, only the reason's numbers, and the singular for 1**
     - **Validates: Requirements 18.4, 18.5, 18.6**
 
-- [ ] 10. Checkpoint: before the commands
+- [x] 10. Checkpoint: before the commands
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
 - [ ] 11. `npm run score`

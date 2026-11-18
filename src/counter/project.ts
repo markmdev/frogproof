@@ -23,7 +23,7 @@ export type SizeLine =
   | { kind: 'skipped' }
   | { kind: 'mismatch'; found: number; sizes: number; starts: boolean }
   | { kind: 'start'; count: number | null; stated: number | null }
-  | { kind: 'row'; numbers: number[]; times: number; body: SizeBody; stated: number | null }
+  | { kind: 'row'; numbers: number[]; times: number; body: SizeBody; stated: number | null; backwards?: number }
   | { kind: 'repeat'; lines: number; more: number; stated: number | null }
   | { kind: 'count'; says: number | null; half: number | null }
   | { kind: 'setAside'; n: number }
@@ -158,7 +158,7 @@ const startsPiece = (line: Line): boolean =>
 
 type RowLine = { body: Body; stated?: PerSize };
 
-const projectRow = (line: RowLine, numbers: number[], times: number, i: number): SizeLine => ({
+const projectRow = (line: RowLine, numbers: number[], times: number, i: number): Extract<SizeLine, { kind: 'row' }> => ({
   kind: 'row',
   numbers,
   times,
@@ -185,7 +185,8 @@ export function projectLine(line: Line, i: number, issue: ListLengthIssue | null
       return projectRow(line, [line.number], 1, i);
     case 'Rows': {
       const numbers = range(line.from, line.to);
-      return projectRow(line, numbers, numbers.length, i);
+      const row = projectRow(line, numbers, numbers.length, i);
+      return line.from > line.to ? { ...row, backwards: line.from } : row;
     }
     case 'NextRow':
       return projectRow(line, [], 1, i);
