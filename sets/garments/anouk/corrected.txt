@@ -1,0 +1,105 @@
+Sizes: 4
+Note: Front and Back Skirt
+Cast on 69 (71, 75, 79) stitches
+Rows 1-5: (k1, p1) to last 1 sts, k1
+Row 6: k1, p1, k1, p to last 3 sts, k1, p1, k1
+Row 7: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (67 (69, 73, 77) sts)
+Row 8: k1, p1, k1, p to last 3 sts, k1, p1, k1
+Row 9: k1, p1, k1, p1, k to last 4 sts, p1, k1, p1, k1
+Unclear: Repeat rows 8 and 9 until …
+Sizes 1 only: Row 11: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 1 only: Row 17: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 1 only: Row 23: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 1 only: Row 29: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 1 only: Row 35: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 1 only: Row 41: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (55 sts)
+Sizes 2 only: Row 13: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 2 only: Row 19: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 2 only: Row 25: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 2 only: Row 33: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 2 only: Row 41: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 2 only: Row 49: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (57 sts)
+Sizes 3 only: Row 13: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 3 only: Row 19: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 3 only: Row 25: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 3 only: Row 33: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 3 only: Row 41: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 3 only: Row 49: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (61 sts)
+Sizes 4 only: Row 13: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 21: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 29: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 37: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 45: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 53: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 61: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1
+Sizes 4 only: Row 69: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (61 sts)
+Note: Front and Back Bodice
+Sizes 1 only: Next row: k1, p1, k1, p1, k1, (ssk, k2) x5, ssk, k1, k2tog, (k2, k2tog) x5, k1, k1, p1, k1, p1 (43 sts)
+Sizes 1 only: Next row x4: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (35 sts)
+Sizes 1 only: Work even: Cont even in patt as established …
+Sizes 2 only: Next row: k1, p1, k1, p1, k1, (ssk, k2) x6, k1, k2tog, (k2, k2tog) x5, k1, k1, p1, k1, p1 (45 sts)
+Sizes 2 only: Next row x5: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (35 sts)
+Sizes 2 only: Work even: Cont even in patt as established …
+Sizes 3 only: Next row: k1, p1, k1, p1, (k2, ssk) x6, k3, (k2tog, k2) x6, k1, k1, p1, k1, p1 (49 sts)
+Sizes 3 only: Next row x5: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (39 sts)
+Sizes 3 only: Work even: Cont even in patt as established …
+Sizes 4 only: Next row: k1, p1, k1, p1, (k2, ssk) x6, k3, (k2tog, k2) x6, k1, k1, p1, k1, p1 (49 sts)
+Sizes 4 only: Next row x5: k1, p1, k1, p1, k1, ssk, k to last 7 sts, k2tog, k1, p1, k1, p1, k1 (39 sts)
+Sizes 4 only: Work even: Cont even in patt as established …
+Note: Neck Shaping
+Next row: hold13 (13, 15, 15), bo9, k to end
+Work even: Turn and work 1 row even.
+Next row: bo3, k to end
+Work even: Work 1 row even.
+Next row: bo2 (2, 3, 3), k to end
+Work even: Work 1 row even.
+Next row: bo2, k to end
+Work even: Work 1 row even.
+Next row: bo1, k to end
+Work even: Work 1 row even.
+Start with 13 (13, 15, 15) stitches
+Unclear: Rejoin yarn and rep neck shaping …
+Note: Left Front Shoulder (all sizes)
+Start with unknown stitches
+Next row: k to last 4 sts, k1, p1, k1, p1
+Next row: k1, p1, k1, p1, p to end
+Next row: k to last 4 sts, k1, p1, k1, p1
+Next row: k1, p1, k1, p1, p to end
+Work even: Place all sts on holder.
+Note: Right Front Shoulder (all sizes)
+Start with unknown stitches
+Next row: k1, p1, k1, p1, yo, k2tog
+Next row: k to end
+Next row: k to end
+Work even: BO in patt.
+Note: Left Back Shoulder (all sizes)
+Start with unknown stitches
+Next row: k1, p1, k1, p1, k to end
+Next row: k to end
+Next row: k to end
+Work even: BO in patt.
+Note: Right Back Shoulder (all sizes)
+Start with unknown stitches
+Next row: k1, p1, k1, p1, k to end
+Next row: p to last 4 sts, k1, p1, k1, p1
+Next row: k1, p1, k1, p1, k to end
+Next row: p to last 4 sts, k1, p1, k1, p1
+Work even: Place all sts on holder.
+Note: Pockets
+Chart: Knit 1 pocket according to chart.
+Chart: Knit flower on second pocket as …
+Note: Side tabs. You can choose tabs …
+Note: Side tabs with one buttonhole
+Cast on 5 stitches
+Work even: Work even in seed st until …
+Next row: k1, p1, yo, p2tog, k1
+Work even: Work 4 rows even in patt.
+Work even: BO in patt.
+Note: Side tabs with two buttonholes (To …
+Cast on 5 stitches
+Work even: Work even in seed st until …
+Next row: k1, p1, yo, p2tog, k1
+Work even: Work 4 rows even in patt.
+Next row: k1, p1, yo, p2tog, k1
+Work even: Work 4 rows even in patt.
+Work even: BO in patt.

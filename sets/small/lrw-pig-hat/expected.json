@@ -1,0 +1,22 @@
+{
+  "title": "Little Pig Hat",
+  "by": "Little Red Window",
+  "source": "https://littleredwindow.com/little-pig-hat-knitting-pattern/",
+  "correction": "Outer ear row 9: p3tog should be p2tog.",
+  "hits": [
+    {
+      "part": [
+        19,
+        30
+      ],
+      "lines": [
+        23
+      ],
+      "sizes": "all",
+      "corrected": [
+        25
+      ]
+    }
+  ],
+  "sizes": 1
+}

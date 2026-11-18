@@ -1,0 +1,22 @@
+{
+  "title": "Christmas Elf Hat",
+  "by": "Little Red Window",
+  "source": "https://littleredwindow.com/christmas-elf-hat-knitting-pattern/",
+  "correction": "The last brim row: k3tog should be k2tog.",
+  "hits": [
+    {
+      "part": [
+        25,
+        33
+      ],
+      "lines": [
+        32
+      ],
+      "sizes": "all",
+      "corrected": [
+        32
+      ]
+    }
+  ],
+  "sizes": 1
+}

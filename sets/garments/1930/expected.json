@@ -1,0 +1,44 @@
+{
+  "title": "1930",
+  "source": "https://knitty.com/ISSUEsummer04/PATT1930.html",
+  "correction": "One \"Dec 3, k to end\" should be \"Dec 13, k to end\".",
+  "hits": [
+    {
+      "part": [
+        24,
+        53
+      ],
+      "lines": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "sizes": "all",
+      "corrected": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 5
+}

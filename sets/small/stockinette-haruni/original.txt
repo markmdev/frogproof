@@ -1,0 +1,44 @@
+Sizes: 1
+Note: Set Up
+Cast on 3 stitches
+Next row: sl1, k2
+Repeat the last 1 lines 5 more times
+Unclear: After the 6th row, rotate your …
+Count: 9 sts
+Next row: sl1, k2, p3, k3
+Note: Stockinette Body
+Row 1: sl1, k2, yo, k to center st, yo, k1, yo, k to last 3 sts, yo, k3
+Row 2: sl1, k2, kfb, p to last 4 sts, kfb, k3
+Unclear: Repeat these 2 rows until you …
+Count: 249 sts
+Unclear: If you would like to adjust …
+Note: Chart A — Directions
+Row 1: sl1, k2, (yo, k1, yo, ssk, k15, k2tog) to 1 st before center st, yo, k1, yo, k1, (yo, k1, yo, ssk, k15, k2tog) to last 4 sts, yo, k1, yo, k3 (253 sts)
+Row 2: sl1, k2, p to last 3 sts, k3
+Row 3: sl1, k2, (yo, k1, yo, k1, yo, k1, yo, ssk, k13, k2tog) to 3 sts before center st, yo, k1, yo, k1, yo, k1, yo, k1, (yo, k1, yo, k1, yo, k1, yo, ssk, k13, k2tog) to last 6 sts, yo, k1, yo, k1, yo, k1, yo, k3 (285 sts)
+Row 4: sl1, k2, p to last 3 sts, k3
+Row 5: sl1, k2, (yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, ssk, k11, k2tog) to 7 sts before center st, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, (yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, ssk, k11, k2tog) to last 10 sts, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k1, yo, k3 (373 sts)
+Row 6: sl1, k2, p to last 3 sts, k3
+Row 7: sl1, k2, (yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k1, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, ssk, k9, k2tog) to 15 sts before center st, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k1, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k1, (yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k1, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, ssk, k9, k2tog) to last 18 sts, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k1, yo, k2tog, k1, yo, k1, yo, k1, ssk, yo, k3 (405 sts)
+Row 8: sl1, k2, p to last 3 sts, k3
+Row 9: sl1, k2, (yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k1, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, ssk, k7, k2tog) to 19 sts before center st, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k1, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k1, (yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k1, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, ssk, k7, k2tog) to last 22 sts, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k1, yo, k2tog, k2, yo, k1, yo, k2, ssk, yo, k3 (437 sts)
+Row 10: sl1, k2, p to last 3 sts, k3
+Row 11: sl1, k2, (yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k1, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, ssk, k5, k2tog) to 23 sts before center st, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k1, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k1, (yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k1, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, ssk, k5, k2tog) to last 26 sts, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k1, yo, k2tog, k3, yo, k1, yo, k3, ssk, yo, k3 (469 sts)
+Row 12: sl1, k2, p to last 3 sts, k3
+Row 13: sl1, k2, (yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k1, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, ssk, k3, k2tog) to 27 sts before center st, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k1, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k1, (yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k1, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, ssk, k3, k2tog) to last 31 sts, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k1, yo, k2tog, k4, yo, k1, yo, k4, ssk, yo, k3 (501 sts)
+Row 14: sl1, k2, p to last 3 sts, k3
+Row 15: sl1, k2, (yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k1, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, ssk, k1, k2tog) to 31 sts before center st, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k1, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k1, (yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k1, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, ssk, k1, k2tog) to last 34 sts, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k1, yo, k2tog, k5, yo, k1, yo, k5, ssk, yo, k3 (533 sts)
+Row 16: sl1, k2, p to last 3 sts, k3
+Row 17: sl1, k1, ssk, yo, ssk, k11, k2tog, yo, k3, yo, ssk, k11, sk2p, yo, sk2p, yo, (sk2p, k11, k2tog, yo, k3, yo, ssk, k11, sk2p, yo, sk2p, yo) to 34 sts before center st, ssk, k11, k2tog, yo, k3, yo, ssk, k11, k2tog, yo, k3, yo, ssk, k11, k2tog, yo, k3, yo, ssk, k11, sk2p, yo, sk2p, yo, (sk2p, k11, k2tog, yo, k3, yo, ssk, k11, sk2p, yo, sk2p, yo) to last 38 sts, sk2p, k11, k2tog, yo, k3, yo, ssk, k11, k2tog, yo, k2tog, k2 (483 sts)
+Row 18: sl1, k2, p to last 3 sts, k3
+Row 19: sl1, k1, ssk, yo, (ssk, k9, (k2tog, yo) x2, k1, (yo, ssk) x2, k9, k2tog, yo, sk2p, yo) to 31 sts before marker, ssk, k9, (k2tog, yo) x2, k1, (yo, ssk) x2, k9, k2tog, yo, k2tog, yo, k1, yo, ssk, yo, (ssk, k9, (k2tog, yo) x2, k1, (yo, ssk) x2, k9, k2tog, yo, sk2p, yo) to last 35 sts, ssk, k9, (k2tog, yo) x2, k1, (yo, ssk) x2, k9, k2tog, yo, k2tog, k2 (456 sts)
+Row 20: sl1, k2, p to last 3 sts, k3
+Row 21: sl1, k1, ssk, yo, (ssk, k7, (k2tog, yo) x2, k3, (yo, ssk) x2, k7, k2tog, yo, sk2p, yo) to 29 sts before marker, ssk, k7, (k2tog, yo) x2, k3, (yo, ssk) x2, k7, k2tog, yo, k2tog, yo, k3, yo, ssk, yo, (ssk, k7, (k2tog, yo) x2, k3, (yo, ssk) x2, k7, k2tog, yo, sk2p, yo) to last 33 sts, ssk, k7, (k2tog, yo) x2, k3, (yo, ssk) x2, k7, k2tog, yo, k2tog, k2 (431 sts)
+Row 22: sl1, k2, p to last 3 sts, k3
+Row 23: sl1, k1, ssk, yo, (ssk, k5, (k2tog, yo) x3, k1, (yo, ssk) x3, k5, k2tog, yo, sk2p, yo) to 27 sts before marker, ssk, k5, (k2tog, yo) x3, k1, (yo, ssk) x3, k5, k2tog, (yo, k2tog) x2, yo, k1, (yo, ssk) x2, yo, (ssk, k5, (k2tog, yo) x3, k1, (yo, ssk) x3, k5, k2tog, yo, sk2p, yo) to last 31 sts, ssk, k5, (k2tog, yo) x3, k1, (yo, ssk) x3, k5, k2tog, yo, k2tog, k2 (405 sts)
+Row 24: sl1, k2, p to last 3 sts, k3
+Row 25: sl1, k1, ssk, yo, (ssk, k3, (k2tog, yo) x3, k3, (yo, ssk) x3, k3, k2tog, yo, sk2p, yo) to 25 sts before marker, ssk, k3, (k2tog, yo) x3, k1, (yo, ssk) x3, k3, k2tog, (yo, k2tog) x2, yo, k3, (yo, ssk) x2, yo, (ssk, k3, (k2tog, yo) x3, k3, (yo, ssk) x3, k3, k2tog, yo, sk2p, yo) to last 29 sts, ssk, k3, (k2tog, yo) x3, k3, (yo, ssk) x3, k3, k2tog, yo, k2tog, k2 (379 sts)
+Row 26: sl1, k2, p to last 3 sts, k3
+Row 27: sl1, k1, ssk, yo, (ssk, k1, (k2tog, yo) x4, k1, (yo, ssk) x4, k1, k2tog, yo, sk2p, yo) to 23 sts before marker, ssk, k1, (k2tog, yo) x4, k1, (yo, ssk) x4, k1, k2tog, (yo, k2tog) x3, yo, k1, (yo, ssk) x3, yo, (ssk, k1, (k2tog, yo) x4, k1, (yo, ssk) x4, k1, k2tog, yo, sk2p, yo) to last 27 sts, ssk, k1, (k2tog, yo) x4, k1, (yo, ssk) x4, k1, k2tog, yo, k2tog, k2 (353 sts)
+Row 28: sl1, k2, p to last 3 sts, k3
+Unclear: Chain = insert LH needle into …

@@ -1,0 +1,36 @@
+Sizes: 1
+Note: SHAWL
+Cast on 66 stitches
+Next row: sl1, k1, yo, (k14, yo, k2, yo) x3, k14, yo, k2
+Next row: sl1, k to end
+Row 1: sl1, k1, yo, (k to marker, yo, k2, yo) x3, k to last 2 sts, yo, k2
+Row 2: sl1, k to end
+Repeat the last 2 lines 20 more times (242 sts)
+Work even: Bind off.
+Note: EDGING
+Cast on 11 stitches
+Row 1: k1, yo, ssk, k3, k2tog, yo, k1, yo, k2 (12 sts)
+Row 2: k to end
+Row 3: k1, yo, ssk, k3, k2tog, yo, k2, yo, k2 (13 sts)
+Next row: k to end
+Row 5: k1, yo, ssk, k3, k2tog, yo, k3, yo, k2 (14 sts)
+Next row: k to end
+Row 7: k1, yo, ssk, k3, k2tog, yo, k4, yo, k2 (15 sts)
+Next row: k to end
+Row 9: k1, yo, ssk, k3, k2tog, yo, k5, yo, k2 (16 sts)
+Next row: k to end
+Row 11: k1, yo, ssk, k3, k2tog, yo, k6, yo, k2 (17 sts)
+Next row: k to end
+Row 13: k1, yo, ssk, k3, k2tog, yo, k5, k2tog, k2 (16 sts)
+Next row: k to end
+Row 15: k1, yo, ssk, k3, k2tog, yo, k4, k2tog, k2 (15 sts)
+Next row: k to end
+Row 17: k1, yo, ssk, k3, k2tog, yo, k3, k2tog, k2 (14 sts)
+Next row: k to end
+Row 19: k1, yo, ssk, k3, k2tog, yo, k2, k2tog, k2 (13 sts)
+Next row: k to end
+Row 21: k1, yo, ssk, k3, k2tog, yo, k1, k2tog, k2 (12 sts)
+Next row: k to end
+Row 23: k1, yo, ssk, k3, k2tog, yo, k1, k2tog, k2 (11 sts)
+Row 24: k to end
+Unclear: Rep rows 1-24 twenty times, or …

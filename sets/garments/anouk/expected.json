@@ -1,0 +1,39 @@
+{
+  "title": "Anouk",
+  "source": "https://knitty.com/ISSUEspring04/PATTanouk.html",
+  "correction": "\"(39 sts)\" should be \"(35 sts)\" in the second size; \"Work 13 (15, 15, 15) sts\" should be 13 (13, 15, 15).",
+  "hits": [
+    {
+      "part": [
+        3,
+        61
+      ],
+      "lines": [
+        41
+      ],
+      "sizes": [
+        2
+      ],
+      "corrected": [
+        41
+      ]
+    },
+    {
+      "part": [
+        3,
+        61
+      ],
+      "lines": [
+        50
+      ],
+      "sizes": [
+        2
+      ],
+      "corrected": [
+        50
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 4
+}

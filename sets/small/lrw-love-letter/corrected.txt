@@ -1,0 +1,46 @@
+Sizes: 1
+Cast on 23 stitches
+Row 1: (p1, sl1) to last 1 sts, p1
+Row 2: (sl1, k1) to last 1 sts, sl1
+Work even: Repeat rows 1 & 2 (linen …
+Note: Decrease:
+Row 62: ssk, (sl1, k1) to last 3 sts, sl1, k2tog (21 sts)
+Row 63: (sl1, p1) to last 1 sts, sl1
+Row 64: ssk, (k1, sl1) to last 3 sts, k1, k2tog (19 sts)
+Row 65: (p1, sl1) to last 1 sts, p1
+Row 66: ssk, (sl1, k1) to last 3 sts, sl1, k2tog (17 sts)
+Row 67: (sl1, p1) to last 1 sts, sl1
+Row 68: ssk, (k1, sl1) to last 3 sts, k1, k2tog (15 sts)
+Row 69: (p1, sl1) to last 1 sts, p1
+Row 70: ssk, (sl1, k1) to last 3 sts, sl1, k2tog (13 sts)
+Row 71: (sl1, p1) to last 1 sts, sl1
+Row 72: ssk, (k1, sl1) to last 3 sts, k1, k2tog (11 sts)
+Row 73: (p1, sl1) to last 1 sts, p1
+Row 74: ssk, (sl1, k1) to last 3 sts, sl1, k2tog (9 sts)
+Row 75: (sl1, p1) to last 1 sts, sl1
+Row 76: ssk, (k1, sl1) to last 3 sts, k1, k2tog (7 sts)
+Row 77: (p1, sl1) to last 1 sts, p1
+Row 78: ssk, sl1, k1, sl1, k2tog (5 sts)
+Row 79: sl1, p1, sl1, p1, sl1
+Row 80: ssk, k1, k2tog
+Row 81: p3tog
+Work even: Cut yarn and pull through last …
+Note: To knit the Heart Shape:
+Cast on 9 stitches
+Row 1: kfb, k1, p1, k1, sl1, k1, p1, k1, kfb (11 sts)
+Row 2: kfb, p1, k1, p1, k1, sl1, k1, p1, k1, p1, kfb (13 sts)
+Row 3: kfb, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, kfb (15 sts)
+Rows 4-7: k1, p1, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, p1, k1
+Row 8: ssk, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, k2tog (13 sts)
+Row 9: (p1, k1) to last 1 sts, p1
+Row 10: ssk, (p1, k1) to last 3 sts, p1, k2tog (11 sts)
+Row 11: (k1, p1) to last 1 sts, k1
+Row 12: ssk, (k1, p1) to last 3 sts, k1, k2tog (9 sts)
+Row 13: (p1, k1) to last 1 sts, p1
+Row 14: ssk, p1, k1, p1, k1, p1, k2tog (7 sts)
+Row 15: k1, p1, k1, p1, k1, p1, k1
+Row 16: ssk, k1, p1, k1, k2tog (5 sts)
+Row 17: p1, k1, p1, k1, p1
+Row 18: ssk, p1, k2tog (3 sts)
+Row 19: p3tog
+Work even: Cut yarn and pull through last …

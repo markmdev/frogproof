@@ -1,0 +1,50 @@
+{
+  "title": "BPT",
+  "source": "https://knitty.com/ISSUEfall03/PATTbpt.html",
+  "correction": "Two set-up rows: \"p4 (4, 6, 6)\" should be p4 (6, 6, 6). The totals after the waist decreases and increases were the wrong way round.",
+  "hits": [
+    {
+      "part": [
+        3,
+        22
+      ],
+      "lines": [
+        4
+      ],
+      "sizes": [
+        2
+      ],
+      "corrected": [
+        4
+      ]
+    },
+    {
+      "part": [
+        3,
+        22
+      ],
+      "lines": [
+        17
+      ],
+      "sizes": "all",
+      "corrected": [
+        17
+      ]
+    },
+    {
+      "part": [
+        35,
+        40
+      ],
+      "lines": [
+        36
+      ],
+      "sizes": [
+        2
+      ],
+      "corrected": []
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 4
+}

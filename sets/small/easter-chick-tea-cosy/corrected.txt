@@ -1,0 +1,53 @@
+Sizes: 1
+Note: MAIN BODY (MAKE 2 THE SAME)
+Cast on 51 stitches
+Row 1: k1, (p1, k1) to end
+Row 2: p1, (k1, p1) to end
+Work even: Work a further 4 rows in …
+Row 7: k to end
+Row 8: k1, k2tog, yo, k3, (yo, sk2p, yo, k3) to last 3 sts, yo, k2tog, k1
+Row 9: k2, k1, (p3, k1, k1, k1) to last 6 sts, p3, k1, k2
+Row 10: p3, (k3, p3) to end
+Row 11: k3, (p3, k3) to end
+Row 12: p3, (k3, p3) to end
+Row 13: k3, (p3, k3) to end
+Row 14: k3, (yo, sk2p, yo, k3) to end
+Row 15: p3, (k1, k1, k1, p3) to end
+Row 16: k3, (p3, k3) to end
+Row 17: p3, (k3, p3) to end
+Row 18: k3, (p3, k3) to end
+Row 19: p3, (k3, p3) to end
+Repeat the last 12 lines 3 more times
+Next row: sk2p, (p3tog, sk2p) to end (17 sts)
+Next row: p to end
+Next row: (k1, k2tog) to last 2 sts, k2 (12 sts)
+Unclear: For first side, leave these sts …
+Note: HEAD
+Start with 12 + 12 stitches
+Next row: p to end (24 sts)
+Next row: (k2tog) to end (12 sts)
+Next row: p to end
+Next row: (kfb) to end (24 sts)
+Next row: p to end
+Next row: (k1, kfb) to end (36 sts)
+Next row: p to end
+Next row: (k2, kfb) to end (48 sts)
+Work even: Beg purl, st st 13 rows.
+Next row: (k2tog, k2) to end (36 sts)
+Next row: p to end
+Next row: (k2tog, k1) to end (24 sts)
+Next row: p to end
+Next row: (k2tog) to end (12 sts)
+Work even: Break yarn and thread the ends …
+Note: BEAK
+Cast on 6 stitches
+Work even: Beg with a K row, work …
+Row 3: (k2tog, k1) x2 (4 sts)
+Row 4: p to end
+Row 5: (k2tog) x2 (2 sts)
+Row 6: p to end
+Row 7: (kfb) x2 (4 sts)
+Row 8: p to end
+Row 9: (kfb, k1) x2 (6 sts)
+Work even: Beg purl, st st 2 rows.
+Work even: Cast off purlwise.

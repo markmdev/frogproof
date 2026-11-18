@@ -1,0 +1,26 @@
+{
+  "title": "Jackyll & Hide",
+  "by": "Saskia de Feijter, Knitty",
+  "source": "https://knitty.com/ISSUEfall07/PATTjh.html",
+  "correction": "The counts after the eye holes: 60, 54 and 60, not 62, 56 and 62.",
+  "hits": [
+    {
+      "part": [
+        3,
+        20
+      ],
+      "lines": [
+        11,
+        15,
+        20
+      ],
+      "sizes": "all",
+      "corrected": [
+        12,
+        16,
+        21
+      ]
+    }
+  ],
+  "sizes": 1
+}

@@ -1,0 +1,12 @@
+Sizes: 1
+Cast on 36 stitches
+Next row x6: k to end
+Note: Begin cable pattern:
+Row 1: k13, p2, k6, p2, k13
+Row 2: k3, p10, k2, p6, k2, p10, k3
+Rows 3-4: repeat rows 1-2
+Row 5: k13, p2, c6f, p2, k13
+Row 6: repeat row 2
+Repeat the last 5 lines 6 more times
+Next row x6: k to end
+Work even: bind off

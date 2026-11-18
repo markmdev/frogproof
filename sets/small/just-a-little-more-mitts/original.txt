@@ -1,0 +1,41 @@
+Sizes: 1
+Note: Lower edge
+Unclear: Cast on 19 stitches on needle …
+Note: Written Lace Directions
+Row 1: k to end (46 sts)
+Unclear: all odd rows except 5,13, 21, …
+Row 2: k4, yo, k2tog, yo, (k2tog) x3, k2, yo, k3, yo, ssk, yo, k8, yo, k2tog, yo, (k2tog) x3, k2, yo, k3, yo, ssk, k4
+Row 4: k4, yo, k2tog, (k3tog) x2, yo, k1, yo, k2, (ssk, yo) x2, k8, yo, k2tog, (k3tog) x2, yo, k1, yo, k2, (ssk, yo) x2, k4 (42 sts)
+Row 5: k6, k2tog, k9, k8, k2, k2tog, k13 (40 sts)
+Row 6: k4, yo, k3tog, yo, k3, yo, k2, (ssk, yo) x2, k8, yo, k3tog, yo, k3, yo, k2, (ssk, yo) x2, k4 (42 sts)
+Row 8: k4, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k8, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k4 (46 sts)
+Row 10: k4, yo, k2tog, yo, k3, yo, k2, (ssk) x3, yo, ssk, yo, k8, yo, k2tog, yo, k3, yo, k2, (ssk) x3, yo, ssk, yo, k4
+Row 12: k4, (yo, k2tog) x2, k2, yo, k1, yo, (sk2p) x2, ssk, yo, k8, (yo, k2tog) x2, k2, yo, k1, yo, (sk2p) x2, ssk, yo, k4 (42 sts)
+Row 13: k13, ssk, k2, k8, k9, ssk, k6 (40 sts)
+Row 14: k4, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k8, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k4 (42 sts)
+Row 16: k4, (yo, k2tog) x2, k2, yo, k2tog, k2, yo, k1, yo, ssk, yo, k8, (yo, k2tog) x2, k2, yo, k2tog, k2, yo, k1, yo, ssk, yo, k4 (46 sts)
+Note: Begin Thumb Hole and Gusset
+Unclear: Row 17: k all sts. on …
+Row 18: repeat row 2
+Row 20: repeat row 4 (48 sts)
+Row 21: repeat row 5 (46 sts)
+Row 22: repeat row 6 (48 sts)
+Note: Begin Gusset Decreasing (in bold)
+Row 24: k4, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k1, ssk, k8, k2tog, k1, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k4 (50 sts)
+Row 26: repeat row 10
+Row 28: repeat row 12 (46 sts)
+Row 29: repeat row 13 (44 sts)
+Row 30: k4, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k1, ssk, k6, k2tog, k1, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k4 (46 sts)
+Row 32: repeat row 16 (48 sts)
+Row 34: k4, yo, k2tog, yo, (k2tog) x3, k2, yo, k3, yo, ssk, yo, k1, ssk, k4, k2tog, k1, yo, k2tog, yo, (k2tog) x3, k2, yo, k3, yo, ssk, k4 (46 sts)
+Row 36: repeat row 4 (42 sts)
+Row 37: repeat row 5 (40 sts)
+Row 38: k1, k2tog, k1, yo, k3tog, yo, k3, yo, k2, (ssk, yo) x2, k1, ssk, k2, k2tog, k1, yo, k3tog, yo, k3, yo, k2, (ssk, yo) x2, k1, ssk, k1 (38 sts)
+Row 40: k3, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k6, yo, k2tog, yo, k1, (yo, k2, ssk) x2, yo, ssk, yo, k3 (42 sts)
+Row 42: k3, yo, k2tog, yo, k3, yo, k2, (ssk) x3, yo, ssk, yo, k6, yo, k2tog, yo, k3, yo, k2, (ssk) x3, yo, ssk, yo, k3
+Row 44: k3, (yo, k2tog) x2, k2, yo, k1, yo, (sk2p) x2, ssk, yo, k6, (yo, k2tog) x2, k2, yo, k1, yo, (sk2p) x2, ssk, yo, k3 (38 sts)
+Row 45: k12, ssk, k2, k6, k9, ssk, k5 (36 sts)
+Row 46: k3, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k6, (yo, k2tog) x2, k2, yo, k1, yo, sk2p, yo, k4 (38 sts)
+Row 48: k3, (yo, k2tog) x2, k2, yo, k2tog, k2, yo, k1, yo, ssk, yo, k6, (yo, k2tog) x2, k2, yo, k2tog, k2, yo, k1, yo, ssk, yo, k3 (42 sts)
+Row 49: k to end
+Work even: Bind off using knitted bind off. …

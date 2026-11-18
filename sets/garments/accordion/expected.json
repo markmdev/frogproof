@@ -1,0 +1,35 @@
+{
+  "title": "Accordion",
+  "source": "https://knitty.com/ISSUEfall03/PATTaccordion.html",
+  "correction": "Sleeves: \"CO 34 (34, 40, 40)\" should be 34 (34, 42, 42), and the two rib rows after it.",
+  "hits": [
+    {
+      "part": [
+        54,
+        59
+      ],
+      "lines": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "sizes": [
+        3,
+        4
+      ],
+      "corrected": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 4
+}

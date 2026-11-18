@@ -1,0 +1,64 @@
+Sizes: 1
+Note: Beginning with the tail fin
+Cast on 36 stitches
+Row 1: (k1, p1) to end
+Row 2: k1, (p1, k1) x3, k2tog, p1, (k1, p1) x3, p2tog, k1, (p1, k1) x3, k2tog, p1, (k1, p1) x3, p2tog (32 sts)
+Row 3: k1, (k1, p1) x4, p1, (k1, p1) x3, k1, (k1, p1) x4, p1, (k1, p1) x3
+Row 4: (k1, p1) x3, k2tog, (p1, k1) x3, p2tog, (k1, p1) x3, k2tog, (p1, k1) x3, p2tog (28 sts)
+Row 5: (k1, p1) to end
+Row 6: k1, (p1, k1) x2, k2tog, p1, (k1, p1) x2, p2tog, k1, (p1, k1) x2, k2tog, p1, (k1, p1) x2, p2tog (24 sts)
+Row 7: k1, (k1, p1) x3, p1, (k1, p1) x2, k1, (k1, p1) x3, p1, (k1, p1) x2
+Row 8: (k1, p1) x2, k2tog, (p1, k1) x2, p2tog, (k1, p1) x2, k2tog, (p1, k1) x2, p2tog (20 sts)
+Row 9: (k1, p1) to end
+Row 10: k1, p1, k1, k2tog, p1, k1, p1, p2tog, k1, p1, k1, k2tog, p1, k1, p1, p2tog (16 sts)
+Rows 11-14: k to end
+Row 15: k1, kfb, k5, m1, k2, m1, k5, kfb, k1 (20 sts)
+Rows 16-17: k to end
+Row 18: k1, kfb, k7, m1, k2, m1, k7, kfb, k1 (24 sts)
+Rows 19-20: k to end
+Row 21: k1, kfb, k9, m1, k2, m1, k9, kfb, k1 (24 sts)
+Rows 22-23: k to end
+Row 24: k1, kfb, k9, m1, k2, m1, k9, kfb, k1 (28 sts)
+Rows 25-26: k to end
+Row 27: k1, kfb, k11, m1, k2, m1, k11, kfb, k1 (32 sts)
+Rows 28-29: k to end
+Row 30: k1, kfb, k13, m1, k2, m1, k13, kfb, k1 (36 sts)
+Rows 31-32: k to end
+Row 33: k1, kfb, k15, m1, k2, m1, k15, kfb, k1 (40 sts)
+Rows 34-35: k to end
+Row 36: k1, kfb, k17, m1, k2, m1, k17, kfb, k1 (44 sts)
+Rows 37-47: k to end
+Row 48: ssk, k17, k2tog, k2, ssk, k17, k2tog (40 sts)
+Rows 49-50: k to end
+Row 51: ssk, k15, k2tog, k2, ssk, k15, k2tog (36 sts)
+Rows 52-53: k to end
+Row 54: ssk, k13, k2tog, k2, ssk, k13, k2tog (32 sts)
+Row 55: k to end
+Note: HEAD
+Unclear: Short row 1 K13, W+T Short …
+Row 56: k to end
+Row 57: ssk, k11, k2tog, k2, ssk, k11, k2tog (28 sts)
+Rows 58-59: k to end
+Row 60: ssk, k9, k2tog, k2, ssk, k9, k2tog (24 sts)
+Row 61: k to end
+Row 62: ssk, k7, k2tog, k2, ssk, k7, k2tog (20 sts)
+Row 63: k1, ssk, k4, k2tog, k2, ssk, k4, k2tog, k1 (16 sts)
+Row 64: ssk, k5, k2tog, k5, k2tog (13 sts)
+Row 65: k1, ssk, k2, k3tog, k2, k2tog, k1 (9 sts)
+Row 66: k to end
+Work even: Cast off.
+Note: FIN side 1
+Pick up 14 stitches
+Row 1: (p1, k1) to end
+Rows 2-7: k to end
+Work even: Cast off in rib.
+Note: FIN side 2
+Pick up 14 stitches
+Row 1: (p1, k1) to end
+Rows 2-7: k to end
+Work even: Cast off in rib.
+Note: FINS on the fold
+Unclear: Pick up stitches to match the …
+Row 1: (k1, p1) to end
+Rows 2-13: k to end
+Work even: Cast off in rib.

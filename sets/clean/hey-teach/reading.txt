@@ -1,0 +1,77 @@
+Sizes: 7
+Stitch pattern over a multiple of 2 + 1 stitches
+Row 1: k1, (p1, k1) to end
+Row 2: p1, (k1, p1) to end
+Note: BACK
+Cast on 75 (83, 91, 99, 107, 115, 125) stitches
+Work even: Work 4 rows in 1x1 Rib, …
+Work even: Work in stockinette st until work …
+Next row: p5 (5, 4, 8, 8, 7, 8), p2tog, (p5 (6, 7, 7, 8, 9, 10), p2tog) x9, p5 (4, 4, 8, 7, 7, 7) (65 (73, 81, 89, 97, 105, 115) sts)
+Work even: Work 8 rows in 1x1 Rib, …
+Note: Bodice
+Next row: k2 (0, 4, 2, 0, 4, 3), k to last 2 (0, 4, 2, 0, 4, 3) sts, k2 (0, 4, 2, 0, 4, 3)
+Note: This row sets pattern for bodice. …
+Work even: Continue in pattern as set, maintaining …
+Note: Shape Armholes
+Next row x2: bo4 (5, 6, 7, 8, 9, 10), k to end (57 (63, 69, 75, 81, 87, 95) sts)
+Next row: k1, k2tog, k to last 3 sts, ssk, k1
+Next row: p to end
+Repeat the last 2 lines 1 (1, 2, 2, 3, 3, 4) more times (53 (59, 63, 69, 73, 79, 85) sts)
+Work even: Continue in pattern until work measures …
+Note: Shape Back Neckline
+Next row: k13 (15, 16, 18, 19, 21, 23), hold27 (29, 31, 33, 35, 37, 39), k13 (15, 16, 18, 19, 21, 23)
+Unclear: Work 5 more rows in pattern, …
+Work even: BO both sets of sts.
+Note: LEFT FRONT
+Cast on 37 (41, 45, 49, 53, 57, 61) stitches
+Work even: Work 4 rows in 1x1 Rib, …
+Work even: Work in stockinette st until work …
+Next row: (p6 (7, 8, 9, 10, 11, 12), p2tog) x4, p5 (33 (37, 41, 45, 49, 53, 57) sts)
+Work even: Work 8 rows in 1x1 Rib, …
+Note: Bodice
+Next row: k2 (0, 4, 2, 0, 4, 3), k25 (37, 37, 37, 49, 49, 49), k6 (0, 0, 6, 0, 0, 5)
+Note: This row sets pattern for bodice. …
+Work even: Continue in pattern as set until …
+Note: Shape Armholes
+Next row: bo4 (5, 6, 7, 8, 9, 10), k to end (29 (32, 35, 38, 41, 44, 47) sts)
+Next row: p to end
+Next row: k1, k2tog, k to end
+Repeat the last 2 lines 1 (1, 2, 2, 3, 3, 4) more times (27 (30, 32, 35, 37, 40, 42) sts)
+Work even: Continue in pattern until work measures …
+Note: Shape Neckline
+Next row: k13 (15, 16, 18, 19, 21, 23), hold14 (15, 16, 17, 18, 19, 19)
+Work even: Work remaining sts in pattern until …
+Work even: BO all sts.
+Note: RIGHT FRONT
+Cast on 37 (41, 45, 49, 53, 57, 61) stitches
+Work even: Work 4 rows in 1x1 Rib, …
+Work even: Work in stockinette st until work …
+Next row: p5, (p2tog, p6 (7, 8, 9, 10, 11, 12)) x4 (33 (37, 41, 45, 49, 53, 57) sts)
+Work even: Work 8 rows in 1x1 Rib, …
+Note: Bodice
+Next row: k6 (0, 0, 6, 0, 0, 5), k25 (37, 37, 37, 49, 49, 49), k2 (0, 4, 2, 0, 4, 3)
+Note: This row sets pattern for bodice. …
+Work even: Continue in pattern as set until …
+Note: Shape Armholes
+Next row: bo4 (5, 6, 7, 8, 9, 10), p to end (29 (32, 35, 38, 41, 44, 47) sts)
+Next row: k to last 3 sts, ssk, k1
+Next row: p to end
+Repeat the last 2 lines 1 (1, 2, 2, 3, 3, 4) more times (27 (30, 32, 35, 37, 40, 42) sts)
+Work even: Continue in pattern until work measures …
+Note: Shape Neckline
+Next row: p13 (15, 16, 18, 19, 21, 23), hold14 (15, 16, 17, 18, 19, 19)
+Work even: Work remaining sts in pattern until …
+Work even: BO all sts.
+Note: SLEEVES (Make 2)
+Cast on 45 (49, 55, 59, 65, 69, 75) stitches
+Work even: Work 4 rows in 1x1 Rib.
+Next row: k4 (0, 3, 5, 2, 4, 1), k37 (49, 49, 49, 61, 61, 73), k4 (0, 3, 5, 2, 4, 1)
+Note: This row sets pattern for sleeve. …
+Work even: Continue in pattern as set, maintaining …
+Note: Shape Sleeve Cap
+Next row x2: bo4 (5, 6, 7, 8, 9, 10), k to end (37 (39, 43, 45, 49, 51, 55) sts)
+Next row: k1, k2tog, k to last 3 sts, ssk, k1
+Next row: p to end
+Repeat the last 2 lines 6 (7, 10, 11, 13, 14, 15) more times (23 (23, 21, 21, 21, 21, 23) sts)
+Next row x6: bo2, k to end
+Bind off the remaining 11 (11, 9, 9, 9, 9, 11) stitches

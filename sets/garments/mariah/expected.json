@@ -1,0 +1,30 @@
+{
+  "title": "Mariah",
+  "source": "https://knitty.com/ISSUEwinter04/PATTmariah.html",
+  "correction": "The four yoke totals should each be 12 fewer, and \"p47 (64, 68, 69, 81)\" should be p41 (56, 62, 63, 75).",
+  "hits": [
+    {
+      "part": [
+        50,
+        83
+      ],
+      "lines": [
+        54,
+        62,
+        71,
+        74,
+        76
+      ],
+      "sizes": "all",
+      "corrected": [
+        53,
+        61,
+        70,
+        73,
+        75
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 5
+}

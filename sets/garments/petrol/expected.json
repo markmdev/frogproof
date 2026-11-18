@@ -1,0 +1,35 @@
+{
+  "title": "Petrol",
+  "source": "https://knitty.com/ISSUEfall04/PATTpetrol.html",
+  "correction": "Armholes: \"CO 4 (4, 4, 5, 6) sts at beginning of next 2 rows\" should be BO. \"30 (31, 33, 35, 36) sts remain for each half\" should be 19 (19, 21, 20, 21).",
+  "hits": [
+    {
+      "part": [
+        9,
+        22
+      ],
+      "lines": [
+        18
+      ],
+      "sizes": "all",
+      "corrected": [
+        20
+      ]
+    },
+    {
+      "part": [
+        23,
+        33
+      ],
+      "lines": [
+        31
+      ],
+      "sizes": "all",
+      "corrected": [
+        32
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 5
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Brisa",
+  "source": "https://knitty.com/ISSUEsummer03/PATTbrisa.html",
+  "correction": "\"k 52 (62, 72, 82, 92)\" should be 67 (72, 77, 82, 87); the count after the decreases and the neck row changed with it.",
+  "hits": [
+    {
+      "part": [
+        2,
+        28
+      ],
+      "lines": [
+        10,
+        16
+      ],
+      "sizes": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "corrected": [
+        11,
+        18
+      ]
+    },
+    {
+      "part": [
+        2,
+        28
+      ],
+      "lines": [
+        19
+      ],
+      "sizes": "all",
+      "corrected": [
+        21
+      ]
+    }
+  ],
+  "by": "Knitty",
+  "sizes": 5
+}

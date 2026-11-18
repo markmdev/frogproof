@@ -1,0 +1,88 @@
+Sizes: 1
+Note: Section 1 (Set-up Rows)
+Cast on 2 stitches
+Row 1: p1, pfb
+Row 2: sl1, k1, yo, kfb
+Row 3: sl1, p to last st, pfb
+Row 4: sl1, k1, k1, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 6: sl1, k2, k1, k1, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 8: sl1, k3, k1, k1, k1, k2, kfb
+Next row: sl1, p to last st, pfb
+Row 10: sl1, k4, k1, k1, k1, k3, kfb
+Next row: sl1, p to last st, pfb
+Row 12: sl1, k5, k1, k1, k1, k4, kfb
+Next row: sl1, p to last st, pfb
+Row 14: sl1, k1, yo, k2tog, k3, k1, k1, k1, k3, ssk, yo, kfb (17 sts)
+Note: Section 2 (Increase Rows)
+Row 1: sl1, p to last st, pfb
+Row 2: sl1, k1, k1, (k1, k1, k3, k1) to last marker, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 4: sl1, k2, k1, (k1, k1, k3, k1) to last marker, k1, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 6: sl1, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, k2, kfb
+Next row: sl1, p to last st, pfb
+Row 8: sl1, k4, k1, (k1, k1, k3, k1) to last marker, k1, k1, k3, kfb
+Next row: sl1, p to last st, pfb
+Row 10: sl1, k5, k1, (k1, k1, k3, k1) to last marker, k1, k1, k4, kfb
+Next row: sl1, p to last st, pfb
+Row 12: sl1, k1, yo, k2tog, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, k3, ssk, yo, kfb
+Repeat the last 12 lines 6 more times (101 sts)
+Row 1: sl1, p to last st, pfb
+Row 2: sl1, k1, k1, (k1, k1, k3, k1) to last marker, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 4: sl1, k2, k1, (k1, k1, k3, k1) to last marker, k1, k1, k1, kfb
+Next row: sl1, p to last st, pfb
+Row 6: sl1, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, k2, kfb (107 sts)
+Note: Section 3 (Straight Rows)
+Row 1: sl1, p to last 2 sts, p2tog
+Row 2: p1, k2, k1, (k1, k1, k3, k1) to last marker, k1, k1, k3, kfb
+Next row: sl1, p to last 2 sts, p2tog
+Row 4: p1, k1, k1, (k1, k1, k3, k1) to last marker, k1, k1, k4, kfb
+Next row: sl1, p to last 2 sts, p2tog
+Row 6: p1, k1, (k1, k1, k3, k1) to last marker, k1, k1, k3, ssk, yo, kfb
+Next row: sl1, p to last 2 sts, p2tog
+Row 8: p1, k1, k1, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, kfb
+Next row: sl1, p to last 2 sts, p2tog
+Row 10: p1, k4, k1, (k1, k1, k3, k1) to last marker, k1, k1, k1, kfb
+Next row: sl1, p to last 2 sts, p2tog
+Row 12: p1, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, k2, kfb
+Repeat the last 12 lines 12 more times
+Note: Section 4 (Decrease Rows)
+Row 1: k1, p to last 2 sts, p2tog
+Row 2: p1, k2, k1, (k1, k1, k3, k1) to last marker, k1, k1, k2, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 4: p1, k1, k1, (k1, k1, k3, k1) to last marker, k1, k1, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 6: p1, k1, (k1, k1, k3, k1) to last marker, k1, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 8: p1, k1, k1, k3, k1, (k1, k1, k3, k1) to last marker, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 10: p1, k4, k1, (k1, k1, k3, k1) to last marker, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 12: p1, k3, k1, (k1, k1, k3, k1) to last marker, k1, k1, k3, ssk
+Repeat the last 12 lines 6 more times (23 sts)
+Row 1: k1, p to last 2 sts, p2tog
+Row 2: p1, k2, k1, (k1, k1, k3, k1) to last marker, k1, k1, k2, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 4: p1, k1, k1, (k1, k1, k3, k1) to last marker, k1, k1, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 6: p1, k1, (k1, k1, k3, k1) to last marker, k1, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 8: p1, k1, k1, k3, k1, (k1, k1, k3, k1) to last marker, k1, ssk
+Next row: k1, p to last 2 sts, p2tog
+Row 10: p1, k4, k1, (k1, k1, k3, k1) to last marker, ssk (13 sts)
+Note: Section 5 (Final Rows)
+Row 1: k1, p to last 2 sts, p2tog
+Row 2: p1, k3, k1, k1, k1, k3, ssk
+Row 3: k1, p to last 2 sts, p2tog
+Row 4: p1, k2, k1, k1, k1, k2, ssk
+Row 5: k1, p to last 2 sts, p2tog
+Row 6: p1, k1, k1, k1, k1, k1, ssk
+Row 7: k1, p to last 2 sts, p2tog
+Row 8: p1, k1, k1, k1, ssk
+Row 9: k1, p to last 2 sts, p2tog
+Unclear: Row 10: P1, remove marker, drop …
+Row 11: p2tog
+Work even: Break yarn and draw through loop …

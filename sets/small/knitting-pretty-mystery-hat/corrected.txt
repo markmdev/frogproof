@@ -1,0 +1,65 @@
+Sizes: 2
+Note: CLUE 1
+Cast on 5 stitches
+Row 1: k4, p1
+Row 2: sl1, p3, k1
+Row 3: sl1, m1, k3, m1, p1 (7 sts)
+Row 4: sl1, p5, k1
+Row 5: sl1, m1, k5, m1, p1 (9 sts)
+Row 6: sl1, p7, k1
+Row 7: sl1, m1, k7, m1, p1 (11 sts)
+Row 8: sl1, p9, k1
+Row 9: sl1, m1, k5, m1, k4, m1, p1 (14 sts)
+Row 10: sl1, p12, k1
+Row 11: sl1, m1, k6, m1, k6, m1, p1 (17 sts)
+Row 12: sl1, p15, k1
+Row 13: sl1, m1, k7, m1, k8, m1, p1 (20 sts)
+Row 14: sl1, p18, k1
+Row 15: sl1, m1, k18, m1, p1 (22 sts)
+Row 16: sl1, p20, k1
+Row 17: sl1, k20, p1
+Row 18: sl1, p20, k1
+Repeat the last 2 lines 10 more times
+Row 29: sl1, k20, p1
+Work even: Break yarn and transfer the stitches …
+Unclear: Make another piece identical to this …
+Note: CLUE 2
+Start with 22 + 16 (20) + 22 + 20 (24) stitches
+Count: 80 (88) sts
+Round 1: k22, (k1, p1) x8 (10), k22, (k1, p1) x10 (12)
+Work even: Repeat round 1 for a total …
+Round 9: k to end
+Round 10: k20 (22), k20, k40 (46)
+Note: CLUE 3
+Chart: Row 1: Knit to the first …
+Chart: Row 2: Turn and purl to …
+Chart: Continue in the manner until you …
+Note: CLUE 4
+Work even: Knit all rounds until it measure …
+Round 1: (k2tog, k6) x10 (11)
+Round 2: k to end
+Round 3: (k2tog, k5) x10 (11)
+Next row: k to end
+Round 5: (k2tog, k4) x10 (11)
+Next row: k to end
+Round 7: (k2tog, k3) x10 (11)
+Next row: k to end
+Round 9: (k2tog, k2) x10 (11)
+Next row: k to end
+Round 11: (k2tog, k1) x10 (11)
+Work even: Break yarn and using a needle …
+Note: CLUE 5
+Cast on 8 stitches
+Row 1: k1, p1, k4, p1, k1 (8 sts)
+Row 2: k1, p6, k1 (8 sts)
+Row 3: k1, pfb, k4, kfb, k1 (10 sts)
+Row 4: k1, p1, k1, p4, k1, p1, k1 (10 sts)
+Row 5: k1, p1, k6, p1, k1 (10 sts)
+Row 6: k1, p1, k1, p4, k1, p1, k1 (10 sts)
+Row 7: k1, p1, k2, k2tog, k2, p1, k1 (9 sts)
+Row 8: k1, p1, k2, k2tog, k1, p1, k1 (8 sts)
+Row 9: k1, p1, k1, k2tog, k1, p1, k1 (7 sts)
+Row 10: k1, p1, k2tog, k1, p1, k1 (6 sts)
+Row 11: k2tog, p2tog, k2tog (3 sts)
+Bind off the remaining 3 stitches
+Unclear: Make one more of these.
