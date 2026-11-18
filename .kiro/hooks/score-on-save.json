@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "score-on-save",
+      "description": "Run the score on the frozen sets when the notation or the counter changes.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/(notation|counter)/",
+      "action": { "type": "command", "command": "npm run score" }
+    }
+  ]
+}

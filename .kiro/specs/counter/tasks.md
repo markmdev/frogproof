@@ -414,8 +414,8 @@ design says.
       the `formatScore` layout
     - _Requirements: 19.2, 19.3, 19.4, 19.5, 19.6_
 
-- [ ] 12. `npm run check`
-  - [ ] 12.1 Implement the check output
+- [x] 12. `npm run check`
+  - [x] 12.1 Implement the check output
     - Create `src/cli/format-check.ts` exporting `formatCheck(result)`: one block per line with its number and text,
       then one row per size with the colour (`-` for none), the count after (`?` when not known) and, for red and
       grey, `message()` of the reason; a size not worked shows `-` and `message('not-worked', …)`; a line that
@@ -424,19 +424,19 @@ design says.
       no message
     - _Requirements: 20.2, 20.5_
 
-  - [ ] 12.2 Implement the check command
+  - [x] 12.2 Implement the check command
     - Create `src/cli/check.ts`: no path prints `usage: npm run check -- <reading.txt>` on stderr and exits 1; a file
       that cannot be read prints the path and the system's reason on stderr and exits 1; otherwise read the file,
       call `check` and `formatCheck`, print, exit 0
     - _Requirements: 20.1, 20.3, 20.4, 20.5_
 
-  - [ ]* 12.3 Write unit tests for the check command
+  - [x]* 12.3 Write unit tests for the check command
     - Create `test/cli.test.ts`: `formatCheck` on a small result (colours, `-`, `?`, messages, not worked, a green line
       that settles and a red line that settles); spawning `node --import tsx src/cli/check.ts` with no argument and
       with a missing path gives a non-zero exit and a message on stderr
     - _Requirements: 20.2, 20.3, 20.4_
 
-- [ ] 13. Add the Kiro hook that runs the score on save
+- [x] 13. Add the Kiro hook that runs the score on save
   - Create `.kiro/hooks/score-on-save.json` with exactly the content of the design's "The hook" section: `version`
     `v1`, one hook `score-on-save`, trigger `PostFileSave`, matcher `(^|/)src/(notation|counter)/`, action command
     `npm run score`
