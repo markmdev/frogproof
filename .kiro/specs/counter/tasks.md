@@ -14,7 +14,7 @@ design says.
 
 ## Tasks
 
-- [ ] 1. Set up the project so that `npm test` runs
+- [x] 1. Set up the project so that `npm test` runs
   - Create `package.json` with `"type": "module"` and the three scripts exactly as in the design's "`package.json`
     scripts" section: `test` = `tsc --noEmit && tsc -p tsconfig.core.json --noEmit && node --import tsx --test
     "test/**/*.test.ts"`, `score` = `node --import tsx src/cli/score.ts`, `check` = `node --import tsx

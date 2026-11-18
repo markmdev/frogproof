@@ -1,0 +1,16 @@
+{
+  "name": "adds-up",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && node --import tsx --test \"test/**/*.test.ts\"",
+    "score": "node --import tsx src/cli/score.ts",
+    "check": "node --import tsx src/cli/check.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "fast-check": "^4.10.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
