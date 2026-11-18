@@ -8,8 +8,7 @@ returns a colour-coded result for each line. This spec covers the notation's typ
 the plain-words messages, the scoring harness over `sets/`, the two CLI commands, the tests, and a Kiro hook that
 keeps the score live. The reader (the model call) and any web page are out of scope.
 
-The contract is `docs/notation.md`. Where it is silent, the open questions at the end of this document record the
-gap rather than deciding it.
+The contract is `docs/notation.md`. Every criterion below says what it states, and nothing more.
 
 ## Glossary
 
@@ -60,7 +59,7 @@ gap rather than deciding it.
 
 #### Acceptance Criteria
 
-1. WHEN a reading text is provided, THE Parser SHALL return one typed line object per non-blank input line, in the pattern's own order, including a parse-error object in place of any line it cannot parse, so that the caller always receives the full array regardless of whether individual lines are valid.
+1. WHEN a reading text is provided, THE Parser SHALL drop every blank line before any other processing, so that blank lines reset nothing and are left out of line numbering, and SHALL return one typed line object per remaining input line, in the pattern's own order, including a parse-error object in place of any line it cannot parse, so that the caller always receives the full array regardless of whether individual lines are valid.
 2. THE Parser SHALL recognise the `source` prefix (`12|` or `12-14|`, with spaces around `|` treated as insignificant per criterion 9) on any line and attach it to the parsed line object.
 3. THE Parser SHALL recognise the `only` prefix (`Size 2 only:`, `Sizes 1 and 3 only:`, `Sizes 1-4, 9 only:`, etc.) on any line and attach the parsed size list to the line object.
 4. IF a line's keyword is not one of the recognised line kinds, THEN THE Parser SHALL return a parse-error line object for that line carrying the original line text, rather than silently skipping it.
@@ -108,6 +107,7 @@ gap rather than deciding it.
 1. THE Counter SHALL count each size independently, as defined in section 2 of `docs/notation.md`: checking size *i* must give exactly what checking a one-size reading gives, where every per-size list is replaced by its *i*-th number and lines not for size *i* are removed.
 2. WHEN a line has an `only` prefix that excludes a size, THE Counter SHALL skip that line for that size, assign it no colour, and leave the count unchanged.
 3. WHEN a per-size list has a `-` for a size, THE Counter SHALL treat that size's value as 0 for stitch and repeat counts, as "nothing stated" for stated counts, and as "row not worked in this size" for a row's number-of-times, as defined in section 2 of `docs/notation.md`.
+4. IF a per-size list anywhere on a line (a stitch count, a repeat count, or a stated count) has a length different from the number of sizes, THEN THE Counter SHALL colour the whole line grey in every size with the message "X numbers for Y sizes" (X the list's length, Y the number of sizes) and treat the line as an unreadable line, as defined in section 2 of `docs/notation.md`.
 
 ---
 
@@ -131,7 +131,7 @@ gap rather than deciding it.
 
 1. WHEN a fixed row takes exactly the current count, THE Counter SHALL advance the count to what the row leaves and colour the line green.
 2. IF a fixed row takes a different number than the current count and the row contains no `hold` element, THEN THE Counter SHALL colour the line red and report both numbers ("the row works N stitches, and there are M"), and set the count after to its stated count if present, else not known, as defined in section 4, rule 1 of `docs/notation.md`.
-3. IF a fixed row takes a different number than the current count and the row contains a `hold` element, THEN THE Counter SHALL apply rule 3 of section 4 of `docs/notation.md`: colour the line red if the row's net change would take away more stitches than the current count, otherwise colour the line red and advance the count by the sum over all elements of (what each leaves minus what it takes).
+3. IF a fixed row takes a different number than the current count and the row contains a `hold` element, THEN THE Counter SHALL count only the row's increases and decreases, by rule 3 of section 4 of `docs/notation.md`: colour the line red ("the row takes away N stitches, and there are M") when the net change takes away more stitches than the current count, and otherwise treat the row as a worked row, with the count after set to the current count plus the sum over all elements of (what each leaves minus what it takes), green unless a later rule (such as a stated count under section 7) says otherwise.
 4. WHEN the count before a fixed row is not known, THE Counter SHALL treat the row's taken count as the count before it, work the row, and advance the count to what the row leaves; if the row also states a count, THE Counter SHALL apply section 7 of `docs/notation.md` to that stated count after working the row.
 5. THE Counter SHALL change the count for a fixed row by exactly the sum over all elements of (what each element leaves minus what it takes), where a group worked N times counts N times, as defined at the end of section 4 of `docs/notation.md`.
 
@@ -148,13 +148,13 @@ gap rather than deciding it.
 3. IF a plain stretch's trailing fixed part does not take exactly *keep* stitches, THEN THE Counter SHALL colour the line red ("the row stops N stitches before the end and then works M") and set the count after to its stated count if present, else not known, as defined in rule 2 of section 4.
 4. IF a group-that-stretches's *room* does not divide evenly by one round's take, THEN THE Counter SHALL colour the line red ("the repeat works N stitches at a time, and M are left for it") and set the count after to its stated count if present, else not known, as defined in rule 2 of section 4.
 5. IF the count before a stretch row is not known, THEN THE Counter SHALL colour the line grey with the message "the count before this row is not known" and set the count after to its stated count if present, else not known, as defined in section 6 of `docs/notation.md`.
-6. THE Counter SHALL change the count for a fixed prefix followed at the top level by a stretch by exactly the sum over the fixed prefix elements of (what each leaves minus what it takes), as defined at the end of section 4 of `docs/notation.md`.
+6. THE Counter SHALL change the count for a fixed row followed by `k to end` by exactly the sum over the fixed row's elements of (what each leaves minus what it takes), as defined at the end of section 4 of `docs/notation.md`.
 
 ---
 
 ### Requirement 9: Counter — markers and held stitches
 
-**User Story:** As a knitter, I want rows that involve markers or held stitches to be treated with appropriate caution, so that a grey line rather than a spurious red line appears when the counter cannot place a marker.
+**User Story:** As a knitter, I want rows that stretch to a marker or put stitches on hold counted by their increases and decreases, so that such rows are still checked although the counter cannot know where a marker sits.
 
 #### Acceptance Criteria
 
@@ -162,7 +162,7 @@ gap rather than deciding it.
 2. WHEN rule 1 or rule 2 of section 4 would call a row wrong and the row contains a `hold` anywhere inside, THE Counter SHALL apply rule 3 of section 4 by the same net-change calculation.
 3. WHEN a group that stretches changes the count per round (the sum of leaves ≠ the sum of takes for one pass through the group) and the row would otherwise fall under rule 3, THE Counter SHALL colour the line grey (the number of rounds is not known), as defined in rule 3.
 4. IF the net change computed under rule 3 is negative and its absolute value exceeds *have* (count after rule 3 would be less than 0), THEN THE Counter SHALL colour the line red and report both numbers ("the row takes away N stitches, and there are M"), where N is the absolute value of the net change and M is *have*, as defined in rule 3.
-5. IF a row falls under rule 3 and criterion 3 and criterion 4 do not apply, THEN THE Counter SHALL colour the line green when net change is zero, and grey when net change is non-zero, using the count after as *have* + net change.
+5. IF a row falls under rule 3 and criterion 3 and criterion 4 do not apply, THEN THE Counter SHALL treat the row as a worked row like any other: set the count after to *have* + net change and colour the line green, unless a later rule (such as a stated count under section 7 of `docs/notation.md`) says otherwise.
 
 ---
 
@@ -174,9 +174,10 @@ gap rather than deciding it.
 
 1. WHEN the Counter encounters `Repeat the last N lines M more times`, THE Counter SHALL work the N lines immediately above it again, in order, M additional times (for a total of M executions beyond their original working), as defined in section 4 of `docs/notation.md`.
 2. WHEN a `Next row xK: body` line is one of the N lines being worked by a `Repeat the last`, THE Counter SHALL work its body K times on each pass through the repeat, as defined in the "Rows by number" subsection of section 4.
-3. THE lines the repeat may reach back over are: row lines, `Work even` lines, and lines not worked in this size. WHEN the repeat reaches a line of any other kind, an unreadable row (a row that produced grey when it was first worked), or the start of the piece, THE Counter SHALL colour the `Repeat` line grey.
+3. THE lines the repeat may reach back over are: row lines, `Work even` lines, and lines not worked in this size. WHEN the repeat reaches a line of any other kind, a row whose body could not be read, or the start of the piece, THE Counter SHALL colour the `Repeat` line grey. A row that was red, or grey for another reason, can be worked again.
 4. WHEN the count before a `Repeat the last` line is *not known*, THE Counter SHALL colour it grey.
 5. AFTER a `Repeat the last` line is worked, THE Counter SHALL treat it as outside the lookback window, so that a later `Repeat the last` cannot include it among the N lines it reaches back over, as defined in section 4.
+6. WHEN the Counter works lines again for a `Repeat the last` line, THE Counter SHALL leave uncompared the counts stated on those lines, and SHALL compare the `Repeat the last` line's own stated count once, after the last time, as defined in section 4 of `docs/notation.md`.
 
 ---
 
@@ -187,8 +188,9 @@ gap rather than deciding it.
 #### Acceptance Criteria
 
 1. THE Counter SHALL remember the body of every numbered row (`Row N:`, `Rows N-M:`) from the moment it is worked: for a `Rows N-M: body` line, each row number in the range is stored with that body. This memory persists until the current piece ends (a new `Cast on`, `Pick up`, `Start with`, or `Stitch pattern over` line).
-2. WHEN a row's body is `repeat row N`, THE Counter SHALL work the body stored for row N in place of that row's own body. WHEN a row's body is `repeat rows N-M`, THE Counter SHALL work the stored bodies for rows N through M in order, one body per execution of the containing row line, cycling from N again after M.
+2. WHEN a row's body is `repeat row N`, THE Counter SHALL work the body stored for row N in place of that row's own body. WHEN a row's body is `repeat rows N-M`, THE Counter SHALL work the stored bodies for rows N through M in order, starting again from row N after row M, as many times as the line has numbers and at least once each: `Rows 3-6: repeat rows 1-2` works rows 1, 2, 1, 2, and `Next row: repeat rows 1-2` works rows 1 and 2.
 3. IF a row body references a row number that has not yet been stored in the current piece, THEN THE Counter SHALL colour the line grey (unreadable), as defined in the "Rows by number" subsection of section 4.
+4. WHEN the Counter works a `Rows N-M` or `Next row xK` line, THE Counter SHALL work each time on the count the time before left, by the rules of sections 6 and 7 of `docs/notation.md`, colour the line red if any time is wrong, and compare a count stated on the line once, after the last time.
 
 ---
 
@@ -199,10 +201,10 @@ gap rather than deciding it.
 #### Acceptance Criteria
 
 1. WHEN a row line states a count equal to the count the row body left, OR a `Count` line states a count equal to the current count, THE Counter SHALL colour the line green and clear doubt, as defined in section 7 of `docs/notation.md`.
-2. WHEN a row or `Count` line states a count and the current count is *not known*, THE Counter SHALL set the count to the stated value, produce no colour on a `Count` line (or grey on a row line if the row body was already grey), and clear doubt, as defined in section 7 of `docs/notation.md`.
+2. WHEN a row or `Count` line states a count and the count the rows made is *not known*, THE Counter SHALL set the count to the stated value, assign no colour to a `Count` line, colour a row line grey as in section 6 (a row with a stretch whose count before is not known), and clear doubt, as defined in section 7 of `docs/notation.md`.
 3. WHEN a row or `Count` line states a count that disagrees with the current count and doubt is set, THE Counter SHALL colour the line grey (reporting both numbers), set the count to the stated value, and clear doubt.
 4. WHEN a row or `Count` line states a count that disagrees with the current count and doubt is not set, THE Counter SHALL colour the line red (reporting both numbers), keep the current count as its own, and store the stated value as the other count — entering the two-count carrying mode defined in section 7.
-5. WHILE two counts are being carried, THE Counter SHALL apply the settlement rules of section 7: a row or `Set aside` line that fits one count and not the other settles it (green, other count forgotten); a row that fits both moves both on; a row that fits neither is red by the own count; a stated count equal to one settles it (green); a stated count equal to neither is red by the own count and replaces the other count; and any line that turns grey forgets the other count.
+5. WHILE two counts are being carried, THE Counter SHALL apply the settlement rules of section 7: a row, `Set aside` or `Bind off the remaining` line that fits one count and is wrong on the other settles it (green, other count forgotten); a row that fits both moves both on; a row that fits neither is red by the own count; a stated count equal to one settles it (green); a stated count equal to neither is red by the own count and replaces the other count; and any line that turns grey forgets the other count.
 6. WHEN a line settles two carried counts, THE Counter SHALL include in the result which count was kept and the line number of the red line it settles, as defined in section 7.
 7. WHEN a `Count: N sts each side` line is encountered and the current count is known, THE Counter SHALL apply the stated-count rules to the value 2 × N, and report both the half and the whole in the message ("it says N each side, 2N in all, and the rows make M").
 
@@ -219,9 +221,11 @@ gap rather than deciding it.
 3. WHEN a row that would be red appears while doubt is set, THE Counter SHALL colour it grey instead, append the reason doubt was set to the message, and set the count to the row's stated count if it has one, else *not known*, as defined in sections 6 and 7 of `docs/notation.md`.
 4. WHEN a `Set aside` or `Bind off the remaining` that would be red appears while doubt is set, THE Counter SHALL colour it grey instead and append the reason doubt was set to the message.
 5. WHEN a stated count that disagrees appears while doubt is set, THE Counter SHALL colour it grey instead and append the reason doubt was set, as defined in section 7.
-6. WHEN a row is coloured green after doubt has been set, THE Counter SHALL clear doubt, as defined in section 6.
+6. WHEN a row is worked while doubt is set, THE Counter SHALL clear doubt set by a line that could not be read, and SHALL keep doubt set by a chart or a divided row until a count is stated, as defined in section 6.
 7. WHEN a `Count` line agrees with the current count, THE Counter SHALL clear doubt, as defined in section 7.
 8. WHEN a row divides the work (a `bo` or `hold` appears between other elements, not as the first or last element of the row), THE Counter SHALL set doubt after working that row, whether or not it states a count, as defined in section 6.
+9. WHEN the Counter sets doubt, THE Counter SHALL record which of three kinds caused it: a chart, a divided row, or a line that could not be read, as defined in section 5 of `docs/notation.md`.
+10. WHEN the Counter colours a line grey instead of red because doubt is set, THE Counter SHALL name the recorded kind in the reason appended to the message ("…, but a chart came before", "…, but a divided row came before", "…, but a line that could not be read came before"), as defined in section 6.
 
 ---
 
@@ -236,7 +240,7 @@ gap rather than deciding it.
 3. WHEN the Counter encounters `Bind off the remaining N stitches` and N equals the current count, THE Counter SHALL colour the line green and set the count to *not known*.
 4. WHEN N does not equal the current count on a `Bind off the remaining` line, THE Counter SHALL colour it red ("it binds off N stitches, and the rows before leave M") and set the count to *not known*, as defined in section 6 of `docs/notation.md`.
 5. WHEN the count is *not known* on a `Set aside` or `Bind off the remaining` line, THE Counter SHALL assign no colour and leave the count as *not known*.
-6. WHILE two counts are being carried and a `Set aside N stitches` line is encountered, THE Counter SHALL apply the two-count settlement rules of section 7 of `docs/notation.md`: if N fits (reduces to a non-negative count) on one of the two counts and not the other, the fitting count is kept, the other is forgotten, and the line is green; if N fits both, both counts are reduced and both are carried forward; if N fits neither, the line is red by the counter's own count and the other count is forgotten.
+6. WHILE two counts are being carried, WHEN a `Set aside N stitches` or `Bind off the remaining N stitches` line is encountered, THE Counter SHALL apply the two-count settlement rules of section 7 of `docs/notation.md`, where N fits a count on a `Set aside` line when N is at most that count, and on a `Bind off the remaining` line when N equals that count: if N fits one of the two counts and not the other, the fitting count is kept, the other is forgotten, and the line is green; if N fits both, both counts are reduced and both are carried forward; if N fits neither, the line is red by the counter's own count and the other count is forgotten.
 
 ---
 
@@ -248,10 +252,11 @@ gap rather than deciding it.
 
 1. WHEN the Counter encounters a `Work even` line, THE Counter SHALL keep the count unchanged and assign no colour.
 2. WHEN the Counter encounters a `Note` line, THE Counter SHALL keep the count unchanged and assign no colour.
-3. WHEN the Counter encounters the `Sizes: N` line as the first non-blank line of a reading, THE Counter SHALL record N as the number of sizes and assign no colour.
+3. WHEN the Counter encounters the `Sizes: N` line as the first non-blank line of a reading, THE Counter SHALL record N as the number of sizes and assign no colour; every other kind of line may follow it in any order.
 4. WHEN the Counter encounters a `Count: N sts` line, THE Counter SHALL apply the stated-count rules of Requirement 12 to the value N.
 5. WHEN a `Count` line's value for a size is `-` or `0`, THE Counter SHALL treat it as "nothing stated" for that size, as defined in section 2 of `docs/notation.md`.
-6. IF a `Sizes:` line appears at any position other than the first non-blank line of the reading, THEN THE Counter SHALL treat it as an unrecognised line: colour it grey and set the count to *not known*.
+6. IF a `Sizes:` line appears at any position other than the first non-blank line of the reading, THEN THE Counter SHALL treat it as a line that is not a line of the notation: colour it grey and set the count to *not known*.
+7. IF a reading has no `Sizes:` line as its first non-blank line, THEN THE Counter SHALL count the reading as one size.
 
 ---
 
@@ -261,8 +266,9 @@ gap rather than deciding it.
 
 #### Acceptance Criteria
 
-1. WHEN the Counter encounters `Stitch pattern over N stitches`, THE Counter SHALL start a new piece with count N, clear all piece state as defined in section 5 of `docs/notation.md`, and assign no colour to the line.
-2. WHEN the Counter encounters `Stitch pattern over a multiple of N stitches` or `Stitch pattern over a multiple of N + M stitches`, THE Counter SHALL start a new piece, set the count to N (or N + M), clear all piece state as defined in section 5, and assign no colour to the line.
+1. WHEN the Counter encounters `Stitch pattern over N stitches`, THE Counter SHALL start a new piece with one repeat of N stitches, clear all piece state as defined in section 5 of `docs/notation.md`, and assign no colour to the line.
+2. WHEN the Counter encounters `Stitch pattern over a multiple of N stitches` or `Stitch pattern over a multiple of N + M stitches`, THE Counter SHALL start a new piece with one repeat, setting the count to N (or N + M), clear all piece state as defined in section 5, and assign no colour to the line.
+3. WHILE the Counter works the rows of a piece started by `Stitch pattern over`, THE Counter SHALL check those rows over that one repeat, as defined in section 3 of `docs/notation.md`.
 
 ---
 
@@ -276,6 +282,7 @@ gap rather than deciding it.
 2. FOR lines that settle two carried counts, THE Result SHALL include which count was kept and the line number of the red it settles, as defined in section 7 of `docs/notation.md`.
 3. FOR lines not worked in a size, THE Result SHALL include `not worked in this size` for that size, as defined in section 8 of `docs/notation.md`.
 4. THE Counter SHALL import nothing outside `src/counter` and `src/notation`, and use no platform API.
+5. THE Counter SHALL carry each line's source numbers (the pattern text's own line numbers as the reader was given them) into the Result unchanged, and SHALL use them in no count or check, as defined in section 1 of `docs/notation.md`.
 
 ---
 
@@ -301,7 +308,7 @@ gap rather than deciding it.
    - "X numbers for Y sizes" (mismatched list length — X and Y are the actual counts from the line)
    - "the count before this row is not known" (stretch row, count not known)
    - "the rows go on from N, so the M printed on line L looks like the misprint" (settlement — own count kept)
-   - "the rows go on from the M printed on line L, so a row before it works differently from what is written" (settlement — other count kept)
+   - "the rows go on from the M printed on line L, so a row before line L works differently from what is written" (settlement — other count kept)
 3. WHEN a message describes a grey line caused by doubt, THE Messages_Module SHALL append the reason doubt was set ("…, but a chart came before", "…, but a divided row came before", "…, but a line that could not be read came before"), as defined in section 6 of `docs/notation.md`.
 4. THE Messages_Module SHALL use knitter-facing words only: "stitches", "row", "round", "the pattern says", "the rows make". THE Messages_Module SHALL NOT use "token", "parse", "node", "state", or "notation".
 5. IF a reason code not defined in `docs/notation.md` is passed to the message function, THEN THE Messages_Module SHALL throw an error rather than returning an empty or undefined string.
@@ -317,7 +324,7 @@ gap rather than deciding it.
 1. WHEN `npm run score` is run, THE Score_Command SHALL read every `original.txt` and `corrected.txt` from `sets/small/` and `sets/garments/`, and every `reading.txt` from `sets/clean/`.
 2. THE Score_Command SHALL determine a hit for each `small/` and `garments/` pattern when, for at least one entry of that pattern's `hits` array and at least one size listed in that entry's `sizes` field (or any size when `sizes` is `"all"`): (a) in `original.txt`, the first red line inside `part`, in that size, is one of `lines`; and (b) in `corrected.txt`, none of the `corrected` lines is red in that size. A pattern that satisfies no such entry-and-size pair is a miss.
 3. THE Score_Command SHALL count a false alarm for a `clean/` pattern when any line is red in any size.
-4. THE Score_Command SHALL print, for each set, every pattern with its hit/miss (or red/no-red) result and the three summary totals in the form `N/15` for `small/`, `N/9` for `garments/`, and `N/5 false alarms` for `clean/`.
+4. THE Score_Command SHALL print one line per pattern giving its set, its name, and hit or miss (for `clean/`, red or no red), then one line per set giving that set's number: hits of 15 for `small/`, hits of 9 for `garments/`, and patterns with a red line of 5 for `clean/`. The exact layout is left to the design.
 5. THE Score_Command SHALL read `expected.json` to find `hits`, `sizes`, and `corrected` data; it SHALL NOT hardcode pattern-specific logic.
 6. THE Score_Command SHALL exit with a non-zero status when any file cannot be read or parsed, so that CI can detect broken input.
 
@@ -372,50 +379,3 @@ gap rather than deciding it.
 1. THE Hook SHALL be defined as a file in `.kiro/hooks/`.
 2. WHEN a file under `src/notation` or `src/counter` is saved, THE Hook SHALL run `npm run score`.
 3. THE Hook SHALL match saves to both `src/notation/**` and `src/counter/**`.
-
----
-
-## Open Questions
-
-These are gaps or ambiguities in `docs/notation.md` or `sets/README.md` that this spec does not decide. Each must be
-resolved before or during implementation.
-
-**Q1 — Stitch pattern start count.** `docs/notation.md` section 3 says `Stitch pattern over N stitches` starts a
-new piece with N stitches, and `Stitch pattern over a multiple of N stitches` starts a new piece of N (or N + M)
-stitches. It is not clear whether "a multiple of N" means the counter starts with exactly N stitches (one repeat),
-uses N as the count directly, or does something else. What is the initial count for the two multiple-of forms?
-
-**Q2 — Settlement message wording.** Section 7 gives two settlement messages in quotes. The first says "the rows go
-on from 82, so the 72 printed on line 7 looks like the misprint". The second says "the rows go on from the 72
-printed on line 7, so a row before it works differently from what is written". The second message is about a row
-before the stated count, but the settlement is triggered by a later row. Should the message say "a row before line
-7" or "a row before the count on line 7", or something else? The spec uses the notation.md wording verbatim for now.
-
-**Q3 — `Rows 4-7` and stated count.** Section 3 defines `Rows 4-7: body` as "the same row worked once for each
-number", and section 4 says "a count stated on the line is the count after the last time". But section 7's
-stated-count rules apply after each row execution. If the stated count disagrees after the second of four
-repetitions, does the counter carry two counts for the remaining repetitions, or only check the stated count after
-the last repetition? The notation.md text is ambiguous here.
-
-**Q4 — `Next row xN` inside `Repeat the last`.** Section 4 says a `Next row xN` line is "worked N times" when
-reached by a `Repeat the last`. Section 10 of requirements records this. It is not stated whether a stated count at
-the end of a `Next row xN` line is checked after every repetition or only after the final one when the line is
-inside a `Repeat the last`. Same ambiguity as Q3 above, compounded.
-
-**Q5 — Blank lines in source.** Section 1 says "blank lines mean nothing" and "line numbers in results are the
-reading's own lines, counted from 1 with blank lines left out". It is not stated whether blank lines in the middle of
-a reading reset any per-piece state or whether the `source` prefix counts blank lines or only content lines in the
-original pattern text. The spec assumes blank lines are entirely ignored.
-
-**Q6 — List length mismatch.** Section 2 says "a list whose length is not the number of sizes cannot be read: the
-line is grey in every size". The message template given is "3 numbers for 5 sizes". It is not stated whether a
-mismatched list in a row body (e.g. a repeat count `x3 (4)` in a 3-size reading) makes the whole row unreadable or
-only the element. The spec assumes the whole row is grey.
-
-**Q7 — Score command output format.** `sets/README.md` says `npm run score` "prints every pattern with hit or miss
-(or red or no red) and the three numbers" but does not define the exact output format (column widths, separators,
-whether the pattern name and result are on one line, etc.). The design document should decide a concrete format.
-
-**Q8 — `Stitch pattern` as the first line vs later.** The notation says `Stitch pattern over N stitches` starts a
-new piece. It is not stated whether it can appear as the very first line of a reading (before any `Sizes:` line) or
-only after `Sizes:`. The spec assumes it can appear anywhere a `Cast on` can.

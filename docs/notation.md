@@ -29,7 +29,8 @@ Every line has three parts, the first two optional:
   without sources is valid (the frozen sets have none).
 - **only**: `Sizes 3-5 only: `. The instruction is worked in these sizes and skipped in the others. Sizes count from 1.
   The list takes numbers and ranges joined by commas or "and": `Size 2 only:`, `Sizes 1 and 3 only:`,
-  `Sizes 1-4, 9 only:`. In a size outside the list the line has no colour and changes nothing.
+  `Sizes 1-4, 9 only:`. In a size outside the list the line has no colour and changes nothing. A number above the number of sizes names no
+  size.
 
 Keywords are matched without regard to case. Spaces around punctuation do not matter.
 
@@ -42,9 +43,10 @@ Wherever the notation takes a number it also takes one number per size: `80 (88,
 brackets. For size *i* the counter uses the *i*-th number. A number written alone is the same in every size.
 
 - A `-` in place of a number means this size has no number there. As a stitch count or a repeat count it is 0. As a
-  stated count it means "nothing stated". As a row's number of times it means the row is not worked in this size.
+  stated count it means "nothing stated". As a row's number of times it is 0: the row does nothing in this size. A count stated on a row worked 0 times is
+  still compared when this size has a number there; without one the line has no colour.
 - A list whose length is not the number of sizes cannot be read. Wherever it stands on the line (a stitch, a repeat,
-  a stated count), the whole line is grey in every size ("3 numbers for 5 sizes"), and it is treated as an unreadable
+  a stated count), the whole line is grey in every size the line is for ("3 numbers for 5 sizes"), and it is treated as an unreadable
   line.
 - After a size's numbers are put in, `k0`, `p0`, `bo0`, `co0`, `hold0` and a group worked 0 times do nothing, and
   "to last 0 sts" is "to end".
@@ -79,7 +81,9 @@ taken out.
 A row, a `Repeat the last` line and a `Start with` or `Pick up` line may end with a stated count: `(24 sts)`. It is
 the count the pattern prints after that instruction. `(24 (26, 28) sts)` gives one per size.
 
-Any other line is not a line of the notation: it is grey, and the count after it is not known.
+Any other line is not a line of the notation: it is grey, the count after it is not known, and doubt is set (a line
+that could not be read). The same holds for a line with a list of the wrong length. If that line is a `Cast on`,
+`Pick up`, `Start with` or `Stitch pattern over`, it still starts a new piece, with a count that is not known.
 
 ## 4. A row's body
 
@@ -104,7 +108,8 @@ Besides these, a body takes:
 - **A stretch**, which works as many stitches as it finds:
   - `k to end`, `p to end`: every stitch that is left;
   - `k to last 3 sts`, `p to last st`: every stitch but the last 3 (or 1);
-  - `k to marker`, `k to 3 sts before marker`: up to a marker. `center st` and `center stitch` are read as a marker;
+  - `k to marker`, `k to 3 sts before marker`: up to a marker, or to 3 stitches before it. `center st` and
+    `center stitch` are read as a marker;
   - a group that stretches: `(k2, p2) to end`, `(k2, p2) to last 3 sts`, `(k2, p2) to marker`,
     `(k2, p4) to 1 st before marker`.
 - **A row worked again**: the whole body is `repeat row 2`, `repeat rows 1-2`, `repeat round 4` or
@@ -123,10 +128,14 @@ the sum of what its elements take and leaves the sum of what they leave; a group
 2. **A row with a stretch at its top level.** Take the first one. Everything before it must be fixed, or the row is
    unreadable. Call *keep* the stitches the stretch leaves unworked (3 for "to last 3 sts", 0 for "to end") and
    *room* = *have* − what comes before takes − *keep*.
+   - A stretch to a marker is first read as if the marker were the end of the row: *keep* is 0 for "to marker" and
+     3 for "to 3 sts before marker". It stays so when what comes after it is fixed and takes exactly *keep*
+     stitches; the row is then worked like any other, and can be wrong. In every other case the marker is not at
+     the end of the row: the row is unreadable by this rule, and rule 3 takes it up.
    - What comes after the stretch is worked on the *keep* stitches. If it is fixed it must take exactly *keep*, or
      the row is wrong: "the row stops 3 stitches before the end and then works 4". If it holds another stretch, and
-     *keep* is more than 0, and the first stretch does not stop at a marker, the rest of the row is worked on *keep*
-     stitches by these same rules. If the first stretch stops at a marker, see rule 3. Any other case is unreadable.
+     *keep* is more than 0, the rest of the row is worked on *keep* stitches by these same rules. If it holds another
+     stretch and *keep* is 0, the row is unreadable.
    - If the stretch is the last element and *keep* is more than 0, the row stops short on purpose and those stitches
      stay as they are.
    - If *room* is less than 0 the row is wrong: "the row needs at least 6 stitches, and there are 5".
@@ -151,14 +160,18 @@ the sum, over its elements, of what each leaves minus what it takes.
 - `Rows 4-7: body` works the body once per number, in order. `Next row x6: body` works it 6 times. Each time is
   worked on what the time before left, by the rules of 6 and 7; the line is red if any time is wrong. A count stated
   on the line is compared once, after the last time.
-- A numbered row is remembered by its number until the next piece starts. `Row 6: repeat row 2` works row 2's body
+- A numbered row is remembered by its number until the next piece starts. A row that is itself a row worked again
+  is remembered as what it worked: each of its numbers remembers the row worked for that number, and a line with
+  fewer numbers than named rows remembers the rest under its last number. `Row 6: repeat row 2` works row 2's body
   again. `Rows 3-6: repeat rows 1-2` works rows 1, 2, 1, 2. The named rows are worked in order, starting again from
   the first, as many times as the line has numbers, and at least once each: `Next row: repeat rows 1-2` works rows 1
-  and 2. If a named row was never read, the line is unreadable.
+  and 2, and `Next row x3: repeat rows 1-2` works rows 1, 2, 1. If a named row was never read, the line is unreadable.
 - `Repeat the last 2 lines 5 more times` works the bodies of the 2 lines above it again, in order, 5 times over. Each
   of those lines is worked as many times as it was itself (a `Next row x2` line twice). The lines it may reach back
-  over are rows, `Work even` lines (which do nothing) and rows not worked in this size (which do nothing). If it
-  reaches a line of any other kind, a row whose body could not be read, or the start of the piece, it is unreadable.
+  over are rows, `Work even` lines (which do nothing) and rows worked 0 times in this size (which do nothing).
+  `Note` and `Count` lines, and lines outside their `only` list, are not counted among the N lines and do not stop
+  it. If it reaches a line of any other kind, a row whose body could not be read, or the start of the piece, it is
+  unreadable.
   A row that was red or grey for another reason can be worked again. Counts stated on
   the lines it works again are not compared again. Only its own stated count is compared, once, after the last time.
 
@@ -170,7 +183,10 @@ Within one piece, and separately for every size:
 - **the other count**: after the pattern's printed count disagreed with the rows, the printed number, carried beside
   the counter's own (see 7);
 - **doubt**: set when something came before that the counter could not check, with what it was: a chart, a divided
-  row, or a line that could not be read. While doubt is set, nothing is called wrong.
+  row, or a line that could not be read. While doubt is set, nothing is called wrong. The counter keeps two doubts
+  side by side: one from a chart or a divided row (the later of the two names it), which lasts until a count is
+  stated, and one from a line that could not be read, which lasts until a count is stated or a row is worked. A
+  message names the first of these when it is set, else the second.
 
 A new piece (`Cast on`, `Pick up`, `Start with`, `Stitch pattern over`) sets the count, forgets the other count,
 clears doubt, forgets the numbered rows and ends the reach of `Repeat the last`.
@@ -184,12 +200,12 @@ clears doubt, forgets the numbered rows and ends the reach of `Repeat the last`.
 - *The row is wrong.* Red, with the two numbers of the rule that failed. The count after it is its stated count if it
   has one, else not known. The other count is forgotten.
 - *The row is unreadable.* Grey, with what could not be read. The count after it is its stated count if it has one,
-  else not known. Doubt is set.
+  else not known. Doubt is set, and it stays set although a count was stated: that count was not checked.
 - *The row is worked.* The count after it is what it makes. If the line states a count, see 7. If not, the line is
   green. Doubt that a line that could not be read set is cleared. Doubt from a chart or a divided row stays until a
   count is stated.
-- *The row divides the work.* A row that has a `bo` or a `hold` between other elements (not as its first or last
-  element) leaves two groups of stitches on the needle. After it, doubt is set, whether or not it states a count.
+- *The row divides the work.* A row that has a `bo` or a `hold` among its top-level elements, between other elements
+  (not as its first or last element, and not inside a group) leaves two groups of stitches on the needle. After it, doubt is set, whether or not it states a count.
 
 **`Repeat the last N lines M more times`.** Works those lines again as in 4, with the same four outcomes as a row. If
 the count before it is not known it is grey. After it, it cannot itself be reached by a later `Repeat the last`.
@@ -209,7 +225,7 @@ before leave 9"). After it the count is not known. If the count was not known, n
 
 **`Chart`.** Grey ("a chart: the count is carried over it, unchecked"). The count stays. Doubt is set.
 
-**`Unclear`.** Grey ("the reader could not put this in the notation"). The count is not known. Doubt is set.
+**`Unclear`.** Grey ("this part could not be read as rows to count"). The count is not known. Doubt is set.
 
 **While doubt is set,** a row that would be red, a `Set aside` or `Bind off the remaining` that would be red, and a
 stated count that disagrees are grey instead, and their message ends with what came before ("…, but a chart came
@@ -220,8 +236,8 @@ the count is the same as for red.
 
 The pattern prints a count, *says*. The rows make a count, *made*.
 
-- *made* is not known: the count becomes *says*. No colour on a `Count` line; a row line is grey as in 6. Doubt is
-  cleared.
+- *made* is not known: the count becomes *says*. No colour on a `Count`, `Start with` or `Pick up` line; a row line
+  is grey as in 6. Doubt is cleared, except after an unreadable row (6).
 - *says* = *made*: green. Doubt is cleared.
 - *says* ≠ *made*, doubt set: grey, with both numbers. The count becomes *says*. Doubt is cleared.
 - *says* ≠ *made*, no doubt: **red, with both numbers** ("the rows make 82, the pattern says 72"). The counter cannot
@@ -235,6 +251,8 @@ The pattern prints a count, *says*. The rows make a count, *made*.
 - A row that fits both moves both on.
 - A row that is wrong on both is red by the counter's own count, as in 6.
 - A stated count that equals one of the two settles it in the same way, and the line is green.
+- A line whose row settles it and whose stated count then disagrees with the count that is left is red, and still
+  says what it settled.
 - A stated count that equals neither is red, by the counter's own count: its own count stays, and the newly printed
   number replaces the other count.
 - A line that turns grey, for any reason, forgets the other count.
