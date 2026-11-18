@@ -39,6 +39,26 @@
     "5.5 Write property test: a marker that is not the end of the row is counted by the row's changes": {
       "status": "passed",
       "lastRunTimestamp": 1795039451103
+    },
+    "7.4 Write property test: no red line while a chart's doubt lasts": {
+      "status": "passed",
+      "lastRunTimestamp": 1795040718183
+    },
+    "7.8 Write property test: a consistent reading has no red line, and its counts are the model's": {
+      "status": "passed",
+      "lastRunTimestamp": 1795041532416
+    },
+    "7.9 Write property test: one misprint makes one red line": {
+      "status": "passed",
+      "lastRunTimestamp": 1795041742672
+    },
+    "7.10 Write property test: a new piece starts clean": {
+      "status": "passed",
+      "lastRunTimestamp": 1795041892782
+    },
+    "7.11 Write property test: lines passed over do not change what `Repeat the last` works": {
+      "status": "passed",
+      "lastRunTimestamp": 1795042199222
     }
   },
   "executionHistory": {
@@ -265,6 +285,97 @@
         "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
         "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
         "timestamp": 1795039484600
+      }
+    ],
+    "2. Notation: types, parser and printer": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795039958623
+      }
+    ],
+    "7.1 Implement rows by number and rows worked again, with unit tests": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795039959312
+      }
+    ],
+    "7.2 Implement the remaining lines of section 6 and the two doubts, with unit tests": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795040165941
+      }
+    ],
+    "7.3 Implement stated counts with one count, with unit tests": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795040371289
+      }
+    ],
+    "7.4 Write property test: no red line while a chart's doubt lasts": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795040602237
+      }
+    ],
+    "7.5 Implement carrying two counts and settling them, with unit tests": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795040732594
+      }
+    ],
+    "7.6 Implement `Repeat the last N lines M more times`, with unit tests": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795040974642
+      }
+    ],
+    "7.7 Write the worked example of section 9": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795041112978
+      }
+    ],
+    "7.8 Write property test: a consistent reading has no red line, and its counts are the model's": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795041196541
+      }
+    ],
+    "7.9 Write property test: one misprint makes one red line": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795041551613
+      }
+    ],
+    "7.10 Write property test: a new piece starts clean": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795041762746
+      }
+    ],
+    "7.11 Write property test: lines passed over do not change what `Repeat the last` works": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795041911423
+      }
+    ],
+    "8. Checkpoint: the counter is complete": [
+      {
+        "executionId": "e756bac1-e31b-41a2-9e27-e26dedfaba70",
+        "chatSessionId": "sess_7427d826-9865-4375-8fef-7d12dd6f8b93",
+        "timestamp": 1795042215220
       }
     ]
   }

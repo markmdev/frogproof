@@ -538,3 +538,570 @@ test("Property 8: a marker that is not the end of the row is counted by the row'
     { numRuns: 300 },
   );
 });
+
+// Feature: counter, Property 10: No red line while a chart's doubt lasts
+// **Validates: Requirements 12.3, 13.3, 13.4, 13.5**
+
+// The same reading with a `Note` in place of the `Chart` keeps every line number, and tells what would be red.
+
+const topElement: fc.Arbitrary<string> = fc.oneof(
+  leaf.map((f) => f.text),
+  fc.tuple(fixedBody(1), fc.nat({ max: 3 })).map(([inner, n]) => `(${inner.text}) x${n}`),
+);
+
+const plainStretch: fc.Arbitrary<string> = fc.oneof(
+  fc.constant('to end'),
+  fc.integer({ min: 1, max: 5 }).map((n) => `to last ${sts(n)}`),
+);
+
+const stretch: fc.Arbitrary<string> = fc.oneof(
+  fc.tuple(fc.constantFrom('k', 'p'), plainStretch).map(([name, stop]) => `${name} ${stop}`),
+  fc.tuple(fixedBody(1), plainStretch).map(([inner, stop]) => `(${inner.text}) ${stop}`),
+);
+
+const dividesAt = (text: string): boolean => /^(bo|hold)[1-9]/.test(text);
+
+const undividedBody: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.array(topElement, { maxLength: 3 }),
+    fc.option(stretch, { nil: undefined }),
+    fc.array(topElement, { maxLength: 2 }),
+  )
+  .map(([before, s, after]) => [...before, ...(s === undefined ? [] : [s]), ...after])
+  .filter((es) => es.length > 0 && !es.some((e, i) => i > 0 && i < es.length - 1 && dividesAt(e)))
+  .map((es) => es.join(', '));
+
+type ChartLine = { text: string; states: boolean };
+
+const statedPart = fc.option(fc.integer({ min: 1, max: 60 }), { nil: undefined });
+
+const withStated = (head: string, stated: number | undefined): ChartLine => ({
+  text: stated === undefined ? head : `${head} (${stated} sts)`,
+  states: stated !== undefined,
+});
+
+const chartLine: fc.Arbitrary<ChartLine> = fc.oneof(
+  { arbitrary: fc.tuple(undividedBody, statedPart).map(([b, st]) => withStated(`Next row: ${b}`, st)), weight: 4 },
+  {
+    arbitrary: fc.tuple(fc.nat({ max: 3 }), undividedBody, statedPart)
+      .map(([times, b, st]) => withStated(`Next row x${times}: ${b}`, st)),
+    weight: 2,
+  },
+  {
+    arbitrary: fc.tuple(fc.integer({ min: 1, max: 9 }), undividedBody, statedPart)
+      .map(([n, b, st]) => withStated(`Row ${n}: ${b}`, st)),
+    weight: 2,
+  },
+  fc.nat({ max: 30 }).map((n) => ({ text: `Set aside ${n} stitches`, states: false })),
+  fc.nat({ max: 40 }).map((n) => ({ text: `Bind off the remaining ${n} stitches`, states: false })),
+  fc.integer({ min: 1, max: 60 }).map((n) => ({ text: `Count: ${n} sts`, states: true })),
+  fc.integer({ min: 1, max: 30 }).map((n) => ({ text: `Count: ${n} sts each side`, states: true })),
+  fc.constant({ text: 'Work even: in rib for 2 inches', states: false }),
+  fc.constant({ text: 'Note: sleeve', states: false }),
+);
+
+const chartReadings = fc.tuple(fc.nat({ max: 40 }), fc.array(chartLine, { minLength: 1, maxLength: 10 }));
+
+test("Property 10: no red line while a chart's doubt lasts", () => {
+  fc.assert(
+    fc.property(chartReadings, ([c, lines]) => {
+      const reading = (middle: string) =>
+        [`Cast on ${c} stitches`, middle, ...lines.map((l) => l.text)].join('\n');
+      const withChart = check(reading('Chart: rows 1-12 of the chart')).lines;
+      const without = check(reading('Note: rows 1-12 of the chart')).lines;
+      const first = lines.findIndex((l) => l.states);
+      const last = first === -1 ? lines.length - 1 : first;
+      for (let j = 2; j <= last + 2; j++) {
+        const got = withChart[j].sizes[0];
+        const alone = without[j].sizes[0];
+        const at = `line ${j + 1}: ${withChart[j].text}`;
+        assert.ok(!(got.worked && got.colour === 'red'), at);
+        if (alone.worked && alone.colour === 'red') {
+          assert.ok(got.worked && got.colour === 'grey', at);
+          assert.deepEqual(got.reason, { ...alone.reason, doubt: 'chart' }, at);
+        }
+      }
+    }),
+    { numRuns: 300 },
+  );
+});
+
+// Feature: counter, Property 6: A consistent reading has no red line, and its counts are the model's
+// **Validates: Requirements 8.1, 10.1, 10.2, 11.2, 11.4, 12.1, 14.1, 15.4**
+
+// The consistent-reading generator: a fold over random steps that keeps its own count. A row is emitted only if it
+// fits that count every time it is worked, and changes it by its leaves minus takes (a plain stretch by 0, a group
+// that stretches by its rounds times its change). Every stated count it writes is its count.
+
+type Shape =
+  | { kind: 'fixed'; take: number; leave: number }
+  | { kind: 'stretch'; before: Fixed; each: Fixed | null; keep: number; after: Fixed | null };
+
+type ModelLine = { head: string; kind: 'row' | 'repeat' | 'count' | 'other'; stated: number | null; count: number };
+
+const modelText = (l: ModelLine, stated: number | null = l.stated): string =>
+  l.kind === 'count' ? `Count: ${stated} sts` : stated === null ? l.head : `${l.head} (${stated} sts)`;
+
+const modelReading = (lines: ModelLine[]): string => lines.map((l) => modelText(l)).join('\n');
+
+// Counts are kept small enough that groups which grow the count each time cannot run away.
+const MOST = 5000;
+
+const applyShape = (s: Shape, c: number): number | null => {
+  if (s.kind === 'fixed') return c === s.take && s.leave <= MOST ? s.leave : null;
+  const room = c - s.before.take - s.keep;
+  if (room < 0) return null;
+  const rounds = s.each === null ? 0 : room / s.each.take;
+  if (!Number.isInteger(rounds)) return null;
+  const change = (f: Fixed | null, n = 1) => (f === null ? 0 : n * (f.leave - f.take));
+  const after = c + change(s.before) + change(s.each, rounds) + change(s.after);
+  return after <= MOST ? after : null;
+};
+
+const applyAll = (shapes: Shape[], c: number): number | null =>
+  shapes.reduce<number | null>((n, s) => (n === null ? null : applyShape(s, n)), c);
+
+const timesFit = (shapes: Shape[], c: number, most: number): { times: number; count: number } => {
+  let count = c;
+  let times = 0;
+  for (; times < most; times++) {
+    const next = applyAll(shapes, count);
+    if (next === null) break;
+    count = next;
+  }
+  return { times, count };
+};
+
+type StretchSpec = {
+  before: Fixed | undefined;
+  name: string;
+  group: Fixed | undefined;
+  rounds: number;
+  keep: number;
+  after: Fixed | undefined;
+};
+
+type BodySpec =
+  | { kind: 'fixed'; b: Fixed }
+  | ({ kind: 'stretch' } & StretchSpec)
+  | { kind: 'ref'; pick: number; span: number };
+
+type Form =
+  | { kind: 'next' }
+  | { kind: 'row'; n: number }
+  | { kind: 'rows'; from: number; gap: number }
+  | { kind: 'nextX'; times: number };
+
+type StepSpec =
+  | { kind: 'row'; body: BodySpec; form: Form; stated: boolean }
+  | { kind: 'repeat'; lines: number; more: number; stated: boolean }
+  | { kind: 'castOn'; n: number }
+  | { kind: 'setAside'; n: number }
+  | { kind: 'workEven' }
+  | { kind: 'count' };
+
+type Built = { text: string; shape: Shape };
+
+const keepAll = (c: number): Built => ({ text: `k${c}`, shape: { kind: 'fixed', take: c, leave: c } });
+
+const fixedRow = (b: Fixed, c: number): Built =>
+  b.take > c
+    ? keepAll(c)
+    : { text: `${b.text}, k${c - b.take}`, shape: { kind: 'fixed', take: c, leave: b.leave + c - b.take } };
+
+const none = plain('', 0, 0);
+
+function stretchRow(s: StretchSpec, c: number): Built {
+  let before = s.before ?? none;
+  let after = s.after ?? null;
+  let keep = after === null ? s.keep : after.take;
+  if (before.take + keep > c) [before, after, keep] = [none, null, 0];
+  const room = c - before.take - keep;
+  const rounds = s.group ? Math.min(s.rounds, Math.floor(room / s.group.take)) : 0;
+  const pad = s.group ? room - rounds * s.group.take : 0;
+  const lead = pad > 0 ? sum([...(before.text === '' ? [] : [before]), plain(`k${pad}`, pad, pad)]) : before;
+  const stop = keep === 0 ? 'to end' : `to last ${sts(keep)}`;
+  const stretchText = s.group ? `(${s.group.text}) ${stop}` : `${s.name} ${stop}`;
+  const text = [lead.text, stretchText, after?.text ?? ''].filter((t) => t !== '').join(', ');
+  return { text, shape: { kind: 'stretch', before: lead, each: s.group ?? null, keep, after } };
+}
+
+type Model = {
+  count: number;
+  rows: ReadonlyMap<number, Shape[]>;
+  reach: (Shape[] | 'block')[];
+  lines: ModelLine[];
+};
+
+const numberRange = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+
+const requestedTimes = (form: Form): number =>
+  form.kind === 'rows' ? form.gap + 1 : form.kind === 'nextX' ? form.times : 1;
+
+const formNumbers = (form: Form, times: number): number[] =>
+  form.kind === 'row' ? [form.n] : form.kind === 'rows' ? numberRange(form.from, form.from + times - 1) : [];
+
+const formHead = (form: Form, times: number): string => {
+  switch (form.kind) {
+    case 'next':
+      return 'Next row';
+    case 'row':
+      return `Row ${form.n}`;
+    case 'rows':
+      return times === 1 ? `Row ${form.from}` : `Rows ${form.from}-${form.from + times - 1}`;
+    case 'nextX':
+      return `Next row x${times}`;
+  }
+};
+
+type RefRow = { text: string; bodies: Shape[]; remembered: [number, Shape[]][] };
+
+// Section 4, "Rows by number": the named rows in order, starting again from the first, at least once each.
+function refRow(rows: Model['rows'], pick: number, span: number, times: number, numbers: number[]): RefRow | null {
+  const known = [...rows.keys()].sort((a, b) => a - b);
+  if (known.length === 0) return null;
+  const from = known[pick % known.length];
+  let to = from;
+  while (to - from < span && rows.has(to + 1)) to++;
+  const named = numberRange(from, to);
+  const worked = Array.from({ length: Math.max(times, named.length) }, (_, j) => named[j % named.length]);
+  const bodiesOf = (rs: number[]): Shape[] => rs.flatMap((r) => rows.get(r) ?? []);
+  return {
+    text: to === from ? `repeat row ${from}` : `repeat rows ${from}-${to}`,
+    bodies: times === 0 ? [] : bodiesOf(worked),
+    remembered: numbers.map((n, j) => [n, bodiesOf(j === numbers.length - 1 ? worked.slice(j) : [worked[j]])]),
+  };
+}
+
+const emit = (m: Model, line: Omit<ModelLine, 'count'>, count: number, reach: Shape[] | 'block'): Model => ({
+  ...m,
+  count,
+  reach: [...m.reach, reach],
+  lines: [...m.lines, { ...line, count }],
+});
+
+function rowStep(m: Model, spec: Extract<StepSpec, { kind: 'row' }>): Model {
+  const c = m.count;
+  const { form, body } = spec;
+  const requested = requestedTimes(form);
+  const statedAt = (count: number) => (spec.stated ? count : null);
+  if (body.kind === 'ref') {
+    const numbers = formNumbers(form, requested);
+    const ref = refRow(m.rows, body.pick, body.span, requested, numbers);
+    const after = ref && applyAll(ref.bodies, c);
+    if (ref && after !== null && after !== undefined) {
+      const head = `${formHead(form, requested)}: ${ref.text}`;
+      const next = emit(m, { head, kind: 'row', stated: statedAt(after) }, after, ref.bodies);
+      return { ...next, rows: new Map([...m.rows, ...ref.remembered]) };
+    }
+  }
+  let built = body.kind === 'fixed' ? fixedRow(body.b, c) : body.kind === 'stretch' ? stretchRow(body, c) : keepAll(c);
+  let fit = timesFit([built.shape], c, requested);
+  if (requested > 0 && fit.times === 0) {
+    built = keepAll(c);
+    fit = timesFit([built.shape], c, requested);
+  }
+  const numbers = formNumbers(form, fit.times);
+  const head = `${formHead(form, fit.times)}: ${built.text}`;
+  const bodies = Array.from({ length: fit.times }, () => built.shape);
+  const next = emit(m, { head, kind: 'row', stated: statedAt(fit.count) }, fit.count, bodies);
+  return { ...next, rows: new Map([...m.rows, ...numbers.map((n): [number, Shape[]] => [n, [built.shape]])]) };
+}
+
+function repeatStep(m: Model, spec: Extract<StepSpec, { kind: 'repeat' }>): Model {
+  const start = m.reach.lastIndexOf('block') + 1;
+  const open = m.reach.length - start;
+  if (open === 0) return m;
+  const n = 1 + (spec.lines % open);
+  const shapes = m.reach.slice(m.reach.length - n).flatMap((e) => (e === 'block' ? [] : e));
+  const fit = timesFit(shapes, m.count, spec.more);
+  const head = `Repeat the last ${n} lines ${fit.times} more times`;
+  return emit(m, { head, kind: 'repeat', stated: spec.stated ? fit.count : null }, fit.count, 'block');
+}
+
+const castOnLine = (n: number): ModelLine => ({ head: `Cast on ${n} stitches`, kind: 'other', stated: null, count: n });
+
+function modelStep(m: Model, spec: StepSpec): Model {
+  switch (spec.kind) {
+    case 'row':
+      return rowStep(m, spec);
+    case 'repeat':
+      return repeatStep(m, spec);
+    case 'castOn':
+      return { count: spec.n, rows: new Map(), reach: [], lines: [...m.lines, castOnLine(spec.n)] };
+    case 'setAside': {
+      const n = Math.min(spec.n, m.count);
+      return emit(m, { head: `Set aside ${n} stitches`, kind: 'other', stated: null }, m.count - n, 'block');
+    }
+    case 'workEven':
+      return emit(m, { head: 'Work even: in pattern for 2 inches', kind: 'other', stated: null }, m.count, []);
+    case 'count':
+      if (m.count < 1) return m;
+      return { ...m, lines: [...m.lines, { head: 'Count:', kind: 'count', stated: m.count, count: m.count }] };
+  }
+}
+
+const stretchSpec: fc.Arbitrary<BodySpec> = fc
+  .record({
+    before: fc.option(fixedBody(1), { nil: undefined }),
+    name: fc.constantFrom('k', 'p'),
+    group: fc.option(
+      fc.array(leaf, { minLength: 1, maxLength: 3 }).map(sum).filter((f) => f.take >= 1 && f.take <= 12),
+      { nil: undefined },
+    ),
+    rounds: fc.nat({ max: 6 }),
+    keep: fc.nat({ max: 4 }),
+    after: fc.option(fixedBody(1), { nil: undefined }),
+  })
+  .map((s): BodySpec => ({ kind: 'stretch', ...s }));
+
+const bodySpec: fc.Arbitrary<BodySpec> = fc.oneof(
+  { arbitrary: fixedBody(1).map((b): BodySpec => ({ kind: 'fixed', b })), weight: 3 },
+  { arbitrary: stretchSpec, weight: 4 },
+  {
+    arbitrary: fc.tuple(fc.nat({ max: 10 }), fc.nat({ max: 3 })).map(([pick, span]): BodySpec => ({ kind: 'ref', pick, span })),
+    weight: 2,
+  },
+);
+
+const formSpec: fc.Arbitrary<Form> = fc.oneof(
+  fc.constant<Form>({ kind: 'next' }),
+  fc.integer({ min: 1, max: 6 }).map((n): Form => ({ kind: 'row', n })),
+  fc.tuple(fc.integer({ min: 1, max: 5 }), fc.integer({ min: 1, max: 3 })).map(([from, gap]): Form => ({ kind: 'rows', from, gap })),
+  fc.nat({ max: 4 }).map((times): Form => ({ kind: 'nextX', times })),
+);
+
+const castOnCount = fc.oneof(
+  { arbitrary: fc.integer({ min: 1, max: 10 }), weight: 1 },
+  { arbitrary: fc.integer({ min: 20, max: 200 }), weight: 4 },
+);
+
+const stepSpec: fc.Arbitrary<StepSpec> = fc.oneof(
+  {
+    arbitrary: fc.record({ body: bodySpec, form: formSpec, stated: fc.boolean() }).map((s): StepSpec => ({ kind: 'row', ...s })),
+    weight: 8,
+  },
+  {
+    arbitrary: fc.record({ lines: fc.nat({ max: 5 }), more: fc.nat({ max: 3 }), stated: fc.boolean() })
+      .map((s): StepSpec => ({ kind: 'repeat', ...s })),
+    weight: 3,
+  },
+  { arbitrary: castOnCount.map((n): StepSpec => ({ kind: 'castOn', n })), weight: 1 },
+  { arbitrary: fc.nat({ max: 20 }).map((n): StepSpec => ({ kind: 'setAside', n })), weight: 1 },
+  { arbitrary: fc.constant<StepSpec>({ kind: 'workEven' }), weight: 1 },
+  { arbitrary: fc.constant<StepSpec>({ kind: 'count' }), weight: 2 },
+);
+
+// Each line of a consistent one-size reading, with the model's count after it.
+const consistentReading: fc.Arbitrary<ModelLine[]> = fc
+  .tuple(castOnCount, fc.array(stepSpec, { maxLength: 30 }))
+  .map(([n, steps]) => {
+    const first: Model = { count: n, rows: new Map(), reach: [], lines: [castOnLine(n)] };
+    return steps.reduce(modelStep, first).lines;
+  });
+
+test("Property 6: a consistent reading has no red line, and its counts are the model's", () => {
+  fc.assert(
+    fc.property(consistentReading, (lines) => {
+      const got = check(modelReading(lines)).lines;
+      assert.equal(got.length, lines.length);
+      lines.forEach((l, j) => {
+        const r = got[j].sizes[0];
+        const at = `line ${j + 1}: ${got[j].text}`;
+        assert.ok(r.worked, at);
+        assert.ok(r.colour !== 'red' && r.colour !== 'grey', `${at} is ${r.colour} ${JSON.stringify(r.reason)}`);
+        if (l.stated !== null) assert.equal(r.colour, 'green', at);
+        assert.equal(r.count, l.count, at);
+      });
+    }),
+    { numRuns: 300 },
+  );
+});
+
+// Feature: counter, Property 9: One misprint makes one red line
+// **Validates: Requirements 12.4, 12.5, 12.6, 17.2**
+
+// Section 6: after a row that divides the work, doubt lasts until a count is stated, and a misprint under doubt is
+// grey. So a line is misprinted only if no line of its piece before it has a bo or a hold, whatever the stated
+// counts between: a later `Repeat the last` or `repeat rows` can work such a row again.
+const mayDivide = (l: ModelLine): boolean => /\b(bo|hold)[1-9]/.test(l.head);
+
+function misprintable(lines: ModelLine[]): number[] {
+  const picks: number[] = [];
+  let clean = true;
+  lines.forEach((l, j) => {
+    if (l.head.startsWith('Cast on')) clean = true;
+    if (clean && l.stated !== null) picks.push(j);
+    if (mayDivide(l)) clean = false;
+  });
+  return picks;
+}
+
+const misprints = consistentReading.chain((lines) => {
+  const picks = misprintable(lines);
+  if (picks.length === 0) return fc.constant(null);
+  return fc.constantFrom(...picks).chain((i) => {
+    const made = lines[i].count;
+    const near = fc.integer({ min: -3, max: 3 }).map((d) => made + d);
+    const far = fc.integer({ min: 1, max: 400 });
+    return fc.oneof(near, far).filter((v) => v >= 1 && v !== made).map((v) => ({ lines, i, v }));
+  });
+});
+
+test('Property 9: one misprint makes one red line', () => {
+  fc.assert(
+    fc.property(misprints, (c) => {
+      fc.pre(c !== null);
+      const { lines, i, v } = c;
+      const made = lines[i].count;
+      const got = check(lines.map((l, j) => modelText(l, j === i ? v : l.stated)).join('\n')).lines;
+      assert.equal(got.length, lines.length);
+      const at = (j: number) => `line ${j + 1}: ${got[j].text}`;
+      assert.deepEqual(got[i].sizes[0], { ...red('count-differs', { made, says: v }), count: made }, at(i));
+      got.forEach((l, j) => {
+        const r = l.sizes[0];
+        if (j !== i) assert.ok(!(r.worked && r.colour === 'red'), `${at(j)} is red ${JSON.stringify(r)}`);
+      });
+      const settling = got.findIndex((l, j) => j > i && l.sizes[0].worked && l.sizes[0].settles !== undefined);
+      if (settling === -1) return;
+      const r = got[settling].sizes[0];
+      assert.ok(r.worked);
+      assert.deepEqual(r.settles, { kept: 'own', made, printed: v, line: i + 1 }, at(settling));
+    }),
+    { numRuns: 300 },
+  );
+});
+
+// Feature: counter, Property 12: A new piece starts clean
+// **Validates: Requirements 6.1, 11.1**
+
+// A ends in any state: typed lines of N sizes (doubts, grey lines, numbered rows 1-6, which B's `repeat row` lines
+// may name), and a consistent reading cut just after a misprint, so that two counts are carried into B. B's first
+// line starts a piece in every size: it has no `only` list.
+
+const isPieceStart = (line: Line): boolean =>
+  line.kind === 'CastOn' || line.kind === 'PickUp' || line.kind === 'StartWith' || line.kind === 'StitchPattern';
+
+const withoutOnly = (line: Line): Line => {
+  const { only: _, ...rest } = line;
+  return rest as Line;
+};
+
+const misprintedTexts: fc.Arbitrary<string[]> = misprints.map((c) => {
+  if (c === null) return [];
+  const { lines, i, v } = c;
+  return lines.slice(0, i + 1).map((l, j) => modelText(l, j === i ? v : l.stated));
+});
+
+const typedTexts = (n: number, most: number): fc.Arbitrary<string[]> =>
+  fc.array(sizedLine(n), { maxLength: most }).map((lines) => lines.map(printLine));
+
+const pieceTexts = (n: number): fc.Arbitrary<string[]> =>
+  fc.tuple(typedTexts(n, 8), misprintedTexts, typedTexts(n, 4), fc.boolean())
+    .map(([before, carried, after, cut]) => [...before, ...carried, ...(cut ? [] : after)]);
+
+const newPiece = (n: number): fc.Arbitrary<string[]> =>
+  fc.oneof(
+    fc.tuple(sizedLine(n).filter(isPieceStart), typedTexts(n, 10))
+      .map(([first, rest]) => [printLine(withoutOnly(first)), ...rest]),
+    consistentReading.map((lines) => lines.map((l) => modelText(l))),
+  );
+
+const pieceCases = fc.integer({ min: 1, max: 4 }).chain((n) =>
+  fc.record({ n: fc.constant(n), a: pieceTexts(n), b: newPiece(n) }),
+);
+
+const shifted = (r: SizeResult, by: number): SizeResult =>
+  r.worked && r.settles ? { ...r, settles: { ...r.settles, line: r.settles.line - by } } : r;
+
+test('Property 12: a new piece starts clean', () => {
+  fc.assert(
+    fc.property(pieceCases, ({ n, a, b }) => {
+      const sizes = printLine({ kind: 'Sizes', n });
+      const together = check([sizes, ...a, ...b].join('\n')).lines.slice(1 + a.length);
+      const alone = check([sizes, ...b].join('\n')).lines.slice(1);
+      assert.equal(together.length, alone.length);
+      together.forEach((l, j) => {
+        const at = `line ${j + 2} of B: ${l.text}`;
+        assert.equal(l.line - a.length, alone[j].line, at);
+        assert.deepEqual({ ...l, line: alone[j].line, sizes: l.sizes.map((r) => shifted(r, a.length)) }, alone[j], at);
+      });
+    }),
+    { numRuns: 300 },
+  );
+});
+
+// Feature: counter, Property 16: Lines passed over do not change what `Repeat the last` works
+// **Validates: Requirements 10.3, 5.5**
+
+// The reading is cut just after a `Repeat the last` line that works at least once and reaches a row worked at least
+// once. Passed-over lines go anywhere between its first reached line and itself.
+
+const repeatSpan = (lines: ModelLine[], r: number): number[] => {
+  const n = Number(/^Repeat the last (\d+) lines/.exec(lines[r].head)![1]);
+  const reached: number[] = [];
+  for (let j = r - 1; j >= 0 && reached.length < n; j--) if (lines[j].kind !== 'count') reached.push(j);
+  return reached;
+};
+
+const worksARow = (l: ModelLine): boolean => l.kind === 'row' && !l.head.startsWith('Next row x0:');
+
+const repeatsSomething = (lines: ModelLine[], r: number): boolean =>
+  lines[r].kind === 'repeat' &&
+  Number(/ (\d+) more times/.exec(lines[r].head)![1]) > 0 &&
+  repeatSpan(lines, r).some((j) => worksARow(lines[j]));
+
+const noteWords = fc.array(fc.stringMatching(/^[a-z0-9]{1,8}$/), { maxLength: 4 }).map((ws) => ws.join(' '));
+
+const passedOver = (count: number): fc.Arbitrary<string> =>
+  fc.oneof(
+    noteWords.map((words) => printLine({ kind: 'Note', words })),
+    sizedLine(1).map((line) => printLine({ ...withoutOnly(line), only: [2] })),
+    ...(count >= 1 ? [fc.constant(`Count: ${count} sts`)] : []),
+  );
+
+const endsInRepeat: fc.Arbitrary<ModelLine[]> = fc
+  .tuple(
+    castOnCount,
+    fc.array(stepSpec, { maxLength: 30 }),
+    fc.record({ lines: fc.nat({ max: 5 }), more: fc.integer({ min: 1, max: 3 }), stated: fc.boolean() }),
+  )
+  .map(([n, steps, last]) => {
+    const first: Model = { count: n, rows: new Map(), reach: [], lines: [castOnLine(n)] };
+    return modelStep(steps.reduce(modelStep, first), { kind: 'repeat', ...last }).lines;
+  });
+
+const passedOverCases = endsInRepeat.chain((lines) => {
+  const picks = lines.flatMap((_, r) => (repeatsSomething(lines, r) ? [r] : []));
+  if (picks.length === 0) return fc.constant(null);
+  return fc.constantFrom(...picks).chain((r) => {
+    const first = Math.min(...repeatSpan(lines, r));
+    return fc
+      .array(fc.integer({ min: first + 1, max: r }), { minLength: 1, maxLength: 6 })
+      .chain((at) => fc.tuple(...at.map((g) => passedOver(lines[g - 1].count).map((text) => ({ g, text })))))
+      .map((inserted) => {
+        const kept = lines.slice(0, r + 1);
+        const base = kept.map((l) => modelText(l));
+        const withPassed = kept.flatMap((l, j) => [
+          ...inserted.filter((p) => p.g === j).map((p) => p.text),
+          modelText(l),
+        ]);
+        return { base, withPassed };
+      });
+  });
+});
+
+const outcome = (r: SizeResult) => (r.worked ? { colour: r.colour, count: r.count, reason: r.reason } : r);
+
+test('Property 16: lines passed over do not change what `Repeat the last` works', () => {
+  fc.assert(
+    fc.property(passedOverCases, (c) => {
+      fc.pre(c !== null);
+      const { base, withPassed } = c;
+      const before = check(base.join('\n')).lines.at(-1)!;
+      const after = check(withPassed.join('\n')).lines.at(-1)!;
+      assert.deepEqual(outcome(after.sizes[0]), outcome(before.sizes[0]), withPassed.join('\n'));
+    }),
+    { numRuns: 500 },
+  );
+});

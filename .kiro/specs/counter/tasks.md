@@ -31,7 +31,7 @@ design says.
   - `npm test` passes
   - _Requirements: 1.4, 2.10, 3.5, 17.4, 21.3, 21.4, 22.4_
 
-- [ ] 2. Notation: types, parser and printer
+- [x] 2. Notation: types, parser and printer
   - [x] 2.1 Complete the notation's types
     - In `src/notation/types.ts`, add every type of the design's "Notation (`src/notation/types.ts`)" section:
       `Source`, `OnlyEntry`, `Prefixes`, `Unit`, `Stop`, `OpName`, `Element`, `Body`, `Start`, `Line` (all 19 kinds,
@@ -250,7 +250,7 @@ design says.
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
 - [ ] 7. Counter: the lines of sections 6 and 7
-  - [ ] 7.1 Implement rows by number and rows worked again, with unit tests
+  - [x] 7.1 Implement rows by number and rows worked again, with unit tests
     - In `src/counter/count-size.ts`: a row line as a list of bodies (`Row n` once, `Rows a-b` once per number,
       `Next row` once, `Next row xK` K times), each time on what the time before left, the first wrong or unreadable
       time deciding the line; a row worked 0 times does nothing and has no colour without a stated count; numbered
@@ -265,7 +265,7 @@ design says.
       `Rounds 6-9: p3, (k2, p4) to 1 st before marker, p1` on 192 red on its first time
     - _Requirements: 5.7, 10.2, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-  - [ ] 7.2 Implement the remaining lines of section 6 and the two doubts, with unit tests
+  - [x] 7.2 Implement the remaining lines of section 6 and the two doubts, with unit tests
     - In `src/counter/count-size.ts`: `Work even` (no colour, reach gets an entry that does nothing); `Chart` (grey
       `chart`, count stays, checked doubt `chart`, block); `Unclear` (grey `unclear`, count not known, unread doubt,
       block); `Set aside N` (green and count − N, red `sets-aside-too-many` and count not known, no colour on a count
@@ -279,7 +279,7 @@ design says.
       `Chart`)
     - _Requirements: 5.4, 13.1, 13.2, 13.3, 13.4, 13.6, 13.9, 13.10, 14.1, 14.2, 14.3, 14.4, 14.5, 15.1, 15.6_
 
-  - [ ] 7.3 Implement stated counts with one count, with unit tests
+  - [x] 7.3 Implement stated counts with one count, with unit tests
     - In `src/counter/count-size.ts`, the four cases of section 7 for a stated count on a row line, `Count`,
       `Count … each side` (2 × N, `each-side-differs` with half, whole, made), `Start with` and `Pick up`: *made* not
       known (count = says; no colour on `Count`, `Start with`, `Pick up`; a row grey `count-not-known`; both doubts
@@ -294,7 +294,7 @@ design says.
       and an unreadable row with a stated count keeping doubt
     - _Requirements: 5.6, 6.4, 11.6, 12.1, 12.2, 12.3, 12.4, 12.7, 13.5, 13.7, 13.11, 15.4, 15.5_
 
-  - [ ]* 7.4 Write property test: no red line while a chart's doubt lasts
+  - [x]* 7.4 Write property test: no red line while a chart's doubt lasts
     - In `test/counter.property.test.ts`: cast on, `Chart`, then rows on any count, `Set aside`, `Bind off the
       remaining`, `Count`, `Work even`, `Note` lines (no `Unclear`, unknown elements, markers, row references or
       dividing rows); up to and including the first line that states a count, nothing is red, and each line that
@@ -302,7 +302,7 @@ design says.
     - **Property 10: No red line while a chart's doubt lasts**
     - **Validates: Requirements 12.3, 13.3, 13.4, 13.5**
 
-  - [ ] 7.5 Implement carrying two counts and settling them, with unit tests
+  - [x] 7.5 Implement carrying two counts and settling them, with unit tests
     - In `src/counter/count-size.ts`, while `other` is set, a row, `Set aside` or `Bind off the remaining` is worked
       on both counts by the design's two-count table (fits/fits, fits/wrong settles `own`, wrong/fits settles
       `printed`, wrong/wrong red by the own count); a stated count against two counts (equal to one settles it, equal
@@ -313,7 +313,7 @@ design says.
       `Bind off the remaining`, and a row that settles whose stated count then disagrees (red with the settlement)
     - _Requirements: 12.5, 12.6, 12.8, 14.6, 17.2_
 
-  - [ ] 7.6 Implement `Repeat the last N lines M more times`, with unit tests
+  - [x] 7.6 Implement `Repeat the last N lines M more times`, with unit tests
     - In `src/counter/count-size.ts`: walk the reach newest first taking n entries; `Note`, `Count` and skipped lines
       were never added; a block or fewer than n entries since the piece started is grey `repeat-reaches` (count =
       stated or not known, unread doubt set), decided before the count is used; otherwise the n entries' bodies,
@@ -326,7 +326,7 @@ design says.
       compared and its own compared once
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-  - [ ] 7.7 Write the worked example of section 9
+  - [x] 7.7 Write the worked example of section 9
     - Create `test/worked-example.test.ts` with the reading of section 9 of `docs/notation.md` as a string and the
       expected table of the design's "The worked example" section: for every line and each of the 7 sizes, the colour
       (or none), the count after (or not known), and for every red line its code and two numbers (line 7 size 7
@@ -335,7 +335,7 @@ design says.
       `own` (made 34, printed 24, line 8)
     - _Requirements: 21.2_
 
-  - [ ]* 7.8 Write property test: a consistent reading has no red line, and its counts are the model's
+  - [x]* 7.8 Write property test: a consistent reading has no red line, and its counts are the model's
     - In `test/counter.property.test.ts`, the consistent-reading generator of the design (its own simple count, no
       section 4 reasoning) over cast on, fixed rows, `to end` and `to last n sts`, dividing groups that stretch,
       `Rows a-b`, `Next row xK`, `repeat row` and `repeat rows`, `Repeat the last`, `Work even`, `Count`, `Set aside`
@@ -344,27 +344,27 @@ design says.
     - **Property 6: A consistent reading has no red line, and its counts are the model's**
     - **Validates: Requirements 8.1, 10.1, 10.2, 11.2, 11.4, 12.1, 14.1, 15.4**
 
-  - [ ]* 7.9 Write property test: one misprint makes one red line
+  - [x]* 7.9 Write property test: one misprint makes one red line
     - In `test/counter.property.test.ts`, with the consistent-reading generator: replacing one stated count by v ≠ the
       model's count (v ≥ 1) makes that line red `count-differs` and no other line red; the first later line that
       settles settles `own` with made, printed v and that line's number
     - **Property 9: One misprint makes one red line**
     - **Validates: Requirements 12.4, 12.5, 12.6, 17.2**
 
-  - [ ]* 7.10 Write property test: a new piece starts clean
+  - [x]* 7.10 Write property test: a new piece starts clean
     - In `test/counter.property.test.ts`: B's results in `check(A + B)` equal `check(B)` with the same `Sizes:` line,
       settlement line numbers shifted by A's length
     - **Property 12: A new piece starts clean**
     - **Validates: Requirements 6.1, 11.1**
 
-  - [ ]* 7.11 Write property test: lines passed over do not change what `Repeat the last` works
+  - [x]* 7.11 Write property test: lines passed over do not change what `Repeat the last` works
     - In `test/counter.property.test.ts`: inserting `Note` lines, `Count` lines with the model's count and
       `Size 2 only:` lines among the reached lines of a consistent one-size reading leaves the `Repeat the last` line's
       colour, count and reason unchanged
     - **Property 16: Lines passed over do not change what `Repeat the last` works**
     - **Validates: Requirements 10.3, 5.5**
 
-- [ ] 8. Checkpoint: the counter is complete
+- [x] 8. Checkpoint: the counter is complete
   - Ensure all tests pass (`npm test`), including the section 9 worked example; ask the user if questions arise.
 
 - [ ] 9. Messages

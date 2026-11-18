@@ -202,7 +202,7 @@ const counted = (text: string, size = 1): SizeResult[] => check(text).lines.map(
 const everySize = (text: string): SizeResult[][] => check(text).lines.map((line) => line.sizes);
 
 const none = (count: number | null) => ({ worked: true, colour: null, count });
-const green = (count: number) => ({ worked: true, colour: 'green', count });
+const green = (count: number | null) => ({ worked: true, colour: 'green', count });
 const coloured = (colour: string, count: number | null, code: string, values: object = {}) => ({
   worked: true,
   colour,
@@ -473,4 +473,519 @@ test('an unreadable row on a count not known is grey for being unreadable, not f
 
 test('a row that divides the work is still counted', () => {
   assert.deepEqual(counted('Cast on 10 stitches\nNext row: k3, bo4, k3')[1], green(6));
+});
+
+// Row 1 takes 10 and leaves 12, row 2 takes 12 and leaves 10, so only 1, 2, 1, … in that order is green.
+const twoRows = 'Cast on 10 stitches\nRow 1: k10, m1, m1\nRow 2: k2tog, k2tog, k8';
+
+test('Next row x3: repeat rows 1-2 works rows 1, 2, 1', () => {
+  assert.deepEqual(counted(`${twoRows}\nNext row x3: repeat rows 1-2`)[3], green(12));
+  assert.deepEqual(counted(`${twoRows}\nNext row: repeat rows 1-2`)[3], green(10));
+});
+
+test('Rows 3-6: repeat rows 1-2 works 1, 2, 1, 2 and remembers 3 as 1, 4 as 2, 5 as 1, 6 as 2', () => {
+  const results = counted(
+    [
+      twoRows,
+      'Rows 3-6: repeat rows 1-2',
+      'Next row: repeat row 3',
+      'Next row: repeat row 4',
+      'Next row: repeat row 5',
+      'Next row: repeat row 6',
+    ].join('\n'),
+  );
+  assert.deepEqual(results.slice(3), [green(10), green(12), green(10), green(12), green(10)]);
+});
+
+test('after Row 5: repeat rows 1-2, Next row: repeat row 5 works rows 1 and 2', () => {
+  const results = counted(`${twoRows}\nRow 5: repeat rows 1-2\nNext row: repeat row 5\nNext row: k10`);
+  assert.deepEqual(results.slice(3), [green(10), green(10), green(10)]);
+});
+
+test('a row worked again on a count not known: a fixed first row says the count before', () => {
+  const results = counted(`${twoRows}\nUnclear: work the yoke\nNext row: repeat rows 1-2\nNext row: repeat row 2`);
+  assert.deepEqual(results.slice(4), [green(10), coloured('red', null, 'row-works', { works: 12, have: 10 })]);
+});
+
+test('repeat row to a row never read is grey, with the count stated or not known', () => {
+  const results = counted(
+    `${twoRows}\nNext row: repeat row 3\nNext row: k10\nNext row: repeat rows 1-4 (10 sts)\nNext row: k10`,
+  );
+  assert.deepEqual(results.slice(3), [
+    coloured('grey', null, 'row-never-read', { row: 3 }),
+    green(10),
+    coloured('grey', 10, 'row-never-read', { row: 3 }),
+    green(10),
+  ]);
+});
+
+test('a row worked 0 times does nothing and, without a stated count, has no colour', () => {
+  const results = everySize(
+    [
+      'Sizes: 2',
+      'Cast on 10 stitches',
+      'Next row x0 (1): k12',
+      'Next row x- (1): k12',
+      'Next row x0 (1): repeat row 9',
+    ].join('\n'),
+  );
+  const red = coloured('red', null, 'row-works', { works: 12, have: 10 });
+  assert.deepEqual(results.slice(2), [
+    [none(10), red],
+    [none(10), green(12)],
+    [none(10), coloured('grey', null, 'row-never-read', { row: 9 })],
+  ]);
+});
+
+test('a Cast on with a list of the wrong length after numbered rows forgets them', () => {
+  const results = everySize(`Sizes: 5\n${twoRows}\nCast on 18 (21) stitches\nNext row: repeat row 1`);
+  assert.deepEqual(results[5], all(5, coloured('grey', null, 'row-never-read', { row: 1 })));
+});
+
+test('Rounds 6-9 on 192 stitches is red on its first time', () => {
+  assert.deepEqual(
+    counted('Cast on 192 stitches\nRounds 6-9: p3, (k2, p4) to 1 st before marker, p1')[1],
+    coloured('red', null, 'repeat-does-not-divide', { each: 6, left: 188 }),
+  );
+});
+
+test('a line worked several times stops at its first wrong time', () => {
+  const results = counted('Cast on 10 stitches\nNext row x3: k2tog, k to end\nRows 1-4: k3tog, k to end');
+  assert.deepEqual(results.slice(1), [green(7), coloured('red', null, 'needs-at-least', { needs: 3, have: 1 })]);
+});
+
+const doubted = (count: number | null, code: string, values: object, doubt: string) => ({
+  worked: true,
+  colour: 'grey',
+  count,
+  reason: { code, values, doubt },
+});
+
+test('Work even has no colour and leaves the count', () => {
+  const results = counted('Cast on 10 stitches\nWork even: work in rib for 5 inches\nNext row: k10');
+  assert.deepEqual(results.slice(1), [none(10), green(10)]);
+  assert.deepEqual(counted('Start with unknown stitches\nWork even: 4 rows')[1], none(null));
+});
+
+test('Chart is grey and carries the count over it', () => {
+  assert.deepEqual(counted('Cast on 10 stitches\nChart: work rows 1-8 of chart A')[1], coloured('grey', 10, 'chart'));
+  assert.deepEqual(counted('Start with unknown stitches\nChart: chart A')[1], coloured('grey', null, 'chart'));
+});
+
+test('Unclear is grey and the count after it is not known', () => {
+  const results = counted('Cast on 10 stitches\nUnclear: work short rows\nNext row: k2tog, k to end');
+  assert.deepEqual(results.slice(1), [coloured('grey', null, 'unclear'), coloured('grey', null, 'count-not-known')]);
+});
+
+test('Set aside: green and the count goes down, red when it sets aside too many, none on a count not known', () => {
+  const results = counted(
+    ['Cast on 22 stitches', 'Set aside 11 stitches', 'Set aside 12 stitches', 'Set aside 3 stitches'].join('\n'),
+  );
+  assert.deepEqual(results.slice(1), [
+    green(11),
+    coloured('red', null, 'sets-aside-too-many', { sets: 12, have: 11 }),
+    none(null),
+  ]);
+  assert.deepEqual(counted('Cast on 5 stitches\nSet aside 5 stitches\nNext row: k to end')[1], green(0));
+});
+
+test('Bind off the remaining: green when it is the count, red when not, the count not known after', () => {
+  assert.deepEqual(counted('Cast on 9 stitches\nBind off the remaining 9 stitches\nNext row: k to end').slice(1), [
+    green(null),
+    coloured('grey', null, 'count-not-known'),
+  ]);
+  assert.deepEqual(
+    counted('Cast on 9 stitches\nBind off the remaining 7 stitches')[1],
+    coloured('red', null, 'binds-off-wrong', { binds: 7, leave: 9 }),
+  );
+  assert.deepEqual(counted('Start with unknown stitches\nBind off the remaining 7 stitches')[1], none(null));
+});
+
+test('after a chart, a row that would be red is grey with the same reason and count, naming the chart', () => {
+  const results = counted(
+    ['Cast on 10 stitches', 'Chart: chart A', 'Next row: k12 (12 sts)', 'Next row: k1, k to last 3 sts, k4'].join('\n'),
+  );
+  assert.deepEqual(results.slice(2), [
+    doubted(12, 'row-works', { works: 12, have: 10 }, 'chart'),
+    doubted(null, 'stops-then-works', { keep: 3, works: 4 }, 'chart'),
+  ]);
+});
+
+test('after a divided row, a row that would be red is grey naming the divided row', () => {
+  const results = counted('Cast on 10 stitches\nNext row: k3, bo4, k3\nNext row: k7');
+  assert.deepEqual(results.slice(1), [green(6), doubted(null, 'row-works', { works: 7, have: 6 }, 'divided')]);
+});
+
+test('after a line that could not be read, a row that would be red is grey naming it, until a row is worked', () => {
+  const results = counted(
+    [
+      'Cast on 10 stitches',
+      'Next row: k2, frob, k2 (8 sts)',
+      'Next row: k9',
+      'Next row: k2, frob (8 sts)',
+      'Next row: k8',
+      'Next row: k9',
+    ].join('\n'),
+  );
+  assert.deepEqual(results.slice(2), [
+    doubted(null, 'row-works', { works: 9, have: 8 }, 'unreadable'),
+    coloured('grey', 8, 'unknown-element', { text: 'frob' }),
+    green(8),
+    coloured('red', null, 'row-works', { works: 9, have: 8 }),
+  ]);
+  const notNotation = counted('Cast on 10 stitches\nknit a while\nNext row: k2, frob (8 sts)\nNext row: k9')[3];
+  assert.deepEqual(notNotation, doubted(null, 'row-works', { works: 9, have: 8 }, 'unreadable'));
+});
+
+test('a worked row keeps the doubt of a chart', () => {
+  const results = counted('Cast on 10 stitches\nChart: chart A\nNext row: k10\nNext row: k2tog, k8\nNext row: k10');
+  assert.deepEqual(results.slice(2), [
+    green(10),
+    green(9),
+    doubted(null, 'row-works', { works: 10, have: 9 }, 'chart'),
+  ]);
+});
+
+test('Set aside and Bind off the remaining that would be red are grey under doubt, with the count not known', () => {
+  const results = counted(
+    [
+      'Cast on 10 stitches',
+      'Chart: chart A',
+      'Set aside 12 stitches',
+      'Cast on 9 stitches',
+      'Chart: chart A',
+      'Bind off the remaining 7 stitches',
+    ].join('\n'),
+  );
+  assert.deepEqual(results[2], doubted(null, 'sets-aside-too-many', { sets: 12, have: 10 }, 'chart'));
+  assert.deepEqual(results[5], doubted(null, 'binds-off-wrong', { binds: 7, leave: 9 }, 'chart'));
+});
+
+test('the reason names the chart whether it came before or after the line that could not be read', () => {
+  const tail = ['Next row: frob (8 sts)', 'Next row: k9'];
+  const chartFirst = counted(['Cast on 10 stitches', 'Chart: chart A', 'Unclear: wrap and turn', ...tail].join('\n'));
+  const unclearFirst = counted(['Cast on 10 stitches', 'Unclear: wrap and turn', 'Chart: chart A', ...tail].join('\n'));
+  for (const results of [chartFirst, unclearFirst]) {
+    assert.deepEqual(results[4], doubted(null, 'row-works', { works: 9, have: 8 }, 'chart'));
+  }
+});
+
+test('a new piece clears both doubts', () => {
+  const results = counted('Cast on 10 stitches\nChart: chart A\nUnclear: x\nCast on 10 stitches\nNext row: k9');
+  assert.deepEqual(results[4], coloured('red', null, 'row-works', { works: 9, have: 10 }));
+});
+
+test('a row whose stated count equals what it makes is green, and the count clears both doubts', () => {
+  assert.deepEqual(counted('Cast on 10 stitches\nNext row: k2tog, k to end (9 sts)')[1], green(9));
+  const results = counted('Cast on 10 stitches\nChart: chart A\nNext row: k3, frob (4 sts)\nNext row: k4 (4 sts)\nNext row: k5');
+  assert.deepEqual(results.slice(3), [green(4), coloured('red', null, 'row-works', { works: 5, have: 4 })]);
+});
+
+test('a row whose stated count differs with no doubt is red, and the count stays what the rows make', () => {
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nNext row: k2tog, k to end (8 sts)')[1],
+    coloured('red', 9, 'count-differs', { made: 9, says: 8 }),
+  );
+  assert.deepEqual(
+    counted('Start with unknown stitches\nNext row: k2, k2tog, k2 (4 sts)')[1],
+    coloured('red', 5, 'count-differs', { made: 5, says: 4 }),
+  );
+});
+
+test('a stated count that differs under doubt is grey with the doubt, the count becomes it, and doubt is cleared', () => {
+  const results = counted('Cast on 10 stitches\nChart: chart A\nNext row: k2tog, k to end (8 sts)\nNext row: k9');
+  assert.deepEqual(results.slice(2), [
+    doubted(8, 'count-differs', { made: 9, says: 8 }, 'chart'),
+    coloured('red', null, 'row-works', { works: 9, have: 8 }),
+  ]);
+});
+
+test('a row with a stated count on a count not known is grey, takes the count, and clears both doubts', () => {
+  const results = counted(
+    'Cast on 10 stitches\nChart: chart A\nUnclear: x\nNext row: k2tog, k to end (9 sts)\nNext row: k10',
+  );
+  assert.deepEqual(results.slice(3), [
+    coloured('grey', 9, 'count-not-known'),
+    coloured('red', null, 'row-works', { works: 10, have: 9 }),
+  ]);
+});
+
+test('an unreadable row takes its stated count without comparing it, and doubt stays', () => {
+  const results = counted('Cast on 10 stitches\nNext row: k2, frob (7 sts)\nNext row: k8');
+  assert.deepEqual(results.slice(1), [
+    coloured('grey', 7, 'unknown-element', { text: 'frob' }),
+    doubted(null, 'row-works', { works: 8, have: 7 }, 'unreadable'),
+  ]);
+});
+
+test('a wrong row with a stated count leaves both doubts', () => {
+  const unread = counted('Cast on 10 stitches\nNext row: k2, frob (8 sts)\nNext row: k9 (9 sts)\nNext row: k10');
+  assert.deepEqual(unread.slice(2), [
+    doubted(9, 'row-works', { works: 9, have: 8 }, 'unreadable'),
+    doubted(null, 'row-works', { works: 10, have: 9 }, 'unreadable'),
+  ]);
+  const chart = counted('Cast on 10 stitches\nChart: chart A\nNext row: k12 (12 sts)\nNext row: k13');
+  assert.deepEqual(chart[3], doubted(null, 'row-works', { works: 13, have: 12 }, 'chart'));
+});
+
+test('a row that divides the work sets doubt after its stated count is compared', () => {
+  const results = counted('Cast on 10 stitches\nNext row: k3, bo4, k3 (6 sts)\nNext row: k7');
+  assert.deepEqual(results.slice(1), [green(6), doubted(null, 'row-works', { works: 7, have: 6 }, 'divided')]);
+});
+
+test('Count: green when equal, red with the count kept, grey under doubt, no colour on a count not known', () => {
+  assert.deepEqual(counted('Cast on 10 stitches\nCount: 10 sts')[1], green(10));
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nCount: 12 sts')[1],
+    coloured('red', 10, 'count-differs', { made: 10, says: 12 }),
+  );
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nChart: chart A\nCount: 12 sts\nNext row: k13').slice(2),
+    [doubted(12, 'count-differs', { made: 10, says: 12 }, 'chart'), coloured('red', null, 'row-works', { works: 13, have: 12 })],
+  );
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nChart: chart A\nUnclear: x\nCount: 12 sts\nNext row: k13').slice(3),
+    [none(12), coloured('red', null, 'row-works', { works: 13, have: 12 })],
+  );
+});
+
+test('Count with - or 0 states nothing: no colour, the count and doubt stay', () => {
+  const results = everySize('Sizes: 2\nCast on 10 stitches\nChart: chart A\nCount: - (0) sts\nNext row: k9');
+  assert.deepEqual(results[3], all(2, none(10)));
+  assert.deepEqual(results[4], all(2, doubted(null, 'row-works', { works: 9, have: 10 }, 'chart')));
+});
+
+test('Count each side states twice the number, and its reason gives the half, the whole and what the rows make', () => {
+  assert.deepEqual(counted('Cast on 24 stitches\nCount: 12 sts each side')[1], green(24));
+  assert.deepEqual(
+    counted('Cast on 24 stitches\nCount: 11 sts each side')[1],
+    coloured('red', 24, 'each-side-differs', { half: 11, whole: 22, made: 24 }),
+  );
+  const neck = 'Next row: k1, k2tog, k to marker, bo10, k to last 3 sts, ssk, k1\nCount: 11 sts each side';
+  assert.deepEqual(counted(`Cast on 34 stitches\n${neck}`)[2], green(22));
+  assert.deepEqual(
+    counted(`Cast on 36 stitches\n${neck}`)[2],
+    doubted(22, 'each-side-differs', { half: 11, whole: 22, made: 24 }, 'divided'),
+  );
+  assert.deepEqual(counted('Start with unknown stitches\nCount: 11 sts each side')[1], none(22));
+});
+
+test('Start with and Pick up unknown stitches with a stated count have no colour and take it', () => {
+  assert.deepEqual(counted('Start with unknown stitches (24 sts)\nNext row: k24'), [none(24), green(24)]);
+  assert.deepEqual(counted('Pick up unknown stitches (24 sts)\nNext row: k24'), [none(24), green(24)]);
+  assert.deepEqual(counted('Start with 20 + 4 stitches (24 sts)')[0], green(24));
+  assert.deepEqual(
+    counted('Pick up 20 + 4 stitches (26 sts)')[0],
+    coloured('red', 24, 'count-differs', { made: 24, says: 26 }),
+  );
+});
+
+test('a row worked 0 times with a stated count compares it with the count before', () => {
+  const right = everySize('Sizes: 2\nCast on 10 (12) stitches\nNext row x0: k3 (10 (12) sts)\nNext row x-: k3 (10 (12) sts)');
+  assert.deepEqual(right.slice(2), all(2, [green(10), green(12)]));
+  const wrongCount = everySize(
+    'Sizes: 2\nCast on 10 stitches\nNext row x0 (-): k3 (9 (10) sts)\nCast on 10 stitches\nNext row x-: k3 (10 (11) sts)',
+  );
+  assert.deepEqual(
+    [wrongCount[2], wrongCount[4]],
+    [
+      [coloured('red', 10, 'count-differs', { made: 10, says: 9 }), green(10)],
+      [green(10), coloured('red', 10, 'count-differs', { made: 10, says: 11 })],
+    ],
+  );
+  assert.deepEqual(
+    counted('Start with unknown stitches\nNext row x0: k2 (5 sts)\nNext row: k5'),
+    [none(null), coloured('grey', 5, 'count-not-known'), green(5)],
+  );
+});
+
+// Cast on 10, then a red row: the counter carries its own 9 and the printed 8 (or 10), from line 2.
+const carrying = 'Cast on 10 stitches\nNext row: k2tog, k to end (8 sts)';
+const carryingMore = 'Cast on 10 stitches\nNext row: k2tog, k to end (10 sts)';
+const settled = (result: object, kept: string, made: number, printed: number, line: number) => ({
+  ...result,
+  settles: { kept, made, printed, line },
+});
+
+test('a red stated count carries both counts', () => {
+  assert.deepEqual(counted(carrying)[1], coloured('red', 9, 'count-differs', { made: 9, says: 8 }));
+});
+
+test('two counts, a row that fits both moves both on', () => {
+  const results = counted(`${carrying}\nNext row: k to end\nNext row: k2tog, k to end\nCount: 7 sts`);
+  assert.deepEqual(results.slice(2), [green(9), green(8), settled(green(7), 'printed', 9, 8, 2)]);
+});
+
+test('two counts, a row that fits only the own count settles own', () => {
+  assert.deepEqual(counted(`${carrying}\nNext row: k9`)[2], settled(green(9), 'own', 9, 8, 2));
+});
+
+test('two counts, a row that fits only the printed count settles printed', () => {
+  const results = counted(`${carrying}\nNext row: k8\nNext row: k8`);
+  assert.deepEqual(results.slice(2), [settled(green(8), 'printed', 9, 8, 2), green(8)]);
+});
+
+test('two counts, a row wrong on both is red by the own count and forgets the other', () => {
+  const results = counted(`${carrying}\nNext row: k7\nCount: 8 sts`);
+  assert.deepEqual(results.slice(2), [coloured('red', null, 'row-works', { works: 7, have: 9 }), none(8)]);
+});
+
+test('a row that settles and whose stated count then disagrees is red with the settlement', () => {
+  const results = counted(`${carrying}\nNext row: k9 (7 sts)\nNext row: k7`);
+  assert.deepEqual(results.slice(2), [
+    settled(coloured('red', 9, 'count-differs', { made: 9, says: 7 }), 'own', 9, 8, 2),
+    settled(green(7), 'printed', 9, 7, 3),
+  ]);
+});
+
+test('two counts, a row unreadable on the other count is grey and forgets it', () => {
+  const results = counted('Cast on 10 stitches\nNext row: k10 (9 sts)\nNext row: hold2, (k2tog) to end\nCount: 4 sts');
+  assert.deepEqual(results.slice(2), [coloured('grey', null, 'rounds-not-known'), none(4)]);
+});
+
+test('two counts, Set aside settles or moves both on by which count it fits', () => {
+  const both = counted(`${carrying}\nSet aside 3 stitches\nCount: 5 sts`);
+  assert.deepEqual(both.slice(2), [green(6), settled(green(5), 'printed', 9, 8, 2)]);
+  assert.deepEqual(counted(`${carrying}\nSet aside 9 stitches`)[2], settled(green(0), 'own', 9, 8, 2));
+  assert.deepEqual(counted(`${carryingMore}\nSet aside 10 stitches`)[2], settled(green(0), 'printed', 9, 10, 2));
+  assert.deepEqual(
+    counted(`${carrying}\nSet aside 12 stitches`)[2],
+    coloured('red', null, 'sets-aside-too-many', { sets: 12, have: 9 }),
+  );
+});
+
+test('two counts, Bind off the remaining settles or moves both on by which count it fits', () => {
+  const both = counted(`${carrying}\nNext row: (bo1) to end\nBind off the remaining 0 stitches`);
+  assert.deepEqual(both.slice(2), [green(0), green(null)]);
+  assert.deepEqual(counted(`${carrying}\nBind off the remaining 9 stitches`)[2], settled(green(null), 'own', 9, 8, 2));
+  assert.deepEqual(
+    counted(`${carrying}\nBind off the remaining 8 stitches`)[2],
+    settled(green(null), 'printed', 9, 8, 2),
+  );
+  assert.deepEqual(
+    counted(`${carrying}\nBind off the remaining 7 stitches`)[2],
+    coloured('red', null, 'binds-off-wrong', { binds: 7, leave: 9 }),
+  );
+});
+
+test('a stated count against two counts settles the one it equals, and equal to neither replaces the other', () => {
+  assert.deepEqual(counted(`${carrying}\nCount: 9 sts`)[2], settled(green(9), 'own', 9, 8, 2));
+  assert.deepEqual(counted(`${carrying}\nCount: 8 sts`)[2], settled(green(8), 'printed', 9, 8, 2));
+  const neither = counted(`${carrying}\nCount: 7 sts\nNext row: k7`);
+  assert.deepEqual(neither.slice(2), [
+    coloured('red', 9, 'count-differs', { made: 9, says: 7 }),
+    settled(green(7), 'printed', 9, 7, 3),
+  ]);
+  assert.deepEqual(counted(`${carrying}\nNext row x0: k3 (8 sts)`)[2], settled(green(8), 'printed', 9, 8, 2));
+});
+
+test('under doubt, a stated count still settles, and one equal to neither is grey and forgets the other', () => {
+  const divided = `${carrying}\nNext row: k2, bo2, k to end`;
+  const equal = counted(`${divided}\nCount: 6 sts\nNext row: k5`);
+  assert.deepEqual(equal.slice(2), [
+    green(7),
+    settled(green(6), 'printed', 9, 8, 2),
+    coloured('red', null, 'row-works', { works: 5, have: 6 }),
+  ]);
+  const neither = counted(`${divided}\nCount: 5 sts\nNext row: k6`);
+  assert.deepEqual(neither.slice(3), [
+    doubted(5, 'count-differs', { made: 7, says: 5 }, 'divided'),
+    coloured('red', null, 'row-works', { works: 6, have: 5 }),
+  ]);
+});
+
+test('Repeat the last passes over Note, Count and lines outside their only list', () => {
+  const results = everySize(
+    [
+      'Sizes: 2',
+      'Cast on 10 stitches',
+      'Next row: k2tog, k to end',
+      'Note: the decrease row',
+      'Count: 9 sts',
+      'Size 2 only: Next row: m1, k to end',
+      'Repeat the last 1 lines 2 more times (7 (12) sts)',
+    ].join('\n'),
+  );
+  assert.deepEqual(results[6], [green(7), green(12)]);
+});
+
+test('Repeat the last counts Work even and a row worked 0 times among its lines, and they do nothing', () => {
+  const reading = 'Sizes: 2\nCast on 10 stitches\nNext row: k2tog, k to end\nWork even: 3 rows\nNext row x0 (1): k2tog, k to end';
+  assert.deepEqual(everySize(`${reading}\nRepeat the last 3 lines 1 more time`)[5], [green(8), green(6)]);
+  assert.deepEqual(everySize(`${reading}\nRepeat the last 2 lines 1 more time`)[5], [green(9), green(7)]);
+});
+
+test('Repeat the last works a Next row xK line K times each time over', () => {
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nNext row x2: k2tog, k to end\nRepeat the last 1 lines 2 more times')[2],
+    green(4),
+  );
+});
+
+test('Repeat the last that reaches any other kind of line, or an unreadable row, is grey', () => {
+  const others = [
+    'Set aside 1 stitches',
+    'Bind off the remaining 10 stitches',
+    'Chart: chart A',
+    'Unclear: wrap and turn',
+    'knit a while',
+    'Next row: k5 (5), k to end',
+    'Sizes: 1',
+    'Next row: k2, frob, k to end',
+  ];
+  for (const other of others) {
+    const results = counted(`Cast on 10 stitches\nNext row: k10\n${other}\nRepeat the last 2 lines 1 more time`);
+    assert.deepEqual(results[3], coloured('grey', null, 'repeat-reaches'), other);
+  }
+});
+
+test('Repeat the last that reaches an earlier Repeat the last or the start of the piece is grey', () => {
+  const results = counted(
+    [
+      'Cast on 10 stitches',
+      'Next row: k2tog, k to end',
+      'Repeat the last 1 lines 1 more time',
+      'Repeat the last 1 lines 1 more time',
+      'Repeat the last 3 lines 1 more time',
+    ].join('\n'),
+  );
+  assert.deepEqual(results.slice(2), [green(8), coloured('grey', null, 'repeat-reaches'), coloured('grey', null, 'repeat-reaches')]);
+  assert.deepEqual(
+    counted('Cast on 10 stitches\nNext row: k10\nCast on 8 stitches\nRepeat the last 1 lines 1 more time')[3],
+    coloured('grey', null, 'repeat-reaches'),
+  );
+});
+
+test('a Repeat the last that cannot reach takes its stated count and sets doubt, before the count is used', () => {
+  const results = counted('Start with unknown stitches\nRepeat the last 1 lines 1 more time (8 sts)\nNext row: k9');
+  assert.deepEqual(results.slice(1), [
+    coloured('grey', 8, 'repeat-reaches'),
+    doubted(null, 'row-works', { works: 9, have: 8 }, 'unreadable'),
+  ]);
+});
+
+test('Repeat the last on a count not known is grey, with the count stated or not known', () => {
+  const unknown = 'Cast on 10 stitches\nNext row: k5\nRepeat the last 1 lines 1 more time';
+  assert.deepEqual(counted(unknown)[2], coloured('grey', null, 'count-not-known'));
+  assert.deepEqual(counted(`${unknown} (5 sts)\nNext row: k5`).slice(2), [coloured('grey', 5, 'count-not-known'), green(5)]);
+});
+
+test('Repeat the last works a red row again, on both counts when two are carried', () => {
+  const wrongRow = counted('Cast on 10 stitches\nNext row: k9\nCount: 9 sts\nRepeat the last 1 lines 1 more time');
+  assert.deepEqual(wrongRow[3], green(9));
+  const results = counted(`${carrying}\nRepeat the last 1 lines 1 more time\nCount: 7 sts`);
+  assert.deepEqual(results.slice(2), [green(8), settled(green(7), 'printed', 9, 8, 2)]);
+});
+
+test('Repeat the last compares only its own stated count, once, after the last time', () => {
+  const reading = 'Cast on 10 stitches\nNext row: k2tog, k to end (9 sts)\nRepeat the last 1 lines 3 more times';
+  assert.deepEqual(counted(`${reading} (6 sts)`)[2], green(6));
+  assert.deepEqual(counted(`${reading} (7 sts)`)[2], coloured('red', 6, 'count-differs', { made: 6, says: 7 }));
+});
+
+test('Repeat the last stops at its first wrong time', () => {
+  assert.deepEqual(
+    counted('Cast on 4 stitches\nNext row: k2tog, k to end\nRepeat the last 1 lines 5 more times')[2],
+    coloured('red', null, 'needs-at-least', { needs: 2, have: 1 }),
+  );
 });
