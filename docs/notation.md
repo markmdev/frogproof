@@ -227,8 +227,8 @@ The pattern prints a count, *says*. The rows make a count, *made*.
 
 **Carrying two counts.** While there is an other count, every line is worked on both.
 
-- A row, or a `Set aside`, that fits one of the two and is wrong on the other settles it: the one that fits is the
-  count, the other is forgotten, and the line is green.
+- A row, a `Set aside` or a `Bind off the remaining` that fits one of the two and is wrong on the other settles it:
+  the one that fits is the count, the other is forgotten, and the line is green.
 - A row that fits both moves both on.
 - A row that is wrong on both is red by the counter's own count, as in 6.
 - A stated count that equals one of the two settles it in the same way, and the line is green.
