@@ -114,7 +114,7 @@ is added. Imports between source files use the `.ts` extension (`import { parseR
 
 ### The hook
 
-`.kiro/hooks/score-on-save.json`, in the v1 schema ([Kiro: Hooks in 1.0](https://kiro.dev/docs/ide/whats-new-v1/hooks/)):
+`.kiro/hooks/score-on-save.json`, in the v1 schema ([Kiro: Hooks](https://kiro.dev/docs/hooks/), [Hook actions](https://kiro.dev/docs/hooks/actions/)):
 
 ```json
 {
@@ -122,18 +122,32 @@ is added. Imports between source files use the `.ts` extension (`import { parseR
   "hooks": [
     {
       "name": "score-on-save",
-      "description": "Run the score on the frozen sets when the notation or the counter changes.",
+      "description": "Score the frozen sets when the notation or the counter changes, and compare with the agreed score in docs/score.txt.",
       "trigger": "PostFileSave",
       "matcher": "(^|/)src/(notation|counter)/",
-      "action": { "type": "command", "command": "npm run score" }
+      "action": {
+        "type": "agent",
+        "prompt": "A file of the notation or the counter was just saved. Run `npm run score --silent` (npm run score without npm's own header lines) and compare its output with docs/score.txt, the agreed score, line by line. Say the three totals and name every case whose result changed, with its old and new result, or say that none changed. If any case got worse (a hit became a miss, or a clean pattern got a red line), fix or undo the change that caused it before doing anything else, then run the score again. If a case got better and none got worse, write the new output to docs/score.txt (`npm run score --silent > docs/score.txt`) in the same change. Never write under sets/."
+      }
     }
   ]
 }
 ```
 
 The matcher is a regex tested against the saved file's path. Anchoring on `(^|/)` matches both a relative and an
-absolute path and does not match a folder that merely ends in `src`. `PostFileSave` fires when the agent saves or
-modifies a file, which is how files under these folders are changed in this project.
+absolute path and does not match a folder that merely ends in `src`. `PostFileSave` fires only for files the agent
+saves, which is how files under these folders are changed in this project.
+
+The action is an agent prompt, not a shell command. Checked on Kiro CLI 3.5.0 with a probe hook: a `PostFileSave`
+hook with a command action runs, but its output reaches neither the agent nor the screen, whether the command exits 0
+or fails, so `npm run score` ran and nobody saw the result. A `PostFileSave` hook with an agent action reaches the
+agent in the same turn, right after the save, in the CLI as in the IDE.
+
+`docs/score.txt` holds the agreed score: the exact output of `npm run score`, every case line, the blank line and the
+three totals, without npm's own `> score` header lines (which `--silent` leaves out). The agent compares each new run
+with it. A case got worse when a hit became a miss or a clean pattern got a red line; that is fixed or undone before
+anything else. When a case got better and none got worse, the new output replaces `docs/score.txt` in the same
+change, so the file always holds the score of the code beside it. Nothing under `sets/` is written.
 
 ## Components and Interfaces
 
@@ -1032,4 +1046,4 @@ Section 9 names size 1 at lines 9 and 10; size 2 carries the same 34 and 24 into
 
 - `npm run score` on the frozen sets, by hand after the build: it must read all 29 patterns and print three totals.
   Its numbers are the result being measured, not a test that passes or fails.
-- The hook: save a file under `src/counter/` and see the score run. Kiro runs it; there is nothing to unit-test.
+- The hook: save a file under `src/counter/`, in the CLI and in the IDE, and see the agent run the score, compare it with `docs/score.txt`, say the three totals and name each case that changed. Kiro runs it; there is nothing to unit-test.

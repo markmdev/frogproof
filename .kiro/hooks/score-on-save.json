@@ -3,10 +3,13 @@
   "hooks": [
     {
       "name": "score-on-save",
-      "description": "Run the score on the frozen sets when the notation or the counter changes.",
+      "description": "Score the frozen sets when the notation or the counter changes, and compare with the agreed score in docs/score.txt.",
       "trigger": "PostFileSave",
       "matcher": "(^|/)src/(notation|counter)/",
-      "action": { "type": "command", "command": "npm run score" }
+      "action": {
+        "type": "agent",
+        "prompt": "A file of the notation or the counter was just saved. Run `npm run score --silent` (npm run score without npm's own header lines) and compare its output with docs/score.txt, the agreed score, line by line. Say the three totals and name every case whose result changed, with its old and new result, or say that none changed. If any case got worse (a hit became a miss, or a clean pattern got a red line), fix or undo the change that caused it before doing anything else, then run the score again. If a case got better and none got worse, write the new output to docs/score.txt (`npm run score --silent > docs/score.txt`) in the same change. Never write under sets/."
+      }
     }
   ]
 }

@@ -443,6 +443,16 @@ design says.
   - Ensure `npm test` still passes
   - _Requirements: 23.1, 23.2, 23.3_
 
+- [x] 14. Make the score-on-save hook report a change in the score
+  - Create `docs/score.txt` with the output of `npm run score --silent` as it is now: every case line, the blank line
+    and the three totals
+  - Replace the content of `.kiro/hooks/score-on-save.json` with exactly the content of the design's "The hook"
+    section: same name `score-on-save`, trigger `PostFileSave` and matcher `(^|/)src/(notation|counter)/`, and an
+    agent action with the prompt given there
+  - Change nothing under `sets/`, `src/` or `test/`
+  - Ensure `npm test` passes and the output of `npm run score --silent` equals `docs/score.txt`
+  - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9_
+
 ## Notes
 
 - Sub-tasks marked `*` are optional and can be skipped for a faster first version. The required property tests
@@ -501,7 +511,8 @@ design says.
     { "id": 37, "tasks": ["12.1"] },
     { "id": 38, "tasks": ["12.2"] },
     { "id": 39, "tasks": ["12.3"] },
-    { "id": 40, "tasks": ["13"] }
+    { "id": 40, "tasks": ["13"] },
+    { "id": 41, "tasks": ["14"] }
   ]
 }
 ```

@@ -1,0 +1,33 @@
+small     andreas-cable-spa-dishcloth  hit
+small     autumn-leaf-shawl            hit
+small     double-basketweave-cowl      hit
+small     easter-chick-tea-cosy        hit
+small     jackyll-and-hide             hit
+small     juggling-fish-part-two       hit
+small     just-a-little-more-mitts     miss
+small     knitting-pretty-mystery-hat  hit
+small     lrw-elf-hat                  hit
+small     lrw-love-letter              hit
+small     lrw-pig-hat                  hit
+small     neatby-nick-of-time-socks    miss
+small     peppermint-patrick           hit
+small     stockinette-haruni           miss
+small     tic-intuitive-cowl           hit
+garments  1930                         hit
+garments  accordion                    miss
+garments  anouk                        hit
+garments  bpt                          hit
+garments  brisa                        hit
+garments  mariah                       miss
+garments  mood-vest                    miss
+garments  petit-chou                   miss
+garments  petrol                       hit
+clean     clapotis                     no red
+clean     fetching                     no red
+clean     flax                         no red
+clean     hermiones-socks              no red
+clean     hey-teach                    no red
+
+small     12 of 15 hits
+garments  5 of 9 hits
+clean     0 of 5 with a red line

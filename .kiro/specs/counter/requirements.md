@@ -403,10 +403,16 @@ The contract is `docs/notation.md`. Every criterion below says what it states, a
 
 ### Requirement 23: Kiro hook
 
-**User Story:** As a developer, I want the score to re-run automatically whenever I save a file under `src/notation` or `src/counter`, so that I can see the effect on the frozen test sets without leaving my editor.
+**User Story:** As a developer, I want every save of a file under `src/notation` or `src/counter` to show by itself how the score changed against the agreed score, in Kiro's CLI as well as in the IDE, so that a change that makes a case worse is caught in the same change.
 
 #### Acceptance Criteria
 
-1. THE Hook SHALL be defined as a file in `.kiro/hooks/`.
-2. WHEN a file under `src/notation` or `src/counter` is saved, THE Hook SHALL run `npm run score`.
-3. THE Hook SHALL match saves to both `src/notation/**` and `src/counter/**`.
+1. THE Hook SHALL be defined as a file in `.kiro/hooks/`, named `score-on-save`, with the trigger `PostFileSave` and the matcher `(^|/)src/(notation|counter)/`.
+2. THE Hook SHALL match saves to both `src/notation/**` and `src/counter/**`.
+3. THE Hook SHALL have an agent action (`"type": "agent"` with a prompt), so that the result reaches the agent in Kiro's CLI as well as in the IDE.
+4. THE file `docs/score.txt` SHALL hold the agreed score: the exact output of `npm run score`, every case line and the three totals.
+5. WHEN a file under `src/notation` or `src/counter` is saved, THE Hook's prompt SHALL tell the agent to run `npm run score` and compare its output with `docs/score.txt` line by line.
+6. WHEN the comparison is made, THE Hook's prompt SHALL tell the agent to say the three totals and name every case whose result changed.
+7. IF any case got worse (a hit became a miss, or a clean pattern got a red line), THEN THE Hook's prompt SHALL tell the agent to fix or undo the change that caused it before doing anything else.
+8. IF at least one case got better and no case got worse, THEN THE Hook's prompt SHALL tell the agent to write the new output to `docs/score.txt` in the same change.
+9. THE Hook SHALL write nothing under `sets/`.
