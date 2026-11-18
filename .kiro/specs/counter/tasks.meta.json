@@ -27,6 +27,18 @@
     "4.10 Write property test: one entry per line and size, and sources change nothing": {
       "status": "passed",
       "lastRunTimestamp": 1795038737657
+    },
+    "5.3 Write property test: a fixed row on the wrong count": {
+      "status": "passed",
+      "lastRunTimestamp": 1795039219416
+    },
+    "5.4 Write property test: a marker the rest of the row closes is the end of the row": {
+      "status": "passed",
+      "lastRunTimestamp": 1795039331075
+    },
+    "5.5 Write property test: a marker that is not the end of the row is counted by the row's changes": {
+      "status": "passed",
+      "lastRunTimestamp": 1795039451103
     }
   },
   "executionHistory": {
@@ -211,6 +223,48 @@
         "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
         "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
         "timestamp": 1795038750733
+      }
+    ],
+    "5.1 Implement stretches to a marker and rule 3, with unit tests": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795038813114
+      }
+    ],
+    "5.2 Implement `readBody` and `dividesWork`, and use them in `countSize`": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795038984955
+      }
+    ],
+    "5.3 Write property test: a fixed row on the wrong count": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795039111044
+      }
+    ],
+    "5.4 Write property test: a marker the rest of the row closes is the end of the row": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795039238846
+      }
+    ],
+    "5.5 Write property test: a marker that is not the end of the row is counted by the row's changes": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795039348496
+      }
+    ],
+    "6. Checkpoint: rules 1 to 3 hold end to end": [
+      {
+        "executionId": "92e3b6ec-5df8-4ca3-8295-0000bb4dad45",
+        "chatSessionId": "sess_3d287484-c894-4877-a111-3da09c6e85f2",
+        "timestamp": 1795039484600
       }
     ]
   }

@@ -11,7 +11,8 @@ import type {
 // Feature: counter, Property 2: A fixed row changes the count by its leaves minus takes
 // **Validates: Requirements 7.1, 7.4, 7.5, 8.6, 22.2**
 
-type Fixed = { text: string; take: number; leave: number };
+// `holds`: a hold that brings the row to rule 3, so not a hold0 nor one inside a group worked 0 times.
+type Fixed = { text: string; take: number; leave: number; holds: boolean };
 
 const OPS: Record<string, [take: number, leave: number]> = {
   k2tog: [2, 1], p2tog: [2, 1], ssk: [2, 1], ssp: [2, 1], dec: [2, 1],
@@ -24,17 +25,19 @@ const sum = (parts: Fixed[]): Fixed => ({
   text: parts.map((p) => p.text).join(', '),
   take: parts.reduce((t, p) => t + p.take, 0),
   leave: parts.reduce((l, p) => l + p.leave, 0),
+  holds: parts.some((p) => p.holds),
 });
 
+const plain = (text: string, take: number, leave: number): Fixed => ({ text, take, leave, holds: false });
+
 const leaf: fc.Arbitrary<Fixed> = fc.oneof(
-  fc.tuple(fc.constantFrom('k', 'p'), fc.nat({ max: 20 })).map(([name, n]) => ({ text: `${name}${n}`, take: n, leave: n })),
-  fc.integer({ min: 1, max: 20 }).map((n) => ({ text: `sl${n}`, take: n, leave: n })),
-  fc.tuple(fc.integer({ min: 1, max: 12 }), fc.constantFrom('f', 'b'))
-    .map(([n, cross]) => ({ text: `c${n}${cross}`, take: n, leave: n })),
-  fc.constantFrom(...Object.keys(OPS)).map((name) => ({ text: name, take: OPS[name][0], leave: OPS[name][1] })),
-  fc.nat({ max: 10 }).map((n) => ({ text: `bo${n}`, take: n, leave: 0 })),
-  fc.nat({ max: 10 }).map((n) => ({ text: `hold${n}`, take: n, leave: 0 })),
-  fc.nat({ max: 10 }).map((n) => ({ text: `co${n}`, take: 0, leave: n })),
+  fc.tuple(fc.constantFrom('k', 'p'), fc.nat({ max: 20 })).map(([name, n]) => plain(`${name}${n}`, n, n)),
+  fc.integer({ min: 1, max: 20 }).map((n) => plain(`sl${n}`, n, n)),
+  fc.tuple(fc.integer({ min: 1, max: 12 }), fc.constantFrom('f', 'b')).map(([n, cross]) => plain(`c${n}${cross}`, n, n)),
+  fc.constantFrom(...Object.keys(OPS)).map((name) => plain(name, OPS[name][0], OPS[name][1])),
+  fc.nat({ max: 10 }).map((n) => plain(`bo${n}`, n, 0)),
+  fc.nat({ max: 10 }).map((n) => ({ text: `hold${n}`, take: n, leave: 0, holds: n > 0 })),
+  fc.nat({ max: 10 }).map((n) => plain(`co${n}`, 0, n)),
 );
 
 const fixedBody = (depth: number): fc.Arbitrary<Fixed> => {
@@ -46,6 +49,7 @@ const fixedBody = (depth: number): fc.Arbitrary<Fixed> => {
         text: `(${inner.text}) x${n}`,
         take: inner.take * n,
         leave: inner.leave * n,
+        holds: inner.holds && n > 0,
       })),
     );
   return fc.array(element, { minLength: 1, maxLength: 5 }).map(sum);
@@ -65,6 +69,29 @@ test('Property 2: a fixed row changes the count by its leaves minus takes', () =
         green(b.take + extra + change),
       );
       assert.deepEqual(rowResult(`Start with unknown stitches\nNext row: ${b.text}`), green(b.take + change));
+    }),
+    { numRuns: 200 },
+  );
+});
+
+// Feature: counter, Property 7: A fixed row on the wrong count
+// **Validates: Requirements 7.2, 7.3, 9.2**
+
+const red = (code: string, values: object): SizeResult =>
+  ({ worked: true, colour: 'red', count: null, reason: { code, values } }) as SizeResult;
+
+const wrongCounts = fc
+  .tuple(fixedBody(2), fc.nat({ max: 80 }))
+  .filter(([b, c]) => c !== b.take);
+
+test('Property 7: a fixed row on the wrong count', () => {
+  fc.assert(
+    fc.property(wrongCounts, ([b, c]) => {
+      const got = rowResult(`Cast on ${c} stitches\nNext row: ${b.text}`);
+      const after = c + b.leave - b.take;
+      if (!b.holds) assert.deepEqual(got, red('row-works', { works: b.take, have: c }));
+      else if (after < 0) assert.deepEqual(got, red('takes-away', { takes: b.take - b.leave, have: c }));
+      else assert.deepEqual(got, green(after));
     }),
     { numRuns: 200 },
   );
@@ -394,6 +421,119 @@ test('Property 13: the result has one entry per line and size, and sources chang
           `line ${j + 1}`,
         );
       });
+    }),
+    { numRuns: 300 },
+  );
+});
+
+// Feature: counter, Property 15: A marker that the rest of the row closes is the end of the row
+// **Validates: Requirements 8.7, 8.8**
+
+type MarkerRow = { c: number; marker: string; end: string };
+
+const markerStretch: fc.Arbitrary<{ text: (stop: string) => string; each: number }> = fc.oneof(
+  fc.constantFrom('k', 'p').map((name) => ({ text: (stop: string) => `${name} ${stop}`, each: 1 })),
+  fixedBody(1)
+    .filter((inner) => inner.take >= 1)
+    .map((inner) => ({ text: (stop: string) => `(${inner.text}) ${stop}`, each: inner.take })),
+);
+
+const markerRows: fc.Arbitrary<MarkerRow> = fc
+  .tuple(
+    fc.option(fixedBody(2), { nil: undefined }),
+    markerStretch,
+    fc.option(fixedBody(2), { nil: undefined }),
+    fc.constantFrom('marker', 'center st', 'center stitch'),
+    fc.oneof(fc.integer({ min: 1, max: 80 }).map((c) => ({ c })), fc.nat({ max: 6 }).map((rounds) => ({ rounds }))),
+  )
+  .map(([p, s, q, word, size]) => {
+    const k = q?.take ?? 0;
+    const fits = (p?.take ?? 0) + k + ('rounds' in size ? size.rounds * s.each : 0);
+    const c = 'c' in size ? size.c : Math.max(1, fits);
+    const toMarker = k === 0 ? `to ${word}` : `to ${k} ${k === 1 ? 'st' : 'sts'} before ${word}`;
+    const toEnd = k === 0 ? 'to end' : `to last ${k} ${k === 1 ? 'st' : 'sts'}`;
+    const row = (stop: string) => [p?.text, s.text(stop), q?.text].filter((x) => x !== undefined).join(', ');
+    return { c, marker: row(toMarker), end: row(toEnd) };
+  });
+
+const sameAsEnd = ({ c, marker, end }: MarkerRow): SizeResult => {
+  const got = rowResult(`Cast on ${c} stitches\nNext row: ${marker}`);
+  assert.deepEqual(got, rowResult(`Cast on ${c} stitches\nNext row: ${end}`), `${marker} | ${end} on ${c}`);
+  return got;
+};
+
+test('Property 15: a marker that the rest of the row closes is the end of the row', () => {
+  const pattern = sameAsEnd({
+    c: 192,
+    marker: 'p3, (k2, p4) to 1 st before marker, p1',
+    end: 'p3, (k2, p4) to last 1 st, p1',
+  });
+  assert.deepEqual(pattern, red('repeat-does-not-divide', { each: 6, left: 188 }));
+  fc.assert(fc.property(markerRows, (row) => void sameAsEnd(row)), { numRuns: 300 });
+});
+
+// Feature: counter, Property 8: A marker that is not the end of the row is counted by the row's changes
+// **Validates: Requirements 8.9, 9.1, 9.4, 9.5**
+
+// R's parts are fixed (a group worked 0 times does nothing, so one holding a stretch is fixed with take 0) or
+// stretches: plain, or a group that stretches and leaves what it takes, so rule 3 counts each of them 0.
+
+type Part = { text: string; fixed?: Fixed };
+
+const sts = (n: number): string => `${n} ${n === 1 ? 'st' : 'sts'}`;
+
+const markerWord = fc.constantFrom('marker', 'center st', 'center stitch');
+
+const anyStop: fc.Arbitrary<string> = fc.oneof(
+  fc.constant('to end'),
+  fc.integer({ min: 1, max: 5 }).map((n) => `to last ${sts(n)}`),
+  markerWord.map((w) => `to ${w}`),
+  fc.tuple(fc.integer({ min: 1, max: 5 }), markerWord).map(([n, w]) => `to ${sts(n)} before ${w}`),
+);
+
+const stretchPart: fc.Arbitrary<Part> = fc.oneof(
+  fc.tuple(fc.constantFrom('k', 'p'), anyStop).map(([name, stop]) => ({ text: `${name} ${stop}` })),
+  fc.tuple(fixedBody(1).filter((inner) => inner.take === inner.leave), anyStop)
+    .map(([inner, stop]) => ({ text: `(${inner.text}) ${stop}` })),
+);
+
+const fixedPart: fc.Arbitrary<Part> = fc.oneof(
+  { arbitrary: fixedBody(1).map((f) => ({ text: f.text, fixed: f })), weight: 4 },
+  {
+    arbitrary: fc.tuple(fc.constantFrom('k', 'p'), anyStop)
+      .map(([name, stop]) => ({ text: `(${name} ${stop}) x0`, fixed: plain('', 0, 0) })),
+    weight: 1,
+  },
+);
+
+const notEndRows = fc
+  .tuple(
+    fc.option(fixedBody(2), { nil: undefined }),
+    fc.constantFrom('k', 'p'),
+    fc.nat({ max: 5 }),
+    markerWord,
+    fc.array(fc.oneof(fixedPart, stretchPart), { maxLength: 4 }),
+    fc.nat({ max: 80 }),
+  )
+  .filter(([, , k, , r]) => {
+    const fixed = r.map((part) => part.fixed);
+    if (fixed.some((f) => f === undefined)) return true;
+    return fixed.reduce((t, f) => t + f!.take, 0) !== k;
+  })
+  .map(([p, name, k, word, r, c]) => {
+    const m = `${name} ${k === 0 ? `to ${word}` : `to ${sts(k)} before ${word}`}`;
+    const fixed = [p, ...r.map((part) => part.fixed)].filter((f) => f !== undefined);
+    const net = fixed.reduce((t, f) => t + f.leave - f.take, 0);
+    const row = [p?.text, m, ...r.map((part) => part.text)].filter((x) => x !== undefined).join(', ');
+    return { c, row, net };
+  });
+
+test("Property 8: a marker that is not the end of the row is counted by the row's changes", () => {
+  fc.assert(
+    fc.property(notEndRows, ({ c, row, net }) => {
+      const got = rowResult(`Cast on ${c} stitches\nNext row: ${row}`);
+      const expected = c + net < 0 ? red('takes-away', { takes: -net, have: c }) : green(c + net);
+      assert.deepEqual(got, expected, `${row} on ${c}`);
     }),
     { numRuns: 300 },
   );

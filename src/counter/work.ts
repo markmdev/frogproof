@@ -1,5 +1,5 @@
 import type { OpName } from '../notation/types.ts';
-import type { SizeElement } from './project.ts';
+import type { SizeElement, SizeStop } from './project.ts';
 import type { Reason } from './reasons.ts';
 
 export type Fixed = { take: number; leave: number };
@@ -36,7 +36,9 @@ const TAKES_LEAVES: Record<'stitch' | 'cable' | 'bo' | 'co' | 'hold' | OpName, F
 
 const times = (f: Fixed, n: number): Fixed => ({ take: f.take * n, leave: f.leave * n });
 
-function fixedOfElement(e: SizeElement): Fixed | null {
+type Plain = Extract<SizeElement, { kind: 'stitch' | 'cable' | 'op' | 'bound' }>;
+
+function fixedOfPlain(e: Plain): Fixed {
   switch (e.kind) {
     case 'stitch':
     case 'cable':
@@ -45,6 +47,16 @@ function fixedOfElement(e: SizeElement): Fixed | null {
       return TAKES_LEAVES[e.name];
     case 'bound':
       return times(TAKES_LEAVES[e.name], e.n);
+  }
+}
+
+function fixedOfElement(e: SizeElement): Fixed | null {
+  switch (e.kind) {
+    case 'stitch':
+    case 'cable':
+    case 'op':
+    case 'bound':
+      return fixedOfPlain(e);
     case 'group': {
       if (e.times === 0) return { take: 0, leave: 0 };
       const inner = fixedOf(e.body);
@@ -104,8 +116,10 @@ function workAfter(after: SizeElement[], keep: number): Work {
     }
     return { kind: 'worked', after: fixed.leave };
   }
-  return keep > 0 ? workBody(after, keep) : unreadable('after-stretch');
+  return keep > 0 ? rulesOneAndTwo(after, keep) : unreadable('after-stretch');
 }
+
+const keepOf = (stop: SizeStop): number => (stop.kind === 'last' ? stop.n : stop.kind === 'marker' ? stop.before : 0);
 
 function leftByStretch(s: Stretch, room: number): Work {
   if (s.kind !== 'groupTo') return { kind: 'worked', after: room };
@@ -121,9 +135,10 @@ function workStretch(elements: SizeElement[], s: Stretch, have: number): Work {
   const at = elements.indexOf(s);
   const before = fixedOf(elements.slice(0, at));
   if (!before) return unreadable('before-stretch-not-fixed');
-  if (s.stop.kind === 'marker') return unreadable('stops-at-marker');
-  const keep = s.stop.kind === 'last' ? s.stop.n : 0;
-  const after = workAfter(elements.slice(at + 1), keep);
+  const keep = keepOf(s.stop);
+  const rest = elements.slice(at + 1);
+  if (s.stop.kind === 'marker' && fixedOf(rest)?.take !== keep) return unreadable('stops-at-marker');
+  const after = workAfter(rest, keep);
   if (after.kind !== 'worked') return after;
   const room = have - before.take - keep;
   if (room < 0) {
@@ -134,9 +149,109 @@ function workStretch(elements: SizeElement[], s: Stretch, have: number): Work {
   return { kind: 'worked', after: before.leave + stretch.after + after.after };
 }
 
+function rulesOneAndTwo(elements: SizeElement[], have: number): Work {
+  const stretch = elements.find(isStretch);
+  return stretch ? workStretch(elements, stretch, have) : workFixed(elements, have);
+}
+
+// A group worked 0 times and a hold0 do nothing, so what they hold does not bring a row to rule 3.
+function standsAnywhere(elements: SizeElement[], found: (e: SizeElement) => boolean): boolean {
+  return elements.some(
+    (e) =>
+      found(e) ||
+      (((e.kind === 'group' && e.times > 0) || e.kind === 'groupTo') && standsAnywhere(e.body, found)),
+  );
+}
+
+const toMarker = (e: SizeElement): boolean => isStretch(e) && e.stop.kind === 'marker';
+const isHold = (e: SizeElement): boolean => e.kind === 'bound' && e.name === 'hold' && e.n > 0;
+
+function netOf(e: SizeElement): number | Reason {
+  switch (e.kind) {
+    case 'stitch':
+    case 'cable':
+    case 'op':
+    case 'bound': {
+      const f = fixedOfPlain(e);
+      return f.leave - f.take;
+    }
+    case 'stretch':
+      return 0;
+    case 'group': {
+      if (e.times === 0) return 0;
+      const inner = netChange(e.body);
+      return typeof inner === 'number' ? inner * e.times : inner;
+    }
+    case 'groupTo': {
+      const round = netChange(e.body);
+      if (typeof round !== 'number' || round === 0) return round;
+      return { code: 'rounds-not-known', values: {} };
+    }
+    case 'unknown':
+      return { code: 'unknown-element', values: { text: e.text } };
+  }
+}
+
+export function netChange(elements: SizeElement[]): number | Reason {
+  let sum = 0;
+  for (const e of elements) {
+    const net = netOf(e);
+    if (typeof net !== 'number') return net;
+    sum += net;
+  }
+  return sum;
+}
+
+function ruleThree(elements: SizeElement[], have: number): Work {
+  const net = netChange(elements);
+  if (typeof net !== 'number') return { kind: 'unreadable', reason: net };
+  if (have + net < 0) return { kind: 'wrong', reason: { code: 'takes-away', values: { takes: -net, have } } };
+  return { kind: 'worked', after: have + net };
+}
+
+// Mirrors the unreadable cases of rules 1 and 2, none of which depend on have.
+function unreadByRulesOneAndTwo(elements: SizeElement[]): Reason | null {
+  const s = elements.find(isStretch);
+  if (!s) return fixedOf(elements) ? null : { code: 'stretch-in-group', values: {} };
+  const at = elements.indexOf(s);
+  if (!fixedOf(elements.slice(0, at))) return { code: 'before-stretch-not-fixed', values: {} };
+  const keep = keepOf(s.stop);
+  const rest = elements.slice(at + 1);
+  if (s.stop.kind === 'marker' && fixedOf(rest)?.take !== keep) return { code: 'stops-at-marker', values: {} };
+  if (rest.length > 0 && !fixedOf(rest)) {
+    if (keep === 0) return { code: 'after-stretch', values: {} };
+    const after = rulesOneAndTwo(rest, keep);
+    if (after.kind === 'unreadable') return after.reason;
+    if (after.kind === 'wrong') return null;
+  }
+  if (s.kind === 'groupTo') {
+    const round = fixedOf(s.body);
+    if (!round || round.take < 1) return { code: 'repeat-not-fixed', values: {} };
+  }
+  return null;
+}
+
+export function readBody(elements: SizeElement[]): Reason | null {
+  const unknown = firstUnknown(elements);
+  if (unknown !== null) return { code: 'unknown-element', values: { text: unknown } };
+  const unread = unreadByRulesOneAndTwo(elements);
+  if (!unread || !standsAnywhere(elements, toMarker)) return unread;
+  const net = netChange(elements);
+  return typeof net === 'number' ? null : net;
+}
+
+const dividesAt = (e: SizeElement): boolean => e.kind === 'bound' && e.name !== 'co' && e.n > 0;
+
+export function dividesWork(elements: SizeElement[]): boolean {
+  return elements.some((e, i) => i > 0 && i < elements.length - 1 && dividesAt(e));
+}
+
 export function workBody(elements: SizeElement[], have: number): Work {
   const unknown = firstUnknown(elements);
   if (unknown !== null) return { kind: 'unreadable', reason: { code: 'unknown-element', values: { text: unknown } } };
-  const stretch = elements.find(isStretch);
-  return stretch ? workStretch(elements, stretch, have) : workFixed(elements, have);
+  const work = rulesOneAndTwo(elements, have);
+  const byRuleThree =
+    (work.kind === 'unreadable' && standsAnywhere(elements, toMarker)) ||
+    (work.kind === 'wrong' && standsAnywhere(elements, isHold));
+  return byRuleThree ? ruleThree(elements, have) : work;
 }

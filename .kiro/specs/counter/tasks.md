@@ -200,8 +200,8 @@ design says.
     - **Property 13: The result has one entry per line and size, and sources change nothing**
     - **Validates: Requirements 17.1, 17.5**
 
-- [ ] 5. Counter: markers, held stitches and rule 3
-  - [ ] 5.1 Implement stretches to a marker and rule 3, with unit tests
+- [x] 5. Counter: markers, held stitches and rule 3
+  - [x] 5.1 Implement stretches to a marker and rule 3, with unit tests
     - In `src/counter/work.ts`: a first top-level stretch to a marker has *keep* 0 (`to marker`) or n
       (`to n sts before marker`) and is read as the end of the row only when *after* is fixed and takes exactly
       *keep*, then goes on through rule 2 and can be wrong; otherwise unreadable (`stops-at-marker`)
@@ -215,7 +215,7 @@ design says.
       `hold` row on the wrong count, its `takes-away` red, and the group that changes each round
     - _Requirements: 7.3, 8.7, 8.8, 8.9, 9.1, 9.2, 9.3, 9.4, 9.5_
 
-  - [ ] 5.2 Implement `readBody` and `dividesWork`, and use them in `countSize`
+  - [x] 5.2 Implement `readBody` and `dividesWork`, and use them in `countSize`
     - In `src/counter/work.ts`: `readBody(elements)` returns what cannot be read whatever *have* is, else null;
       `dividesWork(elements)` is true for a `bo` or `hold` among the top-level elements at neither the first nor the
       last position
@@ -226,13 +226,13 @@ design says.
       `(k2, bo2, k2) x3` do not; an unreadable row on a count not known is grey for being unreadable
     - _Requirements: 13.8, 13.11_
 
-  - [ ]* 5.3 Write property test: a fixed row on the wrong count
+  - [x]* 5.3 Write property test: a fixed row on the wrong count
     - In `test/counter.property.test.ts`: without `hold`, red `row-works` (works take(b), have c); with `hold`, red
       `takes-away` when c + Σ(leave − take) < 0, else green with that count
     - **Property 7: A fixed row on the wrong count**
     - **Validates: Requirements 7.2, 7.3, 9.2**
 
-  - [ ]* 5.4 Write property test: a marker the rest of the row closes is the end of the row
+  - [x]* 5.4 Write property test: a marker the rest of the row closes is the end of the row
     - In `test/counter.property.test.ts`: `P, S, Q` with S to a marker with *keep* k (plain, or a group with a fixed
       inside taking ≥ 1) and Q fixed taking exactly k gives the same colour, count and reason as S's stop replaced by
       `to end` or `to last k sts`; include the 192-stitch `p3, (k2, p4) to 1 st before marker, p1` case as a fixed
@@ -240,13 +240,13 @@ design says.
     - **Property 15: A marker that the rest of the row closes is the end of the row**
     - **Validates: Requirements 8.7, 8.8**
 
-  - [ ]* 5.5 Write property test: a marker that is not the end of the row is counted by the row's changes
+  - [x]* 5.5 Write property test: a marker that is not the end of the row is counted by the row's changes
     - In `test/counter.property.test.ts`: `P, M, R` with R holding another stretch or fixed and taking other than k;
       red `takes-away` when c + net < 0, else green with c + net
     - **Property 8: A marker that is not the end of the row is counted by the row's changes**
     - **Validates: Requirements 8.9, 9.1, 9.4, 9.5**
 
-- [ ] 6. Checkpoint: rules 1 to 3 hold end to end
+- [x] 6. Checkpoint: rules 1 to 3 hold end to end
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
 - [ ] 7. Counter: the lines of sections 6 and 7

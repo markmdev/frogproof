@@ -1,7 +1,7 @@
 import type { SizeElement, SizeLine } from './project.ts';
 import type { Doubt, Reason } from './reasons.ts';
 import type { SizeResult } from './result.ts';
-import { fixedOf, workBody, type Work } from './work.ts';
+import { dividesWork, fixedOf, readBody, workBody, type Work } from './work.ts';
 
 export type Other = { count: number; printed: number; made: number; line: number };
 
@@ -66,9 +66,17 @@ function stepRow(state: SizeState, line: RowLine): Step {
     return unreadable(state, { code: 'row-never-read', values: { row: line.body.from } }, line.stated);
   }
   const elements = line.body.elements;
+  const worked = workRow(state, elements, line.stated);
+  if (!dividesWork(elements)) return worked;
+  return { ...worked, state: { ...worked.state, doubtChecked: 'divided' } };
+}
+
+function workRow(state: SizeState, elements: SizeElement[], stated: number | null): Step {
+  const unread = state.count === null ? readBody(elements) : null;
+  if (unread) return unreadable(state, unread, stated);
   const have = state.count ?? fixedOf(elements)?.take;
-  if (have === undefined) return grey(state, { code: 'count-not-known', values: {} }, line.stated);
-  return afterWork(state, workBody(elements, have), line.stated);
+  if (have === undefined) return grey(state, { code: 'count-not-known', values: {} }, stated);
+  return afterWork(state, workBody(elements, have), stated);
 }
 
 const notYet = (state: SizeState): Step => noColour({ ...state, count: null, other: null });

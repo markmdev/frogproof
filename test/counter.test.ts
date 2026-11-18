@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLine } from '../src/notation/parse.ts';
 import { projectLine, type SizeElement } from '../src/counter/project.ts';
-import { fixedOf, workBody } from '../src/counter/work.ts';
+import { dividesWork, fixedOf, readBody, workBody } from '../src/counter/work.ts';
 import { namedDoubt } from '../src/counter/count-size.ts';
 import { check } from '../src/counter/check.ts';
 import type { SizeResult } from '../src/counter/result.ts';
@@ -144,9 +144,58 @@ test('a fixed row followed by k to end changes the count by its net change', () 
   assert.deepEqual(workBody(elements('k2, yo, k2tog, kfb, bo2, k to end'), 30), { kind: 'worked', after: 29 });
 });
 
-test('until task 5.1, a first stretch to a marker is unreadable and never throws', () => {
-  assert.deepEqual(workBody(elements('k to marker, k to end'), 20), unreadable('stops-at-marker'));
-  assert.deepEqual(workBody(elements('k2, (k2, p4) to 1 st before marker, p1'), 20), unreadable('stops-at-marker'));
+test('rule 2: a stretch to a marker that the rest of the row closes is the end of the row', () => {
+  assert.deepEqual(workBody(elements('k2, k to marker'), 20), { kind: 'worked', after: 20 });
+  assert.deepEqual(workBody(elements('k to 3 sts before marker, k3'), 20), { kind: 'worked', after: 20 });
+  assert.deepEqual(workBody(elements('k1, k2tog, k to 3 sts before center st, ssk, k1'), 20), {
+    kind: 'worked',
+    after: 18,
+  });
+});
+
+test('rule 2: a marker read as the end of the row can be wrong', () => {
+  assert.deepEqual(
+    workBody(elements('p3, (k2, p4) to 1 st before marker, p1'), 192),
+    wrong('repeat-does-not-divide', { each: 6, left: 188 }),
+  );
+  assert.deepEqual(workBody(elements('p3, (k2, p4) to 1 st before marker, p1'), 190), { kind: 'worked', after: 190 });
+});
+
+test('rule 3: a marker the rest of the row does not close is counted by the row\'s changes', () => {
+  assert.deepEqual(workBody(elements('k to marker, k2'), 20), { kind: 'worked', after: 20 });
+  assert.deepEqual(workBody(elements('k to marker, m1, k to end'), 20), { kind: 'worked', after: 21 });
+  assert.deepEqual(workBody(elements('k1, k2tog, k to marker, bo10, k to last 3 sts, ssk, k1'), 24), {
+    kind: 'worked',
+    after: 12,
+  });
+  assert.deepEqual(workBody(elements('k2, (k1, k to marker, yo) x2'), 10), { kind: 'worked', after: 12 });
+});
+
+test('rule 3: a row with a hold that rules 1 and 2 call wrong is counted by its changes', () => {
+  assert.deepEqual(workBody(elements('k2, hold5, k2tog, k3'), 14), { kind: 'worked', after: 8 });
+  assert.deepEqual(workBody(elements('k2, hold5, k2tog, k3'), 12), { kind: 'worked', after: 6 });
+  assert.deepEqual(workBody(elements('k2, hold5, k to end, k1'), 14), { kind: 'worked', after: 9 });
+});
+
+test('rule 3: a row that takes away more stitches than there are is wrong', () => {
+  assert.deepEqual(workBody(elements('hold10, k2'), 5), wrong('takes-away', { takes: 10, have: 5 }));
+  assert.deepEqual(workBody(elements('k to marker, bo12, k to end'), 10), wrong('takes-away', { takes: 12, have: 10 }));
+});
+
+test('rule 3: a group that stretches counts 0 if a round leaves what it takes, else the rounds are not known', () => {
+  assert.deepEqual(workBody(elements('(k2tog, yo) to marker, k2'), 20), { kind: 'worked', after: 20 });
+  assert.deepEqual(workBody(elements('k2, (k2tog, k1) to marker, k1'), 20), unreadable('rounds-not-known'));
+});
+
+test('rule 3 does not take up a wrong row without a hold, or an unreadable row without a marker', () => {
+  assert.deepEqual(
+    workBody(elements('k2, (k2, p4) to 1 st before marker, p1'), 20),
+    wrong('repeat-does-not-divide', { each: 6, left: 17 }),
+  );
+  assert.deepEqual(workBody(elements('k2, hold0, k3'), 6), wrong('row-works', { works: 5, have: 6 }));
+  assert.deepEqual(workBody(elements('k2, (hold1) x0, k3'), 6), wrong('row-works', { works: 5, have: 6 }));
+  assert.deepEqual(workBody(elements('hold2, k to end, k to end'), 6), unreadable('after-stretch'));
+  assert.deepEqual(workBody(elements('k to marker, frob, k2'), 6), unreadable('unknown-element', { text: 'frob' }));
 });
 
 const counted = (text: string, size = 1): SizeResult[] => check(text).lines.map((line) => line.sizes[size - 1]);
@@ -221,6 +270,18 @@ test('on a count not known, a fixed row takes its take as the count before; a st
   assert.deepEqual(
     counted('Start with unknown stitches\nNext row: k2tog, k to end (9 sts)')[1],
     coloured('grey', 9, 'count-not-known'),
+  );
+});
+
+test('rule 3 through check: a hold row on the wrong count is green with its changes, red when it takes away too many', () => {
+  assert.deepEqual(counted('Cast on 14 stitches\nNext row: k2, hold5, k2tog, k3')[1], green(8));
+  assert.deepEqual(
+    counted('Cast on 5 stitches\nNext row: hold10, k2')[1],
+    coloured('red', null, 'takes-away', { takes: 10, have: 5 }),
+  );
+  assert.deepEqual(
+    counted('Cast on 192 stitches\nNext round: p3, (k2, p4) to 1 st before marker, p1')[1],
+    coloured('red', null, 'repeat-does-not-divide', { each: 6, left: 188 }),
   );
 });
 
@@ -366,4 +427,50 @@ test('check: the rows of a stitch pattern are checked over one repeat (garments/
     result.lines.map((line) => line.sizes),
     [none(null), none(7), green(7), green(7), green(7), none(4), green(4)].map((r) => all(5, r)),
   );
+});
+
+test('dividesWork: a bo or hold between other top-level elements divides the work', () => {
+  assert.equal(dividesWork(elements('k2, bo2, k2')), true);
+  assert.equal(dividesWork(elements('k2, hold3, k to end')), true);
+  assert.equal(dividesWork(elements('bo2, k to end')), false);
+  assert.equal(dividesWork(elements('k to last 2 sts, bo2')), false);
+  assert.equal(dividesWork(elements('(k2, bo2, k2) x3')), false);
+  assert.equal(dividesWork(elements('k2, co2, k2')), false);
+  assert.equal(dividesWork(elements('k2, bo0, k2')), false);
+});
+
+test('readBody: what cannot be read whatever the count, else null', () => {
+  assert.deepEqual(readBody(elements('k2, frob, k to end')), { code: 'unknown-element', values: { text: 'frob' } });
+  assert.deepEqual(readBody(elements('(k1, k to end) x1, k to end')), { code: 'before-stretch-not-fixed', values: {} });
+  assert.deepEqual(readBody(elements('k to end, k to end')), { code: 'after-stretch', values: {} });
+  assert.deepEqual(readBody(elements('k to last 2 sts, (k1, k to end) x1, k to end')), {
+    code: 'before-stretch-not-fixed',
+    values: {},
+  });
+  assert.deepEqual(readBody(elements('(yo) to end')), { code: 'repeat-not-fixed', values: {} });
+  assert.deepEqual(readBody(elements('k2, (k1, k to end) x2')), { code: 'stretch-in-group', values: {} });
+  assert.deepEqual(readBody(elements('k2, (k2tog, k1) to marker, k1')), { code: 'rounds-not-known', values: {} });
+  assert.equal(readBody(elements('k to marker, m1, k to end')), null);
+  assert.equal(readBody(elements('k2tog, k to end')), null);
+  assert.equal(readBody(elements('k to last 3 sts, k4')), null);
+  assert.equal(readBody(elements('k2, bo2, k2')), null);
+});
+
+test('an unreadable row on a count not known is grey for being unreadable, not for the count', () => {
+  assert.deepEqual(
+    counted('Start with unknown stitches\nNext row: k2, frob, k to end (9 sts)')[1],
+    coloured('grey', 9, 'unknown-element', { text: 'frob' }),
+  );
+  assert.deepEqual(
+    counted('Start with unknown stitches\nNext row: k to end, k to end')[1],
+    coloured('grey', null, 'after-stretch'),
+  );
+  assert.deepEqual(
+    counted('Start with unknown stitches\nNext row: k to marker, m1, k to end')[1],
+    coloured('grey', null, 'count-not-known'),
+  );
+});
+
+test('a row that divides the work is still counted', () => {
+  assert.deepEqual(counted('Cast on 10 stitches\nNext row: k3, bo4, k3')[1], green(6));
 });
