@@ -94,8 +94,8 @@ design says.
 - [x] 3. Checkpoint: the notation is complete
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
-- [ ] 4. Counter: a working pipeline from text to result
-  - [ ] 4.1 Define the reasons and the result
+- [x] 4. Counter: a working pipeline from text to result
+  - [x] 4.1 Define the reasons and the result
     - Create `src/counter/reasons.ts`: `Doubt`, `ReasonValues` with one entry per code of the design's Reasons table
       (and its values), `ReasonCode`, `Reason` (with optional `doubt`)
     - Create `src/counter/result.ts`: `Colour`, `Settlement`, `SizeResult` (`{ worked: false }` or the worked form),
@@ -103,7 +103,7 @@ design says.
     - No words for knitters in either file
     - _Requirements: 17.1, 17.2, 17.3_
 
-  - [ ] 4.2 Implement the projection to one size
+  - [x] 4.2 Implement the projection to one size
     - Create `src/counter/project.ts` with `SizeElement`, `SizeStop`, `SizeBody`, `SizeLine` from the design, and
       `sizesOf(reading)` (N from a first line `Sizes: N`, else 1), `listLengthIssue(line, n)` (first list whose
       length is neither 1 nor N, as `{ found, sizes }`), `projectLine(line, i, issue)`
@@ -116,7 +116,7 @@ design says.
     - Imports only `src/notation` and files in `src/counter`
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 15.5, 15.7, 17.4_
 
-  - [ ] 4.3 Implement working a body, rule 0 and rule 1, with unit tests
+  - [x] 4.3 Implement working a body, rule 0 and rule 1, with unit tests
     - Create `src/counter/work.ts` with the take/leave table of section 4 (one table), `Fixed`, `fixedOf`, `Work`,
       and `workBody(elements, have)` covering: an `unknown` element at any depth is unreadable (`unknown-element`,
       its text); no stretch at the top level with a stretch inside a group is unreadable (`stretch-in-group`);
@@ -126,7 +126,7 @@ design says.
       unknown element at the top level and inside a group, a stretch inside a group
     - _Requirements: 7.1, 7.2, 7.5, 2.7, 21.1_
 
-  - [ ] 4.4 Implement rule 2 for stretches that are not to a marker, with unit tests
+  - [x] 4.4 Implement rule 2 for stretches that are not to a marker, with unit tests
     - In `src/counter/work.ts`: first top-level stretch; *before* must be fixed (`before-stretch-not-fixed`); *keep*
       0 for `to end`, n for `to last n sts` (`to last 0 sts` is `to end`); *after* fixed and taking other than
       *keep* is wrong (`stops-then-works`); *after* with another stretch is `workBody(after, keep)` when *keep* > 0
@@ -137,7 +137,7 @@ design says.
       *room* check, and the row that stops short
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 8.10, 8.11_
 
-  - [ ] 4.5 Implement counting one size for piece starts and single rows
+  - [x] 4.5 Implement counting one size for piece starts and single rows
     - Create `src/counter/count-size.ts` with `SizeState` (all fields of the design: `count`, `other`,
       `doubtChecked`, `doubtUnread`, `rows`, `reach`), `namedDoubt`, and `countSize(lines)` folding one step per
       kind
@@ -152,7 +152,7 @@ design says.
       worked; a body with a stretch is grey `count-not-known`. Comparing stated counts (section 7) comes in task 7.3
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 7.4, 8.5, 15.2, 15.3, 15.6, 16.1, 16.2_
 
-  - [ ] 4.6 Implement `check`, combining the sizes, with unit tests
+  - [x] 4.6 Implement `check`, combining the sizes, with unit tests
     - Create `src/counter/check.ts` exporting `check(text): Result`: `parseReading`, `sizesOf`, `listLengthIssue`
       per line, `projectLine` and `countSize` per size, results zipped into `LineResult`s with line number, source,
       trimmed text and kind
@@ -166,7 +166,7 @@ design says.
       changed, and no pattern text is copied)
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.2, 6.5, 15.3, 15.6, 15.7, 16.3, 17.1, 17.3, 17.4, 17.5_
 
-  - [ ] 4.7 Write property test: a fixed row changes the count by its leaves minus takes
+  - [x] 4.7 Write property test: a fixed row changes the count by its leaves minus takes
     - Create `test/counter.property.test.ts` with a fixed-body arbitrary (stitches, cables, decreases, increases,
       `bo`, `co`, `hold`, nested groups) and its own take/leave sums written in the test
     - One-size readings through `check`: `Cast on T` + `Next row: b` with T = take(b) is green with count
@@ -176,7 +176,7 @@ design says.
     - **Property 2: A fixed row changes the count by its leaves minus takes**
     - **Validates: Requirements 7.1, 7.4, 7.5, 8.6, 22.2**
 
-  - [ ] 4.8 Write property test: each size counts on its own
+  - [x] 4.8 Write property test: each size counts on its own
     - In `test/counter.property.test.ts`, an arbitrary for typed readings with N sizes covering every line kind, lists
       of length 1 or N, `-` values and `only` lists that may name sizes above N; print them with `printReading`
     - Build the one-size reading in the test from the typed reading (every list replaced by its i-th value, lines
@@ -187,13 +187,13 @@ design says.
     - **Property 3: Each size counts on its own**
     - **Validates: Requirements 5.1, 5.2, 5.5, 17.3, 22.3**
 
-  - [ ]* 4.9 Write property test: a list of the wrong length greys its line in the sizes it is for
+  - [x]* 4.9 Write property test: a list of the wrong length greys its line in the sizes it is for
     - In `test/counter.property.test.ts`: any line with a list of length L ≥ 2, L ≠ N, with or without `only`, is grey
       `sizes-mismatch` (found L, sizes N) with count not known in its sizes and `{ worked: false }` elsewhere
     - **Property 11: A list of the wrong length greys its line in the sizes it is for**
     - **Validates: Requirements 5.4**
 
-  - [ ]* 4.10 Write property test: one entry per line and size, and sources change nothing
+  - [x]* 4.10 Write property test: one entry per line and size, and sources change nothing
     - In `test/counter.property.test.ts`: one `LineResult` per non-blank line numbered 1, 2, …, each with
       `result.sizes` entries; a reason exactly on red and grey; adding, removing or changing sources changes only the
       `source` fields, which equal the prefixes

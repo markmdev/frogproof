@@ -11,6 +11,22 @@
     "2.6 Write property test: case and spacing around punctuation do not matter": {
       "status": "passed",
       "lastRunTimestamp": 1795037353012
+    },
+    "4.7 Write property test: a fixed row changes the count by its leaves minus takes": {
+      "status": "passed",
+      "lastRunTimestamp": 1795038310855
+    },
+    "4.8 Write property test: each size counts on its own": {
+      "status": "passed",
+      "lastRunTimestamp": 1795038492935
+    },
+    "4.9 Write property test: a list of the wrong length greys its line in the sizes it is for": {
+      "status": "passed",
+      "lastRunTimestamp": 1795038639636
+    },
+    "4.10 Write property test: one entry per line and size, and sources change nothing": {
+      "status": "passed",
+      "lastRunTimestamp": 1795038737657
     }
   },
   "executionHistory": {
@@ -68,6 +84,133 @@
         "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
         "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
         "timestamp": 1795037376320
+      }
+    ],
+    "4.1 Define the reasons and the result": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037498499
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037638249
+      }
+    ],
+    "4.2 Implement the projection to one size": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037498504
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037638892
+      }
+    ],
+    "4.3 Implement working a body, rule 0 and rule 1, with unit tests": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037642526
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037764164
+      }
+    ],
+    "4.4 Implement rule 2 for stretches that are not to a marker, with unit tests": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037767057
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037907642
+      }
+    ],
+    "4.5 Implement counting one size for piece starts and single rows": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795037910569
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038051497
+      }
+    ],
+    "4.6 Implement `check`, combining the sizes, with unit tests": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038054565
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038222112
+      }
+    ],
+    "4.7 Write property test: a fixed row changes the count by its leaves minus takes": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038226504
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038327560
+      }
+    ],
+    "4.8 Write property test: each size counts on its own": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038331165
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038515339
+      }
+    ],
+    "4. Counter: a working pipeline from text to result": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038515341
+      }
+    ],
+    "4.9 Write property test: a list of the wrong length greys its line in the sizes it is for": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038520181
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038660486
+      }
+    ],
+    "4.10 Write property test: one entry per line and size, and sources change nothing": [
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038663792
+      },
+      {
+        "executionId": "b270c14c-aa6e-4a8f-bd0b-730c18f19815",
+        "chatSessionId": "sess_55b29cd5-8616-4478-bd43-712dbd6a04ca",
+        "timestamp": 1795038750733
       }
     ]
   }
