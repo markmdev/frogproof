@@ -1,11 +1,73 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.3 Write property test: the parser is total": {
+      "status": "passed",
+      "lastRunTimestamp": 1795036897995
+    },
+    "2.5 Write property test: print then parse is the identity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795037223180
+    },
+    "2.6 Write property test: case and spacing around punctuation do not matter": {
+      "status": "passed",
+      "lastRunTimestamp": 1795037353012
+    }
+  },
   "executionHistory": {
     "1. Set up the project so that `npm test` runs": [
       {
         "executionId": "c19de122-012c-4751-8c92-0e8436aeee5d",
         "chatSessionId": "sess_49b9adb8-feb0-4933-818d-d9a214356cfe",
         "timestamp": 1795036336134
+      }
+    ],
+    "2.1 Complete the notation's types": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795036457506
+      }
+    ],
+    "2.2 Implement the parser with its unit tests": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795036522824
+      }
+    ],
+    "2.3 Write property test: the parser is total": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795036820879
+      }
+    ],
+    "2.4 Implement the printer with its unit tests": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795036911192
+      }
+    ],
+    "2.5 Write property test: print then parse is the identity": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795037016894
+      }
+    ],
+    "2.6 Write property test: case and spacing around punctuation do not matter": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795037251939
+      }
+    ],
+    "3. Checkpoint: the notation is complete": [
+      {
+        "executionId": "be028bd9-0c39-4b5f-ae2b-288ee01ef499",
+        "chatSessionId": "sess_195a62df-4f34-474e-9b45-c6c1818f0e29",
+        "timestamp": 1795037376320
       }
     ]
   }

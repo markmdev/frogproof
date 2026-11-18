@@ -32,7 +32,7 @@ design says.
   - _Requirements: 1.4, 2.10, 3.5, 17.4, 21.3, 21.4, 22.4_
 
 - [ ] 2. Notation: types, parser and printer
-  - [ ] 2.1 Complete the notation's types
+  - [x] 2.1 Complete the notation's types
     - In `src/notation/types.ts`, add every type of the design's "Notation (`src/notation/types.ts`)" section:
       `Source`, `OnlyEntry`, `Prefixes`, `Unit`, `Stop`, `OpName`, `Element`, `Body`, `Start`, `Line` (all 19 kinds,
       `NotNotation` included), `LineKind`, `Reading`
@@ -40,7 +40,7 @@ design says.
       cable's width
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 2.2 Implement the parser with its unit tests
+  - [x] 2.2 Implement the parser with its unit tests
     - Create `src/notation/parse.ts` exporting `parseReading(text)` and `parseLine(text)`, neither of which throws
     - `parseReading` splits on `\n`, strips a trailing `\r`, drops blank lines, and parses each remaining line in order
     - Prefixes in order (`source`, then `only` with `size` or `sizes`, entries joined by `,` or `and`), per-size
@@ -57,14 +57,14 @@ design says.
       unknown element; an unknown keyword as `NotNotation` with its text
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11_
 
-  - [ ]* 2.3 Write property test: the parser is total
+  - [x]* 2.3 Write property test: the parser is total
     - Create `test/notation.property.test.ts` with the tag comment `Feature: counter, Property 4: The parser is total`
     - Any text: no throw, one line per non-blank line in order, blank lines inserted anywhere give an equal reading,
       a line not starting with a keyword is `NotNotation` with its text
     - **Property 4: The parser is total**
     - **Validates: Requirements 2.1, 2.4**
 
-  - [ ] 2.4 Implement the printer with its unit tests
+  - [x] 2.4 Implement the printer with its unit tests
     - Create `src/notation/print.ts` exporting `printLine(line)` and `printReading(reading)` (lines joined by `\n`)
     - Canonical forms of the design's "Notation: printer" section: source `12| ` / `12-14| `; `only` as
       `Size 2 only: `, `Sizes 1-4 only: `, `Sizes 1 and 3 only: `, `Sizes 1-4, 9, 11 only: `; numbers `80`, `-`,
@@ -74,7 +74,7 @@ design says.
     - Add printer tests to `test/notation.test.ts` for each canonical form of Req 3.1 to 3.4
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 2.5 Write property test: print then parse is the identity
+  - [x] 2.5 Write property test: print then parse is the identity
     - In `test/notation.property.test.ts`, write the typed-reading arbitrary of the design's "Property tests" section
       (canonical values only: a single 1 rather than bare `k`, `to > from` in ranges, lists of length ≥ 2, free words
       of lower-case letters and digits with single spaces, unknown texts that match no element and hold no comma or
@@ -85,13 +85,13 @@ design says.
     - **Property 1: Print then parse is the identity**
     - **Validates: Requirements 1.2, 1.3, 1.5, 1.6, 2.2, 2.3, 2.5, 2.6, 2.7, 3.1, 3.3, 3.4, 4.1, 4.2, 4.3, 22.1**
 
-  - [ ]* 2.6 Write property test: case and spacing around punctuation do not matter
+  - [x]* 2.6 Write property test: case and spacing around punctuation do not matter
     - In `test/notation.property.test.ts`, reuse the arbitrary without free words or unknown elements; change letter
       case, add or remove spaces next to `,`, `(`, `)`, `:`, `|`, `-`, `+`; parsing gives the same reading
     - **Property 5: Case and spacing around punctuation do not matter**
     - **Validates: Requirements 2.8, 2.9**
 
-- [ ] 3. Checkpoint: the notation is complete
+- [x] 3. Checkpoint: the notation is complete
   - Ensure all tests pass (`npm test`), ask the user if questions arise.
 
 - [ ] 4. Counter: a working pipeline from text to result
