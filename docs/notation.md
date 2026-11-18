@@ -141,7 +141,7 @@ the sum of what its elements take and leaves the sum of what they leave; a group
    element, what it leaves minus what it takes (a group worked N times counts N times; a plain stretch counts 0). If
    a group that stretches changes the count each time round, the number of rounds is not known and the row is
    unreadable. If the row takes away more stitches than *have*, it is wrong: "the row takes away 12 stitches, and
-   there are 10".
+   there are 10". A row counted this way is a worked row like any other: green, unless a later rule says otherwise.
 
 For a fixed row that takes exactly *have*, and for a fixed row followed by `k to end`, the count changes by exactly
 the sum, over its elements, of what each leaves minus what it takes.
@@ -152,11 +152,14 @@ the sum, over its elements, of what each leaves minus what it takes.
   worked on what the time before left, by the rules of 6 and 7; the line is red if any time is wrong. A count stated
   on the line is compared once, after the last time.
 - A numbered row is remembered by its number until the next piece starts. `Row 6: repeat row 2` works row 2's body
-  again. `Rows 3-6: repeat rows 1-2` works rows 1, 2, 1, 2. If a named row was never read, the line is unreadable.
+  again. `Rows 3-6: repeat rows 1-2` works rows 1, 2, 1, 2. The named rows are worked in order, starting again from
+  the first, as many times as the line has numbers, and at least once each: `Next row: repeat rows 1-2` works rows 1
+  and 2. If a named row was never read, the line is unreadable.
 - `Repeat the last 2 lines 5 more times` works the bodies of the 2 lines above it again, in order, 5 times over. Each
   of those lines is worked as many times as it was itself (a `Next row x2` line twice). The lines it may reach back
   over are rows, `Work even` lines (which do nothing) and rows not worked in this size (which do nothing). If it
-  reaches a line of any other kind, an unreadable row, or the start of the piece, it is unreadable. Counts stated on
+  reaches a line of any other kind, a row whose body could not be read, or the start of the piece, it is unreadable.
+  A row that was red or grey for another reason can be worked again. Counts stated on
   the lines it works again are not compared again. Only its own stated count is compared, once, after the last time.
 
 ## 5. What the counter keeps for each size
