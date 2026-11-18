@@ -20,6 +20,9 @@ What the readings in `sets/` look like shaped several choices below:
   (`sets/garments/accordion`), and per-size lists appear inside elements (`k3 (1, 3, 1)`, `x7 (8, 9, 10)`).
 - Readings contain lines whose list length does not match `Sizes:` (`sets/garments/1930/original.txt` line 11:
   `Cast on 18 (21) stitches` in a 5-size reading). These must come out grey, not crash and not red.
+- Rows stretch to a marker that the rest of the row closes: `sets/small/double-basketweave-cowl` has
+  `Rounds 6-9: p3, (k2, p4) to 1 sts before marker, p1` on 192 stitches, whose error is only found if the marker is
+  read as the end of the round.
 - The frozen sets use `Sizes 1 only:` (plural with one size) and `Size 2 only:`. The parser accepts both words
   with any list.
 - `expected.json` has `title`, `by`, `source`, `sizes`, and for `small/` and `garments/` a `correction` and `hits`.
@@ -33,6 +36,8 @@ What the readings in `sets/` look like shaped several choices below:
 | How sizes are counted | The counter first projects the reading to one size at a time (every list replaced by its i-th value, lines outside an `only` list removed), then counts that plain one-size form. | This is section 2's own definition of "each size counts on its own", so the independence property holds by construction and is still tested from outside (Property 3). |
 | State | One plain immutable record per size, folded over the lines by pure step functions. No classes. | Steering: small pure functions and plain data. |
 | Unknown counts | `number \| null` for a count; `null` is *not known*. | One representation, checked by the compiler under `strict`. |
+| Doubt | Two fields side by side: `doubtChecked` (a chart or a divided row, the later names it) and `doubtUnread` (a line that could not be read). | Section 5 gives each its own clearing rule; one field could not keep both. |
+| Numbered rows | A map from row number to a list of bodies. | A row that is itself a row worked again can stand for several rows (section 4, "Rows by number"). |
 | Platform isolation | `src/notation` and `src/counter` are also type-checked under a second `tsconfig.core.json` with `"types": []` and `"lib": ["ES2023"]`, so any use of `fs`, `process`, `fetch` or a `node:` import fails `npm test`. | Turns Req 2.10, 3.5 and 17.4 into a check that runs on every test, using only `typescript`. |
 
 ## Architecture
@@ -70,10 +75,10 @@ src/notation/print.ts     printReading(reading), printLine(line)
 src/counter/reasons.ts    ReasonCode, the numbers each code carries, Doubt
 src/counter/result.ts     Result, LineResult, SizeResult, Colour, Settlement
 src/counter/project.ts    sizesOf, listLengthIssue, projectLine (one size, plain numbers)
-src/counter/work.ts       workBody (rules 1, 2, 3 of section 4), fixedOf, netChange, dividesWork
+src/counter/work.ts       workBody, readBody (rules 1, 2, 3 of section 4), fixedOf, netChange, dividesWork
 src/counter/count-size.ts SizeState, step functions for each kind of line, countSize
 src/counter/check.ts      check(text): Result
-src/messages.ts           message(code, values): string
+src/messages.ts           message(code, values): string; plural(n, one, many)
 src/score/score.ts        parseExpected, isHit, hasRed, formatScore
 src/cli/check.ts          npm run check: reads the file, prints formatCheck(result)
 src/cli/format-check.ts   formatCheck(result): string
@@ -81,7 +86,7 @@ src/cli/score.ts          npm run score: reads sets/, prints formatScore(report)
 test/notation.test.ts           parser and printer examples
 test/notation.property.test.ts  Properties 1, 4, 5
 test/counter.test.ts            one test per rule of sections 4 to 7
-test/counter.property.test.ts   Properties 2, 3, 6 to 13
+test/counter.property.test.ts   Properties 2, 3, 6 to 13, 15, 16
 test/worked-example.test.ts     section 9, every line and size
 test/messages.test.ts           every code's wording; Property 14
 test/score.test.ts              hit and false-alarm rules on hand-made results
@@ -127,9 +132,8 @@ is added. Imports between source files use the `.ts` extension (`import { parseR
 ```
 
 The matcher is a regex tested against the saved file's path. Anchoring on `(^|/)` matches both a relative and an
-absolute path and does not match a folder that merely ends in `src`. Kiro's page describes `PostFileSave` as firing
-when a file is saved or modified by the agent; whether it also fires on a save made by hand in the editor is not
-stated there (see Open questions).
+absolute path and does not match a folder that merely ends in `src`. `PostFileSave` fires when the agent saves or
+modifies a file, which is how files under these folders are changed in this project.
 
 ## Components and Interfaces
 
@@ -205,8 +209,9 @@ stop      := "to end" | "to last" num ( "st" | "sts" ) | "to last st" | "to" mar
 marker    := "marker" | "center st" | "center stitch"
 ```
 
-A part that matches none of these is an `Unknown` element holding its text (Req 2.7). A group's inner body is parsed
-by the same rules, so groups nest.
+A part that matches none of these is an `Unknown` element holding its text (Req 2.7). A cable's width is a plain
+`INT`, so `c4 (6)f` matches no form and is an `Unknown` element (Req 2.11). A group's inner body is parsed by the
+same rules, so groups nest.
 
 ### Notation: printer (`src/notation/print.ts`)
 
@@ -251,12 +256,17 @@ value, and the `-` is given its meaning here, once, by the place it stands in (s
 
 | Where the number stands | `-` becomes |
 |---|---|
-| stitch count, `bo`/`co`/`hold`, group's times, stretch's `last`/`before`, cast-on, pick-up, start, stitch pattern, `Set aside`, `Bind off the remaining`, `Repeat the last`'s two numbers | `0` |
+| stitch count, `bo`/`co`/`hold`, group's times, stretch's `last`/`before`, cast-on, pick-up, start, stitch pattern, `Set aside`, `Bind off the remaining`, `Repeat the last`'s two numbers, `Next row x…` times | `0` |
 | stated count on a line, `Count`, `Count … each side` | nothing stated (`null`); for `Count` and `Count … each side`, `0` is also nothing stated |
-| `Next row x…` times | the row is not worked in this size |
 
-A line outside its `only` list becomes `{ kind: 'skipped' }`. A line with a list-length issue becomes
-`{ kind: 'mismatch', found, sizes }` in every size. Everything else becomes the plain `SizeLine` of its kind.
+The steps, in order:
+
+1. A line whose `only` list does not hold size i becomes `{ kind: 'skipped' }`. A number in the list above N names no
+   size, so it never holds any i (section 1); a line whose list names only such numbers is skipped in every size.
+2. A line with a list-length issue becomes `{ kind: 'mismatch', found, sizes, starts }` in each size it is for, where
+   `starts` is true for `Cast on`, `Pick up`, `Start with` and `Stitch pattern over` (section 3). So a mismatch on a
+   line with an `only` prefix is grey in its sizes and has no colour in the others.
+3. Everything else becomes the plain `SizeLine` of its kind.
 
 ### Counter: working a body (`src/counter/work.ts`)
 
@@ -264,7 +274,8 @@ A line outside its `only` list becomes `{ kind: 'skipped' }`. A line with a list
 export type Fixed = { take: number; leave: number };
 export function fixedOf(elements: SizeElement[]): Fixed | null;    // null if any stretch inside
 export function workBody(elements: SizeElement[], have: number): Work;
-export function netChange(elements: SizeElement[]): number | Unreadable;   // rule 3
+export function readBody(elements: SizeElement[]): Reason | null;  // what cannot be read, whatever have is
+export function netChange(elements: SizeElement[]): number | Reason;   // rule 3
 export function dividesWork(elements: SizeElement[]): boolean;
 
 export type Work =
@@ -276,35 +287,50 @@ export type Work =
 What each element takes and leaves is one table in `work.ts`, copied from section 4. A group worked n times takes
 and leaves n times its inner sums. `workBody` follows section 4 exactly:
 
-1. **No stretch at the top level** (rule 1). If any group inside holds a stretch: unreadable. If any element is
-   `Unknown`: unreadable (`unknown-element`). Otherwise the take must equal *have*, else wrong
-   (`row-works`: works = take, have). After = leave.
-2. **A stretch at the top level** (rule 2). Let s be the first stretch.
-   - The elements before s must be fixed, else unreadable (`before-stretch-not-fixed`).
-   - *keep*: 0 for `to end`, n for `to last n sts`. A stretch to a marker has no known *keep*: unreadable
-     (`stops-at-marker`), which rule 3 then takes up because the row stretches to a marker.
-   - The elements after s: if they are fixed and take other than *keep*, wrong (`stops-then-works`: keep, works).
-     If they hold another stretch and *keep* > 0, they are worked by `workBody(after, keep)`, and its wrong or
-     unreadable is the row's. If they hold another stretch and *keep* is 0, unreadable (`after-stretch`).
+0. **An `Unknown` element** anywhere in the row, at any depth: unreadable (`unknown-element`, its text). No rule can
+   count it, rule 3 included.
+1. **No stretch at the top level** (rule 1). If any group inside holds a stretch: unreadable (`stretch-in-group`).
+   Otherwise the take must equal *have*, else wrong (`row-works`: works = take, have). After = leave.
+2. **A stretch at the top level** (rule 2). Let s be the first one, *before* the elements before it and *after* the
+   elements after it.
+   - *before* must be fixed, else unreadable (`before-stretch-not-fixed`).
+   - *keep*: 0 for `to end`, n for `to last n sts`; for a stretch to a marker, 0 for `to marker` and n for
+     `to n sts before marker`.
+   - **A stretch to a marker** is read as if the marker were the end of the row only when *after* is fixed and takes
+     exactly *keep*. Then the row goes on through the steps below like any other row, and can be wrong: on 192
+     stitches, `p3, (k2, p4) to 1 st before marker, p1` has *keep* 1, *after* `p1` takes 1, *room* = 192 − 3 − 1 =
+     188, and 188 is not a multiple of 6, so the row is wrong (`repeat-does-not-divide`: each 6, left 188). In every
+     other case (*after* not fixed, or fixed and taking other than *keep*) the row is unreadable (`stops-at-marker`),
+     and rule 3 takes it up.
+   - *after*, for a stretch not to a marker: if it is fixed and takes other than *keep*, wrong (`stops-then-works`:
+     keep, works). If it holds another stretch and *keep* > 0, it is worked by `workBody(after, keep)` (so the same
+     rules, a marker inside included, apply to the *keep* stitches), and its wrong or unreadable is the row's. If it
+     holds another stretch and *keep* is 0, unreadable (`after-stretch`).
    - *room* = *have* − before.take − *keep*. If *room* < 0, wrong (`needs-at-least`: needs = before.take + *keep*,
-     have). The check of the part after s comes first, then *room*, in the order section 4 lists them.
+     have). The check of *after* comes first, then *room*, in the order section 4 lists them.
    - A plain stretch leaves *room*. A group that stretches must have a fixed inside taking at least 1 stitch, else
      unreadable (`repeat-not-fixed`); if *room* is not a multiple of its take, wrong (`repeat-does-not-divide`:
      each = take, left = room); otherwise it leaves (*room* ÷ take) × leave.
-   - After = before.leave + what s leaves + (the part after s leaves, or *keep* when nothing follows s: the
-     stitches a row that stops short leaves unworked are still on the needle).
+   - After = before.leave + what s leaves + (what *after* leaves, or *keep* when nothing follows s: the stitches a
+     row that stops short leaves unworked are still on the needle).
 3. **Rule 3.** If the result of 1 or 2 is unreadable and a stretch to a marker stands anywhere in the row, or the
    result is wrong and a `hold` stands anywhere in the row, the row is counted by `netChange`: the sum over every
    element of leave − take, a plain stretch counting 0, a group n times its inner net change, and a group that
-   stretches counting 0 if one round of it leaves what it takes, else unreadable (`rounds-not-known`). An `Unknown`
-   element anywhere is unreadable. If *have* + net < 0, wrong (`takes-away`: takes = −net, have). Otherwise worked,
-   after = *have* + net.
+   stretches counting 0 if one round of it leaves what it takes, else unreadable (`rounds-not-known`). If *have* +
+   net < 0, wrong (`takes-away`: takes = −net, have). Otherwise worked, after = *have* + net.
 
-`dividesWork` is true when a `bo` or `hold` element stands at the row's top level at neither the first nor the last
-position (section 6).
+Section 9 line 9, `k1, k2tog, k to marker, bo10, k to last 3 sts, ssk, k1`, goes this way: the first stretch is
+`k to marker` with *keep* 0, and *after* holds `k to last 3 sts`, so the marker is not the end of the row and rule 2
+calls it unreadable. Rule 3 counts −1 − 10 − 1 = −12: in size 1, 34 becomes 22 and the carried 24 becomes 12.
 
-Unreadable never depends on *have*: each unreadable case above looks only at the elements. So when two counts are
-carried, a row is unreadable on both or on neither.
+`dividesWork` is true when a `bo` or `hold` element stands among the row's top-level elements at neither the first
+nor the last position. A `bo` or `hold` inside a group does not divide the work (section 6).
+
+`readBody(elements)` returns the outcome of steps 0 to 3 when it is unreadable whatever *have* is, else null. Every
+unreadable case above looks only at the elements, with one exception: a row with a `hold` that rules 1 and 2 call
+wrong, whose group that stretches changes the count each round, is unreadable by rule 3 only on a count where it is
+wrong. `readBody` is what a row uses when its count before is not known (count-size below), and that exception only
+arises on a known count.
 
 ### Counter: one size (`src/counter/count-size.ts`)
 
@@ -314,55 +340,75 @@ export function countSize(lines: SizeLine[]): SizeResult[];
 
 `countSize` folds a `SizeState` over the lines with one step function per kind. Each step returns the next state
 and the line's `SizeResult`. The state is described in Data Models; this table is what each step does, read from
-sections 3, 5, 6 and 7. "Grey" always forgets the other count (section 7).
+sections 3, 5, 6 and 7. "Grey" always forgets the other count (section 7). "Unread doubt" is `doubtUnread`;
+"checked doubt" is `doubtChecked`; "doubt is set" means either is.
 
 | Line | Count known | Count not known |
 |---|---|---|
-| `skipped` | `{ worked: false }`, state unchanged, not added to the reach | same |
-| `mismatch`, `NotNotation`, `Sizes` after line 1 | grey (`sizes-mismatch` or `not-notation`), count not known, doubt `unreadable`, reach blocked | same |
+| `skipped` | `{ worked: false }`; state unchanged; not in the reach or the numbered rows | same |
+| `mismatch` with `starts` | a new piece (below) with a count that is not known; then grey `sizes-mismatch`, unread doubt set | same |
+| `mismatch` without `starts`, `NotNotation`, `Sizes` after line 1 | grey (`sizes-mismatch` or `not-notation`), count not known, unread doubt set, reach gets a block | same |
 | `Sizes` on line 1 | no colour | no colour |
-| `Note` | no colour, count stays, reach blocked | same |
-| `Cast on`, `Pick up`, `Start with`, `Stitch pattern over` | new piece: count = N, or the sum, or N + M, or not known for `unknown`; other count, doubt, numbered rows and reach cleared. No colour. A stated count on `Pick up` / `Start with` is then compared by section 7. | |
-| a row line | work each time on the count the time before left (below) | a fixed first body: the count becomes its take and the row is worked; a row with a stretch: grey `count-not-known`, count = stated or not known |
-| `Repeat the last` | work the reached lines again, then compare its own stated count | grey `count-not-known`, count = stated or not known |
+| `Note` | no colour, count stays; not in the reach | same |
+| `Cast on`, `Pick up`, `Start with`, `Stitch pattern over` | new piece: count = N, or the sum, or N + M, or not known for `unknown`; other count, both doubts, numbered rows and reach cleared. No colour. A stated count on `Pick up` / `Start with` is then compared by section 7. | |
+| a row line | work each time on the count the time before left (below) | `readBody` of the first body unreadable: as an unreadable row; else a fixed first body: the count becomes its take and the row is worked; else a row with a stretch: grey `count-not-known`, count = stated or not known |
+| `Repeat the last` | walk the reach; work the reached lines again, then compare its own stated count | reach walked first (unreadable as below); else grey `count-not-known`, count = stated or not known |
 | `Work even` | no colour, count stays, reach gets an entry that does nothing | same |
-| `Count`, `Count … each side` | section 7 (below); reach blocked | count = says, no colour, doubt cleared |
-| `Set aside N` | N ≤ count: green, count − N; else red `sets-aside-too-many`, count not known | no colour |
-| `Bind off the remaining N` | N = count: green; else red `binds-off-wrong`; count not known after | no colour |
-| `Chart` | grey `chart`, count stays, doubt `chart`, reach blocked | same |
-| `Unclear` | grey `unclear`, count not known, doubt `unreadable`, reach blocked | same |
+| `Count`, `Count … each side` | section 7 (below); not in the reach | count = says, no colour, both doubts cleared |
+| `Set aside N` | N ≤ count: green, count − N; else red `sets-aside-too-many`, count not known; reach gets a block | no colour; reach gets a block |
+| `Bind off the remaining N` | N = count: green; else red `binds-off-wrong`; count not known after; reach gets a block | no colour; reach gets a block |
+| `Chart` | grey `chart`, count stays, checked doubt = `chart`, reach gets a block | same |
+| `Unclear` | grey `unclear`, count not known, unread doubt set, reach gets a block | same |
 
 **A row line** is worked as a list of bodies, one per time:
 
-- `Row n: body` once; `Rows a-b: body` once per number; `Next row: body` once; `Next row xK: body` K times (K = 0
-  works it no times; a `-` means the row is not worked in this size: `{ worked: false }`, and the reach gets an
-  entry that does nothing).
-- A body `repeat row n` is the bodies remembered for row n; `repeat rows a-b` cycles the remembered bodies of rows
-  a to b, `max(numbers on the line, b − a + 1)` of them (section 4, "Rows by number"). A row number never read in
-  this piece: grey `row-never-read`, doubt `unreadable`.
+- `Row n: body` once; `Rows a-b: body` once per number; `Next row: body` once; `Next row xK: body` K times.
+- **A row worked 0 times** (K = 0, written `x0` or `-`) works no body and does nothing: the count stays. If the
+  line states a count in this size it is compared by section 7; if not, the line has no colour
+  (`{ worked: true, colour: null }`). The reach gets an entry that does nothing. Its body is not looked at.
+- **A row reference.** `repeat row n` names row n; `repeat rows a-b` names rows a to b. If any named row is not in
+  the numbered rows of this piece: unreadable, grey `row-never-read` with the first such number. Otherwise the line
+  works the named rows in order, starting again from the first, L = max(times, number of named rows) of them, and
+  each named row works every body remembered under its number. `Next row x3: repeat rows 1-2` works rows 1, 2, 1;
+  `Next row: repeat rows 1-2` works rows 1 and 2; after `Row 5: repeat rows 1-2`, `repeat row 5` works the bodies
+  of rows 1 and 2.
 - Each body is worked by `workBody` on the count the time before left. The first wrong or unreadable time decides
-  the line. Afterwards the numbered rows of the line are remembered, and the reach gets the line's list of bodies
-  (or a blocking entry if a body held an `Unknown` element).
+  the line; the remaining times are not worked.
+- **Numbered rows.** After the line, each of its numbers is remembered (replacing what was there). For an element
+  body, every number remembers `[body]`. For a row reference, the j-th number remembers the bodies of the j-th
+  named row worked, and the last number also remembers those of every named row after it: `Rows 3-6: repeat rows
+  1-2` remembers 3 → row 1, 4 → row 2, 5 → row 1, 6 → row 2; `Row 5: repeat rows 1-2` remembers 5 → rows 1 and 2.
+  A row reference that was `row-never-read` remembers nothing.
+- **Reach.** An unreadable row adds a block. Any other row line, red or grey included, adds the list of bodies it
+  worked or would have worked on every time (a row reference adds its resolved bodies).
 
 Then, by section 6:
 
-- *Unreadable*: grey with the reason; count = stated or not known; doubt `unreadable`.
-- *Wrong*: red with the reason, or grey with the reason and the doubt when doubt is set; count = stated or not
-  known; other count forgotten.
-- *Worked*: count = after. A stated count is compared by section 7; with none, green. Doubt `unreadable` is cleared.
-- If any time divided the work, doubt `divided` is set after everything else on the line.
+- *Unreadable*: grey with the reason; count = stated or not known; unread doubt set. The stated count is not
+  compared and clears no doubt.
+- *Wrong*: red with the reason, or grey with the reason and the named doubt when doubt is set; count = stated or not
+  known; other count forgotten. Doubts stay as they were.
+- *Worked*: count = after. Unread doubt is cleared. A stated count is compared by section 7; with none, green.
+- If any time divided the work, checked doubt = `divided`, set after everything else on the line.
 
-**`Repeat the last n lines m more times`** walks back n entries in the reach. An entry is a row line's list of bodies,
-a `Work even` line or a row not worked in this size (both do nothing), or a block. Reaching a block or the start of
-the piece is grey `repeat-reaches`. Otherwise the bodies of those entries, oldest first, are worked m times over on
-the count, as one sequence, with the same outcomes as a row. Stated counts of the reached lines are not compared;
-the line's own stated count is compared once at the end. The `Repeat` line then adds a block to the reach.
+**`Repeat the last n lines m more times`** walks back through the reach, newest first, taking n entries. An entry is
+a row line's list of bodies, an entry that does nothing (`Work even`, a row worked 0 times), or a block (an
+unreadable row, a `Repeat the last` line, and every other kind of line the table marks). `Note`, `Count` and
+skipped lines were never added, so they are passed over without being counted among the n. Reaching a block, or
+having fewer than n entries since the start of the piece, is unreadable: grey `repeat-reaches`, count = stated or not
+known, unread doubt set. Otherwise the bodies of the n entries, oldest first, each entry as many times as it was
+worked, are worked m times over on the count as one sequence, with the same outcomes as a row (unread doubt cleared
+when worked, checked doubt `divided` if a body divided the work). Stated counts of the reached lines are not
+compared; the line's own stated count is compared once, after the last time. The `Repeat` line then adds a block to
+the reach.
 
 **A stated count (section 7)**, *says* against *made*:
 
-- *made* not known: count = says; a row or `Repeat` line is grey `count-not-known`; doubt cleared.
-- says = made: green; doubt cleared.
-- says ≠ made, doubt set: grey `count-differs` (or `each-side-differs`) with the doubt; count = says; doubt cleared.
+- *made* not known: count = says; a `Count`, `Start with` or `Pick up` line has no colour; a row or `Repeat` line is
+  grey `count-not-known`; both doubts cleared. (An unreadable row does not reach this step: see above.)
+- says = made: green; both doubts cleared.
+- says ≠ made, doubt set: grey `count-differs` (or `each-side-differs`) with the named doubt; count = says; both
+  doubts cleared.
 - says ≠ made, no doubt: red; the count stays *made*; the other count becomes `{ count: says, printed: says, made,
   line }`.
 
@@ -372,16 +418,21 @@ other count:
 | Own count | Other count | Outcome |
 |---|---|---|
 | fits | fits | both move on; then the stated count, if any, is compared against both |
-| fits | wrong | green; the other is forgotten; settled, kept `own` |
-| wrong | fits | green; the count becomes the other's result; settled, kept `printed` |
+| fits | wrong | the other is forgotten; settled, kept `own`; then the stated count is compared against the one count left |
+| wrong | fits | the count becomes the other's result; settled, kept `printed`; then the stated count is compared against the one count left |
 | wrong | wrong | red (grey under doubt) by the own count's reason, as for one count |
 
-"Fits" is *worked* for a row and a `Repeat`, N ≤ count for `Set aside`, N = count for `Bind off the remaining`.
+"Fits" is *worked* for a row and a `Repeat`, N ≤ count for `Set aside`, N = count for `Bind off the remaining`. A
+line that settles is green when its stated count, if any, equals the count left, and red with `count-differs` when it
+does not; either way it records the settlement (section 7). A row that is unreadable on either count (only the rule-3
+exception of `readBody`) is unreadable: grey, and the other count is forgotten.
+
 A stated count compared against two counts: equal to the own count settles `own`, equal to the other settles
 `printed`, both green; equal to neither is red by the own count, which stays, and the new printed number replaces the
-other count (`{ count: says, printed: says, made: own, line: this line }`). Under doubt, a stated count equal to
-neither is grey, the count becomes says and the other is forgotten (section 7's doubt case, Req 12.3). A settlement
-records `{ kept, made, printed, line }` from the other count, which is what the two settlement messages need.
+other count (`{ count: says, printed: says, made: own, line: this line }`). Under doubt, settling works the same way;
+a stated count equal to neither is grey, the count becomes says and the other is forgotten (section 7's doubt case,
+Req 12.3). A settlement records `{ kept, made, printed, line }` from the other count, which is what the two
+settlement messages need.
 
 ### Readings of `docs/notation.md` this design relies on
 
@@ -391,39 +442,55 @@ These follow from the text without a new rule. They are listed so they can be ch
   stitches stay on the needle and are in the count after the row ("those stitches stay as they are").
 - **A row worked several times stops at its first wrong time.** The line is wrong, and section 6 then gives the count
   after the line (the stated count, or not known). The remaining times are not worked.
-- **Any stated count that is taken clears doubt.** All four cases of section 7 that apply under doubt clear it, and
-  chart and divided-row doubt last "until a count is stated". A divided row sets doubt again after its own stated
-  count.
-- **Doubt overrides red, carrying or not.** While two counts are carried and doubt is set (section 9, line 9 to
-  line 10), a line that would be red is grey, and grey forgets the other count.
-- **`Next row x-`** is not worked in this size, including its stated count. **`Next row x0`** is worked zero times
-  and its stated count is compared against the count before it (`sets/garments/1930/original.txt` line 75).
-- **Lines outside an `only` list** are taken out before a size is counted, as section 2 defines; they leave no
-  trace in the reach of `Repeat the last` or in the numbered rows (see Open questions, Q1).
-- **`Cast on`, `Pick up`, `Start with` and `Stitch pattern over` have no colour** unless a stated count is compared.
-  Section 9 calls lines 3 to 6 green and says nothing of line 2.
-- **When the count is not known and a row is unreadable**, the row is grey for being unreadable (and sets doubt),
-  not for the unknown count: what can be read is decided before the count is used.
+- **A stated count that is compared clears both doubts.** That is all four cases of section 7. An unreadable row's
+  stated count is taken as the count but not compared, so it clears nothing and the row sets unread doubt. A wrong
+  row's stated count is taken the same way and leaves both doubts as they were. A divided row sets checked doubt
+  again after its own stated count.
+- **Doubt overrides red, carrying or not.** While two counts are carried and doubt is set, a line that would be red
+  is grey, and grey forgets the other count. A stated count that equals one of the two still settles under doubt
+  (section 9, line 10).
+- **A row worked 0 times on a count that is not known**, with a stated count in this size, is grey
+  `count-not-known` and the count becomes the stated one, as section 7 says of a row line whose *made* is not known.
+- **`Cast on`, `Pick up`, `Start with` and `Stitch pattern over` have no colour** unless a stated count is compared
+  on a known count. Section 9 calls lines 3 to 6 green and says nothing of line 2; `Start with unknown stitches
+  (24 sts)` has no colour, like a `Count` line.
+- **When a row is unreadable and its count before is not known**, the row is grey for being unreadable (and sets
+  doubt), not for the unknown count: what can be read is decided before the count is used. The same holds for a
+  `Repeat the last` whose reach is unreadable.
+- **A `Repeat the last` that is worked is a worked row** for doubt: it clears unread doubt, and sets checked doubt
+  `divided` if one of its bodies divided the work.
 
 ### Output of `npm run check -- <reading.txt>`
 
 One block per line: the line number and its text, then one row per size with the colour (`-` for none), the count
-after (`?` when not known) and, for red and grey, the message from `message()`.
+after (`?` when not known) and, for red and grey, the message from `message()`. A line that settles two carried
+counts, green or not, also prints the settlement in the words of section 7 (Req 20.2): on a green line in the message
+column, on a red or grey line on the next line under its message.
 
 ```
-  7  Repeat the last 1 lines 5 (5, 3, 3, 2, 2, 0) more times (38 (42, 54, 58, 66, 70, 72) sts)
-       size 1  green  38
-       size 2  green  42
-       size 3  green  54
-       size 4  green  58
-       size 5  green  66
-       size 6  green  70
-       size 7  red    82  the rows make 82, the pattern says 72
+  8  Next row x2 (4, 9, 11, 15, 16, 22): k1, k2tog, k to last 3 sts, ssk, k1 (24 (24, 36, 36, 36, 38, 38) sts)
+       size 1  red    34  the rows make 34, the pattern says 24
+       size 2  red    34  the rows make 34, the pattern says 24
+       size 3  green  36
+       size 4  green  36
+       size 5  green  36
+       size 6  green  38
+       size 7  green  38  the rows go on from 82, so the 72 printed on line 7 looks like the misprint
 ```
 
-A size where the line is not worked shows `-` and `not worked in this size`. A green line that settles two counts
-shows no message, as Req 20.2 says (see Open questions, Q14). `formatCheck(result)` builds this text;
-`src/cli/check.ts` only reads the file, calls `check` and `formatCheck`, and prints.
+A red line that settles (line 12 was red with 34 made and 32 printed; this row fits 34 and not 32, and then its own
+stated count disagrees):
+
+```
+ 13  Next row: k1, k2tog, k31 (30 sts)
+       size 1  red    33  the rows make 33, the pattern says 30
+                          the rows go on from 34, so the 32 printed on line 12 looks like the misprint
+```
+
+A size where the line is not worked shows `-` and `not worked in this size`. Other green lines show no message.
+`formatCheck(result)` builds this text, calling `message()` for the reason and for the settlement
+(`settled-own` or `settled-printed`); `src/cli/check.ts` only reads the file, calls `check` and `formatCheck`, and
+prints.
 
 ### Output of `npm run score`
 
@@ -526,7 +593,7 @@ Notes on the model:
   Both start the piece with N; `plus` adds M.
 - `PerSize` is a named type distinct from `number` (Req 1.4). The only plain `number` fields are the ones that
   cannot be per size: `Sizes: N`, row numbers, row-reference numbers, sources, `only` entries and a cable's width
-  (see Open questions on the cable).
+  (Req 1.5, 2.11).
 - An `unknown` element and a `NotNotation` line keep their text, so nothing the reader wrote is lost.
 
 ### Counter: one size (`src/counter/project.ts`, `count-size.ts`)
@@ -538,15 +605,17 @@ export type SizeElement =                     // Element with every PerSize repl
   | { kind: 'group'; body: SizeElement[]; times: number }
   | { kind: 'stretch'; stop: SizeStop } | { kind: 'groupTo'; body: SizeElement[]; stop: SizeStop }
   | { kind: 'unknown'; text: string };
-export type SizeStop = { kind: 'end' } | { kind: 'last'; n: number } | { kind: 'marker' };
+export type SizeStop =
+  | { kind: 'end' } | { kind: 'last'; n: number }
+  | { kind: 'marker'; before: number };       // 0 for "to marker"
 
 export type SizeBody = { kind: 'elements'; elements: SizeElement[] } | { kind: 'rowRef'; from: number; to: number };
 
 export type SizeLine =
   | { kind: 'skipped' }
-  | { kind: 'mismatch'; found: number; sizes: number }
+  | { kind: 'mismatch'; found: number; sizes: number; starts: boolean }
   | { kind: 'start'; count: number | null; stated: number | null }   // CastOn, PickUp, StartWith, StitchPattern
-  | { kind: 'row'; numbers: number[]; times: number | null; body: SizeBody; stated: number | null }
+  | { kind: 'row'; numbers: number[]; times: number; body: SizeBody; stated: number | null }
   | { kind: 'repeat'; lines: number; more: number; stated: number | null }
   | { kind: 'count'; says: number | null; half: number | null }        // half set for "each side"
   | { kind: 'setAside'; n: number } | { kind: 'bindOff'; n: number }
@@ -554,8 +623,8 @@ export type SizeLine =
   | { kind: 'chart' } | { kind: 'unclear' } | { kind: 'notNotation' };
 ```
 
-For a row line, `numbers` is `[n]` for `Row n`, `[a … b]` for `Rows a-b`, `[]` for `Next row`; `times` is the
-number of times (`numbers.length` or 1 for those, K for `Next row xK`, `null` when `-` says the row is not worked).
+For a row line, `numbers` is `[n]` for `Row n`, `[a … b]` for `Rows a-b`, `[]` for `Next row`; `times` is
+`numbers.length` for `Rows a-b`, 1 for `Row n` and `Next row`, and K for `Next row xK` (0 when written `0` or `-`).
 
 ```ts
 export type Doubt = 'chart' | 'divided' | 'unreadable';
@@ -563,25 +632,32 @@ export type Doubt = 'chart' | 'divided' | 'unreadable';
 export type Other = { count: number; printed: number; made: number; line: number };
 
 export type ReachEntry =
-  | { kind: 'bodies'; bodies: SizeElement[][] }   // a row line, each time it was worked
-  | { kind: 'nothing' }                           // Work even, or a row not worked in this size
-  | { kind: 'block' };                            // any other line, a row whose body held an unknown element
+  | { kind: 'bodies'; bodies: SizeElement[][] }   // a row line that could be read, each time it works
+  | { kind: 'nothing' }                           // Work even, or a row worked 0 times
+  | { kind: 'block' };                            // an unreadable row, a Repeat the last, any other kind of line
 
 export type SizeState = {
   count: number | null;                           // null: not known
   other: Other | null;
-  doubt: Doubt | null;
-  rows: Readonly<Record<number, SizeElement[][]>>; // numbered rows of this piece
+  doubtChecked: 'chart' | 'divided' | null;       // cleared only by a stated count
+  doubtUnread: boolean;                           // cleared by a stated count or a worked row
+  rows: ReadonlyMap<number, readonly SizeElement[][]>;  // numbered rows of this piece
   reach: readonly ReachEntry[];                   // since the start of the piece, newest last
 };
+
+export const namedDoubt = (s: SizeState): Doubt | null =>
+  s.doubtChecked ?? (s.doubtUnread ? 'unreadable' : null);
 ```
+
+`namedDoubt` is the doubt a grey-instead-of-red reason carries: the checked doubt when it is set, else the unread
+one (section 5).
 
 ### Reasons (`src/counter/reasons.ts`)
 
 Every red or grey outcome carries a code and the numbers that go into its message. One code for each message of
-`docs/notation.md`, plus codes for the unreadable cases section 4 names without a wording:
+`docs/notation.md` and Req 18.2:
 
-| Code | Values | Message (from `docs/notation.md` unless marked *proposed*) |
+| Code | Values | Message |
 |---|---|---|
 | `row-works` | works, have | the row works {works} stitches, and there are {have} |
 | `stops-then-works` | keep, works | the row stops {keep} stitches before the end and then works {works} |
@@ -595,26 +671,26 @@ Every red or grey outcome carries a code and the numbers that go into its messag
 | `sizes-mismatch` | found, sizes | {found} numbers for {sizes} sizes |
 | `count-not-known` | | the count before this row is not known |
 | `chart` | | a chart: the count is carried over it, unchecked |
-| `unclear` | | the reader could not put this in the notation |
+| `unclear` | | this part could not be read as rows to count |
 | `settled-own` | made, printed, line | the rows go on from {made}, so the {printed} printed on line {line} looks like the misprint |
 | `settled-printed` | printed, line | the rows go on from the {printed} printed on line {line}, so a row before line {line} works differently from what is written |
 | `not-worked` | | not worked in this size |
-| `unknown-element` | text | *proposed:* the counter does not know "{text}" |
-| `before-stretch-not-fixed` | | *proposed:* the stitches before "to end" or "to last" cannot be counted |
-| `stops-at-marker` | | *proposed:* the row works to a marker, and where the marker sits is not known |
-| `after-stretch` | | *proposed:* the row goes on after working to the end |
-| `repeat-not-fixed` | | *proposed:* the repeat's own stitches cannot be counted |
-| `stretch-in-group` | | *proposed:* a repeat holds "to end" or "to last", so the row cannot be counted |
-| `rounds-not-known` | | *proposed:* the repeat changes the count each time, and the number of times is not known |
-| `row-never-read` | row | *proposed:* row {row} has not been given in this piece |
-| `repeat-reaches` | | *proposed:* the lines it repeats cannot be worked again |
-| `not-notation` | | *proposed:* the counter cannot read this line |
+| `unknown-element` | text | it cannot follow "{text}" |
+| `before-stretch-not-fixed` | | the stitches before the part that runs to the end cannot be counted |
+| `stops-at-marker` | | the row works to a marker, and where the marker sits is not known |
+| `after-stretch` | | the row goes on after it has worked to the end |
+| `repeat-not-fixed` | | the stitches inside the repeat cannot be counted |
+| `stretch-in-group` | | a repeat holds a part that runs to the end |
+| `rounds-not-known` | | the repeat changes the count each time, and how many times it is worked is not known |
+| `row-never-read` | row | row {row} is not written out before this line |
+| `repeat-reaches` | | it repeats a line that could not be followed |
+| `not-notation` | | this line could not be read |
 
-A doubt-grey outcome carries the same code plus `doubt`, and the message ends with ", but a chart came before",
-", but a divided row came before" or ", but a line that could not be read came before".
+A doubt-grey outcome carries the same code plus `doubt` (the `namedDoubt`), and the message ends with ", but a chart
+came before", ", but a divided row came before" or ", but a line that could not be read came before".
 
-`stops-at-marker` and `stretch-in-group` are only ever seen when rule 3 does not take the row up (for
-`stretch-in-group`, a group holding `to end` with no marker in the row); a row with a marker is counted by rule 3.
+A row given `stops-at-marker` always has a marker, so rule 3 always takes it up and the knitter sees rule 3's
+outcome instead. `stretch-in-group` is seen when no marker stands in the row; with one, rule 3 takes the row up.
 
 ```ts
 export type ReasonValues = {
@@ -643,18 +719,25 @@ export type LineResult = { line: number; source?: Source; text: string; kind: Li
 export type Result = { sizes: number; lines: LineResult[] };
 ```
 
-`reason` is present exactly when the colour is red or grey. `count` is the count after the line, `null` when not
-known; while two counts are carried it is the counter's own. `text` is the line as written, trimmed.
+`reason` is present exactly when the colour is red or grey. `settles` may stand on a green, red or grey line.
+`count` is the count after the line, `null` when not known; while two counts are carried it is the counter's own.
+`text` is the line as written, trimmed.
 
 ### Messages (`src/messages.ts`)
 
 ```ts
 export function message(code: string, values: Readonly<Record<string, number | string>>): string;
+export function plural(n: number, one: string, many: string): string;   // one when n is 1, else many
 ```
 
 One `switch` over the codes of the table. An unknown code throws `Error('unknown message code: …')` (Req 18.5).
 When `values.doubt` is set, the doubt ending is appended. This is the only place in `src/` that holds words shown to
 a knitter.
+
+`plural` serves every noun and verb next to a number (Req 18.6): `${n} ${plural(n, 'stitch', 'stitches')}`,
+`there ${plural(n, 'is', 'are')} ${n}`, `${left} ${plural(left, 'is', 'are')} left for it`,
+`${sizes} ${plural(sizes, 'size', 'sizes')}`. So "the row works 1 stitch, and there is 1" and "the repeat works 6
+stitches at a time, and 1 is left for it".
 
 ### Score (`src/score/score.ts`)
 
@@ -695,7 +778,7 @@ form including `-` inside a list, nested groups, every stretch form, row referen
 `NotNotation` lines), `parseReading(printReading(r))` is deeply equal to `r`, and no line comes back as
 `NotNotation` unless it was one.
 
-**Validates: Requirements 2.2, 2.3, 2.5, 2.6, 2.7, 3.1, 3.3, 3.4, 4.1, 4.2, 4.3, 22.1**
+**Validates: Requirements 1.2, 1.3, 1.5, 1.6, 2.2, 2.3, 2.5, 2.6, 2.7, 3.1, 3.3, 3.4, 4.1, 4.2, 4.3, 22.1**
 
 ### Property 2: A fixed row changes the count by its leaves minus takes
 
@@ -709,13 +792,13 @@ count after is T + Σ(leave − take).
 
 ### Property 3: Each size counts on its own
 
-*For any* reading with N sizes in which every per-size list has length 1 or N, and any size i, the result of
-`check` on the reading in size i equals the result of `check` on the one-size reading built from it (every list
-replaced by its i-th value, every line outside its `only` list removed, `Sizes: 1` as first line) for every kept
-line: same colour, count, reason and settlement, with settlement line numbers mapped from the full reading to the
-one-size one. Every removed line is `{ worked: false }` in size i.
+*For any* reading with N sizes in which every per-size list has length 1 or N (and `only` lists that may name sizes
+above N), and any size i, the result of `check` on the reading in size i equals the result of `check` on the
+one-size reading built from it (every list replaced by its i-th value, every line outside its `only` list removed,
+`Sizes: 1` as first line) for every kept line: same colour, count, reason and settlement, with settlement line
+numbers mapped from the full reading to the one-size one. Every removed line is `{ worked: false }` in size i.
 
-**Validates: Requirements 5.1, 5.2, 17.3, 22.3**
+**Validates: Requirements 5.1, 5.2, 5.5, 17.3, 22.3**
 
 ### Property 4: The parser is total
 
@@ -741,7 +824,7 @@ m more times` over rows that fit every time, `Work even`, `Count` lines, `Set as
 stated counts on any line), no line is red or grey, every line with a stated count is green, and the count after
 each line equals the model's count.
 
-**Validates: Requirements 8.1, 10.1, 10.2, 11.2, 11.4, 12.1, 15.4**
+**Validates: Requirements 8.1, 10.1, 10.2, 11.2, 11.4, 12.1, 14.1, 15.4**
 
 ### Property 7: A fixed row on the wrong count
 
@@ -751,13 +834,15 @@ otherwise green with count c + Σ(leave − take).
 
 **Validates: Requirements 7.2, 7.3, 9.2**
 
-### Property 8: Rows that work to a marker are counted by their changes
+### Property 8: A marker that is not the end of the row is counted by the row's changes
 
-*For any* row whose top-level elements are fixed parts and one or more stretches to a marker, where every group that
-stretches leaves what it takes, and any count c: the row is red `takes-away` when c + net < 0 and otherwise green
-with count c + net, where net is Σ(leave − take) over the fixed parts.
+*For any* row `P, M, R` where P is fixed, M is a plain stretch to a marker with *keep* k (`to marker` or
+`to k sts before marker`), and R either holds at least one more stretch (`to end`, `to last n sts`, or to a marker;
+plain, or a group that stretches and leaves what it takes) or is fixed and takes other than k, and *for any* count c:
+the row is red `takes-away` when c + net < 0 and otherwise green with count c + net, where net is Σ(leave − take)
+over the fixed elements of P and R.
 
-**Validates: Requirements 9.1, 9.4, 9.5**
+**Validates: Requirements 8.9, 9.1, 9.4, 9.5**
 
 ### Property 9: One misprint makes one red line
 
@@ -772,17 +857,17 @@ line's number.
 
 *For any* one-size reading made of a cast on, then a `Chart` line, then rows (on any count, so many are wrong),
 `Set aside`, `Bind off the remaining`, `Count` lines, `Work even` and `Note` lines, without `Unclear`, unknown
-elements, markers, row references or rows that divide the work: no line after the `Chart`, up to and including the first line that states a
-count, is red; each such line that would be red without the `Chart` is grey and its reason carries
-`doubt: 'chart'`.
+elements, markers, row references or rows that divide the work: no line after the `Chart`, up to and including the
+first line that states a count, is red; each such line that would be red without the `Chart` is grey and its reason
+carries `doubt: 'chart'`.
 
 **Validates: Requirements 12.3, 13.3, 13.4, 13.5**
 
-### Property 11: A list of the wrong length greys its line in every size
+### Property 11: A list of the wrong length greys its line in the sizes it is for
 
-*For any* reading with N ≥ 2 sizes and any line without an `only` prefix that holds a per-size list of length L
-with L ≥ 2 and L ≠ N, that line is grey in every size with `sizes-mismatch` (found = L, sizes = N) and its count is
-not known.
+*For any* reading with N sizes and any line, with or without an `only` prefix, that holds a per-size list of length
+L ≥ 2 with L ≠ N: in every size the line is for, it is grey `sizes-mismatch` (found = L, sizes = N) and its count is
+not known; in every other size it is `{ worked: false }`.
 
 **Validates: Requirements 5.4**
 
@@ -802,13 +887,32 @@ the `source` prefixes changes only the `source` fields of the result, which equa
 
 **Validates: Requirements 17.1, 17.5**
 
-### Property 14: Messages use knitters' words and only the reason's numbers
+### Property 14: Messages use knitters' words, only the reason's numbers, and the singular for 1
 
 *For any* reason code with any non-negative numbers (and any doubt kind), `message` returns a non-empty string that
-contains none of the words "token", "parse", "node", "state", "notation", and every number in it is one of the
-values passed in; *for any* string that is not a code, `message` throws.
+contains none of the words "token", "parse", "node", "state", "notation"; every number in it is one of the values
+passed in; and it contains none of "1 stitches", "1 sizes", "are 1" or "1 are" as whole words. *For any* string that
+is not a code, `message` throws.
 
-**Validates: Requirements 18.4, 18.5**
+**Validates: Requirements 18.4, 18.5, 18.6**
+
+### Property 15: A marker that the rest of the row closes is the end of the row
+
+*For any* fixed P, any stretch S to a marker with *keep* k (plain, or a group whose inside is fixed and takes at
+least 1 stitch), any fixed Q that takes exactly k, and any count c ≥ 1: on `Cast on c stitches`, the row
+`P, S, Q` gives the same colour, count and reason as the row with S's stop replaced by `to end` (k = 0) or
+`to last k sts`.
+
+**Validates: Requirements 8.7, 8.8**
+
+### Property 16: Lines passed over do not change what `Repeat the last` works
+
+*For any* consistent one-size reading that ends in `Repeat the last n lines m more times`, inserting among the lines
+it reaches any number of `Note` lines, `Count` lines stating the model's count at that point, and lines with the
+prefix `Size 2 only:` (which names no size in a one-size reading) leaves the colour, count and reason of the
+`Repeat the last` line unchanged.
+
+**Validates: Requirements 10.3, 5.5**
 
 ## Error Handling
 
@@ -835,48 +939,75 @@ Tests run with `npm test`: `tsc --noEmit` on the whole project, `tsc -p tsconfig
 ### Unit tests
 
 - **`test/notation.test.ts`.** Parsing of every line kind and element from the tables above; the forms the frozen
-  sets use (`Sizes 1 only:`, `k3 (1, 3, 1)`, `x7 (8, 9, 10)`, `(k2, p4) to 1 st before marker`,
+  sets use (`Sizes 1 only:`, `k3 (1, 3, 1)`, `x7 (8, 9, 10)`, `(k2, p4) to 1 sts before marker`,
   `to 1 st before center stitch`, `repeat rows 1-2`, `p to last st`); a stated count after a group
-  (`(k2, p2) x3 (24 sts)`); the printer's canonical forms of Req 3.2 to 3.4.
-- **`test/counter.test.ts`.** At least one test per rule: rule 1 right and wrong; rule 2's room, the part after the
-  stretch, the second stretch on *keep*, the group that does or does not divide, the row that stops short; rule 3
-  for a marker and for a hold, with its "takes away" red and the group that changes each round; each line kind of
-  section 6; the four cases of section 7; every row of the two-count table, including `Set aside` and `Bind off the
-  remaining`; each doubt kind, what clears it, and its message ending; `Repeat the last` reaching each kind of line
-  and the start of the piece; `repeat row` to a row never read; each meaning of `-`; `Count` with `-` and `0`;
-  `Sizes:` not on line 1; a reading with no `Sizes:` line; `Stitch pattern over` with the rows of
-  `sets/garments/petrol/original.txt` lines 2 to 7 written out as a test reading of the notation (no pattern text).
+  (`(k2, p2) x3 (24 sts)`); `c4 (6)f` as an unknown element with its text; the printer's canonical forms of Req 3.2
+  to 3.4.
+- **`test/counter.test.ts`.** At least one test per rule:
+  - rule 1 right and wrong; an unknown element anywhere;
+  - rule 2's room, the part after the stretch, the second stretch on *keep* > 0, the second stretch on *keep* 0
+    (`after-stretch`), the group that does or does not divide, the row that stops short;
+  - markers read as the end of the row: `k2, k to marker` and `k to 3 sts before marker, k3` green; on 192
+    stitches, `p3, (k2, p4) to 1 st before marker, p1` red `repeat-does-not-divide` (each 6, left 188), and the same
+    row as `Rounds 6-9:` red on its first time; `k to marker, k2` with *keep* 0 taking 2 goes to rule 3;
+  - rule 3 for a marker that is not the end (`k1, k2tog, k to marker, bo10, k to last 3 sts, ssk, k1` on 24 gives
+    12) and for a hold, with its "takes away" red and the group that changes each round;
+  - what divides the work: `k2, bo2, k2` does; `bo2, k to end`, `k to last 2 sts, bo2` and `(k2, bo2, k2) x3` do not;
+  - each line kind of section 6; the four cases of section 7; every row of the two-count table, including `Set
+    aside` and `Bind off the remaining`; a row that settles and whose stated count then disagrees (red, with the
+    settlement);
+  - the two doubts: each kind, what clears each (a worked row clears only unread doubt; a stated count clears both;
+    an unreadable row with a stated count takes the count and keeps doubt), which one a message names (`Chart` then
+    `Unclear`, and `Unclear` then `Chart`), and each message ending;
+  - `NotNotation`, `Sizes:` not on line 1, and a wrong-length list: grey, count not known, unread doubt set; a
+    `Cast on 18 (21) stitches` in 5 sizes after numbered rows still starts a piece (a later `repeat row 1` is
+    `row-never-read`); a wrong-length list on a `Size 2 only:` line is grey in size 2 and not worked elsewhere;
+  - `only` numbers above N: `Size 6 only:` in 5 sizes is worked nowhere, `Sizes 2, 9 only:` in size 2;
+  - rows worked 0 times (`x0` and `x-`): with a stated count, right and wrong; without one, no colour; on a count
+    that is not known with a stated count, grey `count-not-known`;
+  - `Repeat the last`: passing over `Note`, `Count` and lines outside their `only` list; counting `Work even` and a
+    row worked 0 times among the n; reaching each other kind of line, an unreadable row, an earlier `Repeat the last`
+    and the start of the piece (grey `repeat-reaches`); working a red row again; the reached lines' stated counts
+    not compared, its own compared once;
+  - row references: `repeat row` to a row never read; `Next row x3: repeat rows 1-2` works 1, 2, 1; `Rows 3-6:
+    repeat rows 1-2` works 1, 2, 1, 2 and remembers 3 → 1, 4 → 2, 5 → 1, 6 → 2; after `Row 5: repeat rows 1-2`,
+    `Next row: repeat row 5` works rows 1 and 2;
+  - `Start with unknown stitches (24 sts)` and `Pick up unknown stitches (24 sts)`: no colour, count 24;
+  - each meaning of `-`; `Count` with `-` and `0`; a reading with no `Sizes:` line; `Stitch pattern over` with the
+    rows of `sets/garments/petrol/original.txt` lines 2 to 7 written out as a test reading of the notation (no
+    pattern text).
 - **`test/worked-example.test.ts`.** The reading of section 9 as a string, and a table of the expected result for
   every line and size (below).
-- **`test/messages.test.ts`.** For each code, the exact wording with sample numbers; each doubt ending; a thrown
-  error for an unknown code.
+- **`test/messages.test.ts`.** For each code, the exact wording with sample numbers; the singular for 1 in every
+  code with a number ("1 stitch", "there is 1", "1 is left for it", "2 numbers for 1 size"); each doubt ending; a
+  thrown error for an unknown code.
 - **`test/score.test.ts`.** `isHit` on hand-made `Result`s: a hit; an earlier false red inside `part` that makes a
   later right red a miss; a red outside `part` that is ignored; a corrected line still red; `sizes` as `"all"` and
   as a list; two entries where only the second hits. `hasRed`. `parseExpected` on the real shapes and on broken ones.
   `formatScore` layout.
-- **`test/cli.test.ts`.** `formatCheck` on a small result (colours, `-`, `?`, messages, not worked). Spawning
-  `node --import tsx src/cli/check.ts` with no argument and with a missing path: non-zero exit and a message on
-  stderr.
+- **`test/cli.test.ts`.** `formatCheck` on a small result (colours, `-`, `?`, messages, not worked, a green line that
+  settles and a red line that settles). Spawning `node --import tsx src/cli/check.ts` with no argument and with a
+  missing path: non-zero exit and a message on stderr.
 
-**The worked example.** Expected result of section 9, by line (sizes 1 to 7):
+**The worked example.** Expected result of section 9, by line (sizes 1 to 7), traced against the rules above:
 
 | Line | Colour | Count after | Notes |
 |---|---|---|---|
 | 1 | none | ? | |
 | 2 | none | 66, 72, 80, 86, 92, 98, 106 | |
-| 3 | green | 64, 70, 78, 84, 90, 96, 104 | |
-| 4 | green | 56, 62, 70, 76, 82, 88, 96 | |
-| 5 | green | 50, 54, 62, 66, 72, 76, 84 | |
+| 3 | green | 64, 70, 78, 84, 90, 96, 104 | rule 2: room 60, 66, 74, 80, 86, 92, 100 |
+| 4 | green | 56, 62, 70, 76, 82, 88, 96 | reaches line 3, works it 4 more times |
+| 5 | green | 50, 54, 62, 66, 72, 76, 84 | `bo` first: does not divide |
 | 6 | green | 48, 52, 60, 64, 70, 74, 82 | |
-| 7 | green × 6, red in size 7 | 38, 42, 54, 58, 66, 70, 82 | size 7: `count-differs` made 82, says 72 |
-| 8 | red in sizes 1, 2; green in 3 to 7 | 34, 34, 36, 36, 36, 38, 38 | sizes 1, 2: made 34, says 24; size 7 settles `own` (made 82, printed 72, line 7) |
-| 9 | green | 22 in every size | divided: doubt set |
-| 10 | green | 22 in every size | sizes 1, 2 settle `own` (made 34, printed 24, line 8) |
+| 7 | green × 6, red in size 7 | 38, 42, 54, 58, 66, 70, 82 | reaches line 6; size 7 works it 0 times: `count-differs` made 82, says 72; carries 72 |
+| 8 | red in sizes 1, 2; green in 3 to 7 | 34, 34, 36, 36, 36, 38, 38 | sizes 1, 2: made 34, says 24, carry 24; size 7: 22 rows fit 82 (→ 38) and 72 (→ 28), 38 equals the own count: settles `own` (made 82, printed 72, line 7) |
+| 9 | green | 22 in every size | rule 2 unreadable (marker, *keep* 0, a stretch after), rule 3: −12 in sizes 1, 2, −14 in 3 to 5, −16 in 6, 7; sizes 1, 2 carry 12 beside 22; divides the work: checked doubt `divided` |
+| 10 | green | 22 in every size | 11 each side, 22 in all; sizes 1, 2 settle `own` (made 34, printed 24, line 8); doubt cleared |
 | 11 | green | 11 | |
 | 12 to 15 | green | 9, 8, 6, 5 | |
 | 16 | red | 3 (its stated count) | `needs-at-least` needs 6, have 5 |
 
-Section 9 names size 1 at line 10; size 2 carries the same 34 and 24 into line 9 and is settled the same way.
+Section 9 names size 1 at lines 9 and 10; size 2 carries the same 34 and 24 into line 9 and is settled the same way.
 
 ### Property tests
 
@@ -888,9 +1019,10 @@ Section 9 names size 1 at line 10; size 2 carries the same 34 and 24 into line 9
   canonical values (a single 1 rather than a bare `k`, `to > from` in ranges, lists of length ≥ 2, free words of
   lower-case letters and digits separated by single spaces, unknown element texts that match no element and hold no
   comma or bracket).
-- `test/counter.property.test.ts`: Properties 2, 3 and 6 to 13. The consistent-reading generator of Properties 6
-  and 9 lives in this file. The one-size projection used by Property 3 is written in the test from the typed reading
-  (not by calling `src/counter/project.ts`), so the property checks the counter against section 2's definition.
+- `test/counter.property.test.ts`: Properties 2, 3, 6 to 13, 15 and 16. The consistent-reading generator of
+  Properties 6, 9 and 16 lives in this file. The one-size projection used by Property 3 is written in the test from
+  the typed reading (not by calling `src/counter/project.ts`), so the property checks the counter against section
+  2's definition.
 - `test/messages.test.ts`: Property 14.
 
 ### Integration and smoke
@@ -898,45 +1030,3 @@ Section 9 names size 1 at line 10; size 2 carries the same 34 and 24 into line 9
 - `npm run score` on the frozen sets, by hand after the build: it must read all 29 patterns and print three totals.
   Its numbers are the result being measured, not a test that passes or fails.
 - The hook: save a file under `src/counter/` and see the score run. Kiro runs it; there is nothing to unit-test.
-
-## Open questions
-
-Cases `docs/notation.md` does not decide. The design does not pick an answer for these; the code that each one
-touches is named so it can wait on the answer.
-
-1. **`Repeat the last` and lines outside an `only` list.** Section 4 lets a repeat reach over "rows not worked in this
-   size (which do nothing)"; section 2 says size i must count as if those lines were taken out. If an excluded row
-   counts as one of the n lines, the two disagree. The design follows section 2 (excluded lines are not in the
-   reach; `Next row x-` rows are, and do nothing). Is that right? (`count-size.ts`, Property 3.)
-2. **Two causes of doubt.** A chart, then an `Unclear` line: is the doubt still "a chart" (it lasts until a count is
-   stated), or now "a line that could not be read" (cleared by the next worked row)? Options: the first kind stays;
-   the latest kind replaces it; each kind is kept and cleared by its own rule. (`SizeState.doubt`.)
-3. **An unreadable row with a stated count.** Section 6 says doubt is set; section 7 says a stated count with *made*
-   not known clears doubt. Which wins?
-4. **A line that is not the notation, or has a list of the wrong length.** Does it set doubt ("a line that could not
-   be read")? The design sets it. And does a `Cast on` with a list of the wrong length (`sets/garments/1930/original.txt`
-   line 11) still start a new piece, so the numbered rows and the reach are forgotten?
-5. **A wrong-length list on a line with an `only` prefix.** Grey in every size (section 2), or no colour in the
-   sizes outside its list (section 1)? The design follows section 2.
-6. **An `only` list naming a size above N** (`Size 6 only:` in a 5-size reading). Is that line simply worked in no
-   size, or grey?
-7. **`Next row x0` with no stated count.** It is worked zero times. Green, or no colour?
-8. **`Start with unknown stitches (24 sts)`.** The count becomes 24 by section 7. What colour is the line: none (like
-   a `Count` line) or grey (like a row)?
-9. **A line that settles by its rows and then states a count that disagrees.** The design settles first and then
-   compares the stated count against the one count left, so the line is red and still records the settlement. Is
-   that what you want?
-10. **What divides the work.** Only a `bo` or `hold` among the row's top-level elements, or also one inside a group
-    (`(k2, bo2, k2) x3`)?
-11. **Row references with more rows than numbers.** `Next row x3: repeat rows 1-2`: three rows (1, 2, 1) or three
-    passes (1, 2, 1, 2, 1, 2)? And after `Row 5: repeat rows 1-2`, what does `repeat row 5` work: rows 1 and 2, or
-    one of them?
-12. **A cable's width per size.** The design reads `c4f` with a plain number, because a per-size list cannot be
-    written inside the name. Is `c4 (6)f` or similar ever wanted?
-13. **Wordings section 4 does not give.** The codes marked *proposed* in the reason table need wordings you approve.
-    Also: should a number 1 read "1 stitch" rather than "1 stitches" in every message?
-14. **The settlement on a green line in `npm run check`.** Section 7 says a line that settles "says how"; Req 20.2
-    says a green line prints no message. The design follows Req 20.2. Should the check command print the settlement?
-15. **The hook on a save made by hand.** Kiro's page says `PostFileSave` fires when a file is saved or modified by
-    the agent. If you need the score after your own saves in the editor too, the hook may not be enough; please
-    confirm how you save.
