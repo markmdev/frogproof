@@ -14,8 +14,8 @@ All code is TypeScript (strict, ES modules), with imports between source files u
 
 ## Tasks
 
-- [ ] 1. `read`: numbering, request, answer, errors and the Key
-  - [ ] 1.1 Implement `src/reader/read.ts` with `read`
+- [x] 1. `read`: numbering, request, answer, errors and the Key
+  - [x] 1.1 Implement `src/reader/read.ts` with `read`
     - Create `src/reader/instructions.ts` exporting `instructions` as a short fixed placeholder string with no
       interpolation; task 3.1 writes it in full
     - In `src/reader/read.ts`: the constants `URL`, `MODEL`, `MAX_TOKENS`, `VERSION` (`2026-10-21`); the types
@@ -35,7 +35,7 @@ All code is TypeScript (strict, ES modules), with imports between source files u
       `Feature: reader, Property 1: …`
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6**
 
-  - [ ] 1.3 Write the example tests of `read` and the import scan in `test/read.test.ts`
+  - [x] 1.3 Write the example tests of `read` and the import scan in `test/read.test.ts`
     - The Fake_Fetch of the design's Testing Strategy (records `(url, init)`, returns a prepared `Response`)
     - Numbering: a 3-line text with a blank line; its `\r\n` version; the empty text; a text ending in `\n`
     - The request: `globalThis.fetch` replaced by a function that fails the test; the given `signal` reaches `fetch`;

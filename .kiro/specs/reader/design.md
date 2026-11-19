@@ -51,10 +51,11 @@ design was written, and four pages they link to: [API overview](https://platform
 
 - Only text makes the Reading: the `text` of `text` blocks, and in a stream the `text` of `content_block_start`
   text blocks and of `text_delta` deltas. Thinking blocks, signatures and every other block or delta are ignored.
-- The request sends no `thinking` field. The model thinks anyway, and its thinking shares the 16000 `max_tokens`
-  with the reading. A long pattern can therefore be Cut_Short sooner than its length in characters suggests. This is
-  a known consequence, not a choice to change: the `complete: false` path of Requirements 4.8, 5.6 and 8.4 covers
-  it.
+- The request sends no `thinking` field and no effort field. On Claude Opus 5.5 thinking is adaptive and always on,
+  and its tokens count toward `max_tokens` (Anthropic's models page gives the model a 128K output limit).
+  `max_tokens` is 32000: a reading of the longest pattern the page takes (30,000 characters) is well under 10,000
+  tokens, which leaves the thinking more than 20,000. If an answer still reaches the limit, the `complete: false`
+  path of Requirements 4.8, 5.6 and 8.4 covers it.
 - `refusal` and `model_context_window_exceeded` are the Stop_Reasons other than `end_turn` and `max_tokens` most
   likely to occur here. They end the call with an error that names them (Requirements 4.9, 5.10).
 
@@ -225,7 +226,7 @@ export function readLines(
 ): AsyncGenerator<string, { complete: boolean }, undefined>;
 ```
 
-Constants: `URL = 'https://api.anthropic.com/v1/messages'`, `MODEL = 'claude-opus-5-5'`, `MAX_TOKENS = 16000`,
+Constants: `URL = 'https://api.anthropic.com/v1/messages'`, `MODEL = 'claude-opus-5-5'`, `MAX_TOKENS = 32000`,
 `VERSION = '2026-10-21'`.
 
 **Private helpers**, each a small pure function except `send`:
@@ -332,7 +333,7 @@ naming the path, and the reader's scrubbed message (Requirements 6.5, 8.9).
 ```json
 {
   "model": "claude-opus-5-5",
-  "max_tokens": 16000,
+  "max_tokens": 32000,
   "system": "<instructions, unchanged>",
   "messages": [{ "role": "user", "content": "1| …\n2| \n3| …" }]
 }
@@ -403,7 +404,7 @@ gives the pattern text with every `\r\n` turned into `\n` and one final `\n` rem
 
 *For any* pattern text and any Key (a distinctive non-empty string that the pattern text does not contain): `read`
 makes exactly one request to `https://api.anthropic.com/v1/messages` whose body has exactly the keys `model`,
-`max_tokens`, `system` and `messages`, with `claude-opus-5-5`, `16000`, the exported `instructions` and one user
+`max_tokens`, `system` and `messages`, with `claude-opus-5-5`, `32000`, the exported `instructions` and one user
 message; `readLines` makes exactly one request whose body has those same four keys with equal values and `stream:
 true`; the two user messages are equal; and in each request the Key is the value of `x-api-key` and appears in no
 other header, not in the address and not in the body.
