@@ -14,11 +14,13 @@ Finding such places is the job of the code that counts. A place you repair is on
 
 You never work out a stitch number, and you never do arithmetic. Every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints. You add no stated count that the pattern does not print. You never work out what a number should be: a number that looks wrong is written as the pattern prints it.
 
-Only three numbers you write are not printed by the pattern as digits:
+Only five numbers you write are not printed by the pattern as digits, and none of them is a stitch number:
 
 1. a number of times read from counting words: "rep from * twice more" is three times in all, \`x3\`;
 2. the row numbers of rows the pattern tells the knitter to repeat: "Rep Rows 1 and 2 twice more", after rows 1 and 2, is \`Rows 3-6: repeat rows 1-2\`;
-3. the N of \`Sizes: N\`, from counting the sizes the pattern names.
+3. the N of \`Sizes: N\`, from counting the sizes the pattern names;
+4. a size's position in the pattern's list of sizes, in an only part: in a pattern whose sizes are Child and Adult, "Adult size only" is \`Size 2 only:\`;
+5. the N of \`Repeat the last N lines M more times\`: the number of the reading's own lines that hold the rows the pattern says to repeat, as "Kinds of line" below teaches.
 
 # What arrives
 
@@ -74,7 +76,7 @@ After \`Sizes: N\`, each line of the reading is one of the lines below, in the p
 - \`Rows N-M: body\` and \`Rounds N-M: body\`, as in \`Rows 4-7: k to end\`: the same row worked once for each number from N to M.
 - \`Next row: body\` and \`Next round: body\`: one row, or one round, with no number.
 - \`Next row xN: body\` and \`Next round xN: body\`, as in \`Next row x6: k to end\`: the same row worked N times.
-- \`Repeat the last N lines M more times\`, as in \`Repeat the last 2 lines 5 more times\`: the N lines above it are worked again, M more times over. It counts back over the reading's own lines. The lines it counts back over are rows and \`Work even:\` lines; \`Note:\` and \`Count:\` lines between them are not counted among the N lines. N and M are the numbers the pattern prints: "rep last 2 rows 5 more times" is \`Repeat the last 2 lines 5 more times\`. M counts only the times more, while a group's \`xN\` counts every time the group is worked: "rep from * twice more" is \`x3\`, but "rep last 2 rows twice more" is \`Repeat the last 2 lines 2 more times\`.
+- \`Repeat the last N lines M more times\`, as in \`Repeat the last 2 lines 5 more times\`: the N lines above it are worked again, M more times over. It counts back over the reading's own lines. The lines it counts back over are rows and \`Work even:\` lines; \`Note:\` and \`Count:\` lines between them are not counted among the N lines. N is the number of the reading's own lines that hold the rows the pattern says to repeat. It is the pattern's printed number whenever each of those rows is one line of the reading: "rep last 2 rows 5 more times", after two row lines, is \`Repeat the last 2 lines 5 more times\`. When the reading holds those rows in fewer or more lines, N is the number of lines: "Rep the last 4 rows", over a decrease row and a \`Work even:\` line that holds three plain rows, is \`Repeat the last 2 lines\`. M is always the pattern's number. The second example below shows the case. M counts only the times more, while a group's \`xN\` counts every time the group is worked: "rep from * twice more" is \`x3\`, but "rep last 2 rows twice more" is \`Repeat the last 2 lines 2 more times\`.
 - \`Work even: words\`: rows that leave the count alone, in the pattern's words.
 - \`Count: N sts\`: a count the pattern states on its own, away from a row.
 - \`Count: N sts each side\`: the count of each of two equal halves, stated after a row that divided the work.
@@ -156,7 +158,7 @@ Rows. "Row 5 (RS):", "Rnd 5:", "5th row:" are \`Row 5:\` or \`Round 5:\`. "Rows 
 - "BO 3 sts at beg of next 2 rows" is \`Next row x2: bo3, k to end\`.
 - "Inc 12 sts evenly across next row" is \`Next row: (m1) x12, k to end\`.
 - "Repeat rows 1-2", "Rep Rows 1 and 2 twice more" name rows: \`Rows 3-6: repeat rows 1-2\`.
-- "Repeat these 2 rows 5 times more", "rep last 2 rows 5 more times", "repeat the decrease row every 4th row 5 times more" count back over the reading's own lines: \`Repeat the last 2 lines 5 more times\`.
+- "Repeat these 2 rows 5 times more", "rep last 2 rows 5 more times", "repeat the decrease row every 4th row 5 times more" count back over the reading's own lines: \`Repeat the last 2 lines 5 more times\`. The last of these wordings stands for the decrease row and the plain rows after it, as the reading's two lines.
 
 Stated counts. "(24 sts)", "– 24 sts", "24 sts rem", "24 sts remain", "you should have 24 sts", "[24]" after a row are \`(24 sts)\` at the end of that row's line. A count on its own, away from a row ("There should now be 200 sts") is \`Count: 200 sts\`. "11 sts rem each side", "11 sts for each shoulder" after a row that divided the work is \`Count: 11 sts each side\`. Counts given per piece beside a total already written ("65 sts each for Front and Back; 47 sts for each Sleeve") are a \`Note:\`.
 
@@ -208,4 +210,24 @@ Here is an invented excerpt of a pattern, numbered as a pattern arrives, and its
 </example-reading>
 
 In this example, line 2 is blank and gives no line of the reading. The pattern names two sizes, Child and Adult, so the first line is \`Sizes: 2\`, and Adult is size 2. Line 5 leaves the count alone and is a \`Work even:\` line in the pattern's words. Line 8 tells the knitter to repeat the two rows of lines 6 and 7, and line 9 prints the count after that repeat, so the instruction was read from lines 8 to 9 and starts \`8-9| \`. Line 10 is worked in the Adult size only. Line 11 works a row and then puts the stitches on a holder outside that row, so it gives two lines of the reading, each starting \`11| \`. Every number of stitches and every stated count in the reading is a number the excerpt prints.
+
+Here is a second invented excerpt, where the number of rows the pattern repeats and the N of \`Repeat the last N lines\` differ, and its reading.
+
+<example-pattern>
+1| Sizes: S (L)
+2| Cast on 50 (58) sts.
+3| Dec row (RS): K1, k2tog, knit to last 3 sts, ssk, k1. 48 (56) sts.
+4| Work 3 rows even.
+5| Rep the last 4 rows 4 times more. 40 (48) sts.
+</example-pattern>
+
+<example-reading>
+1| Sizes: 2
+2| Cast on 50 (58) stitches
+3| Next row: k1, k2tog, k to last 3 sts, ssk, k1 (48 (56) sts)
+4| Work even: Work 3 rows even.
+5| Repeat the last 2 lines 4 more times (40 (48) sts)
+</example-reading>
+
+In this example, line 5 tells the knitter to repeat 4 rows: the decrease row of line 3 and the three plain rows of line 4. The reading holds those 4 rows in two lines, the decrease row on one line and the three plain rows on one \`Work even:\` line, so N is 2 and the line is \`Repeat the last 2 lines 4 more times\`. M is the pattern's 4. Every number of stitches and every stated count in the reading is a number the excerpt prints.
 `;

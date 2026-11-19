@@ -136,10 +136,12 @@ A single template literal with no interpolation, so its value is fixed at load a
    a stated count that looks wrong (Requirement 1.8).
 2. **Numbers.** You never work out a stitch number. Every stitch count, every count stated after a row and every
    number of stitches in an element is a number the pattern prints, and you add no stated count the pattern does
-   not print. Only three numbers you write are not printed as digits: a number of times read from counting words
-   ("twice more" is `x3`), the row numbers of rows the pattern tells the knitter to repeat
-   (`Rows 3-6: repeat rows 1-2`), and the N of `Sizes: N`, from counting the sizes the pattern names (Requirement
-   1.9).
+   not print. Only five numbers you write are not printed as digits, and none of them is a stitch number: a number
+   of times read from counting words ("twice more" is `x3`); the row numbers of rows the pattern tells the knitter to
+   repeat (`Rows 3-6: repeat rows 1-2`); the N of `Sizes: N`, from counting the sizes the pattern names; a size's
+   position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is `Size 2 only:`); and the N of
+   `Repeat the last N lines M more times`, the number of the reading's own lines that hold the rows the pattern says
+   to repeat (item 7) (Requirement 1.9).
 3. **What arrives.** Every line of the pattern, blank lines included, comes prefixed with its line number and `| `
    (Requirement 1.15).
 4. **What you answer.** The Reading and nothing else: no text before its first line or after its last, no comment
@@ -155,7 +157,13 @@ A single template literal with no interpolation, so its value is fixed at load a
 7. **Kinds of line.** Each line form of section 3 of `docs/notation.md` as listed in Requirement 1.2, with the stated
    count `(N sts)` and `(A (B, C) sts)`. Meaning is given only where the choice between forms depends on it
    (Requirement 1.16): `Repeat the last N lines M more times` counts back over the Reading's own lines; `Work even:`
-   is for rows that leave the count alone; `Chart:` and `Unclear:` as in item 10.
+   is for rows that leave the count alone; `Chart:` and `Unclear:` as in item 10. In place of "N and M are the
+   numbers the pattern prints", the `Repeat the last` entry states the rule of section 4 of `docs/notation.md`
+   (Requirement 1.17): N is the number of the reading's own lines that hold the rows the pattern says to repeat. It
+   is the pattern's printed number when each of those rows is one line of the reading ("rep last 2 rows 5 more times"
+   after two row lines is `Repeat the last 2 lines 5 more times`). When the reading holds those rows in fewer or more
+   lines, N is the number of lines: "Rep the last 4 rows" over a decrease row and a `Work even:` line holding three
+   plain rows is `Repeat the last 2 lines`. M is always the pattern's number. The second example shows the case.
 8. **A row's body.** Each element of section 4 as listed in Requirement 1.5, the group `(…) xN`, each stretch
    (`k to end`, `k to last N sts`, `k to marker`, `k to N sts before marker`, a group that stretches) with what each
    stops at, `holdN` for stitches put on a holder inside a row, and the rows worked again (`repeat row N`,
@@ -164,19 +172,22 @@ A single template literal with no interpolation, so its value is fixed at load a
    notation, and the stitches left out (pm, sm, place marker, slip marker, turn, moving the yarn without a stitch)
    (Requirement 1.6). Then every wording of the paragraphs Sizes, Repeats, Rows, Stated counts and Pieces of
    `knitting.md`, each beside its notation, copied word for word so the test of Requirement 1.7 finds them
-   (Requirement 1.7).
+   (Requirement 1.7). Beside "repeat the decrease row every 4th row 5 times more", one sentence says that it stands
+   for the decrease row and the plain rows after it, as the reading's two lines (Requirement 1.17); the wording
+   itself and its notation stay as `knitting.md` has them.
 10. **What the notation cannot say.** Each case of `knitting.md` with its line: `Chart:` for rows worked from a chart
     the pattern does not write out; `Unclear:` for short rows, shaping at two edges on different schedules "at the
     same time", both sides of a neck worked at once, a count given only per needle; `Work even:` for rows that leave
     the count alone. Each is followed by the pattern's own words, never guessed and never left out (Requirement
     1.10).
 11. **What you leave out.** Materials, gauge, measurements, schematics, assembly and finishing (Requirement 1.11).
-12. **Examples.** At least one invented excerpt and its reading (below).
+12. **Examples.** Two invented excerpts and their readings (below).
 
 Nothing from sections 5 to 7 of `docs/notation.md` appears: no colours, no doubt, no carried counts, no error
 handling (Requirement 1.16).
 
-**The example.** Each example is two blocks, each opened and closed by a marker on a line of its own:
+**The examples.** Each example is two blocks, each opened and closed by a marker on a line of its own. The first
+example is the one now in `src/reader/instructions.ts`:
 
 ```
 <example-pattern>
@@ -185,9 +196,9 @@ handling (Requirement 1.16).
 3| CO 40 (48) sts.
 4| Row 1 (RS): *K2, p2; rep from * to end.
 5| Rep Row 1 until work measures 5 cm.
-6| Dec row: K1, ssk, knit to last 3 sts, k2tog, k1 – 38 (46) sts.
-7| Work 3 rows even.
-8| Repeat the last 4 rows 4 more times.
+6| Dec row (RS): K1, ssk, knit to last 3 sts, k2tog, k1 – 38 (46) sts.
+7| Next row (WS): Purl.
+8| Rep these 2 rows 4 times more.
 9| 30 (38) sts remain.
 10| Adult size only: Next row: BO 4 sts, knit to end. 34 sts.
 11| Next row: Purl across. Place these 30 (34) sts on a holder.
@@ -198,7 +209,7 @@ handling (Requirement 1.16).
 4| Row 1: (k2, p2) to end
 5| Work even: Rep Row 1 until work measures 5 cm.
 6| Next row: k1, ssk, k to last 3 sts, k2tog, k1 (38 (46) sts)
-7| Work even: Work 3 rows even.
+7| Next row: p to end
 8-9| Repeat the last 2 lines 4 more times (30 (38) sts)
 10| Size 2 only: Next row: bo4, k to end (34 sts)
 11| Next row: p to end
@@ -209,8 +220,43 @@ handling (Requirement 1.16).
 The excerpt is invented for the Instructions. It shows, in one place, the three cases of Requirement 3.7: a range
 prefix (`8-9| `), a source prefix with an `only` prefix (`10| Size 2 only:`), and one pattern line giving two reading
 lines (line 11). Line 2 is blank and gives no reading line; its prefix keeps its trailing space, as the model
-receives it. The four markers appear nowhere else in the Instructions (Requirement 1.13). More examples may be
-added on the same pattern; each must pass the tests of Requirements 3.6 to 3.8, 1.14 and 9.12.
+receives it. Here each of the 2 rows repeated is one line of the reading, so N is the pattern's 2. The note under it
+in the Instructions stays as it is.
+
+The second example (Requirement 1.17) is short and shows the case where the pattern's number of rows and N differ:
+
+```
+<example-pattern>
+1| Sizes: S (L)
+2| Cast on 50 (58) sts.
+3| Dec row (RS): K1, k2tog, knit to last 3 sts, ssk, k1. 48 (56) sts.
+4| Work 3 rows even.
+5| Rep the last 4 rows 4 times more. 40 (48) sts.
+</example-pattern>
+<example-reading>
+1| Sizes: 2
+2| Cast on 50 (58) stitches
+3| Next row: k1, k2tog, k to last 3 sts, ssk, k1 (48 (56) sts)
+4| Work even: Work 3 rows even.
+5| Repeat the last 2 lines 4 more times (40 (48) sts)
+</example-reading>
+```
+
+The note under it says: the pattern repeats 4 rows, and the reading holds those 4 rows in two lines, the decrease row
+on line 3 and the three plain rows on one `Work even:` line, so N is 2; M is the pattern's 4. Every number of
+stitches and every stated count is one the excerpt prints.
+
+Both examples meet the same conditions, and so must any example added later:
+
+- every source number is the number of a line of its own excerpt (Requirement 3.8);
+- the reading parses with no `NotNotation` line and no `unknown` element (Requirements 3.6, 9.12);
+- the excerpt's printed counts add up, so the counter gives no red line in any size. In the second, the decrease row
+  takes 2 stitches away (50 to 48, 58 to 56), the `Work even:` line leaves the count alone, and 4 more times take
+  8 more (48 to 40, 56 to 48). This is checked once with the counter in a throwaway script in `.kiro-run/` (task
+  3.3), not by a test: `src/reader` imports nothing from `src/counter` (Requirement 7.3);
+- nothing is copied from `sets/` (Requirement 1.14).
+
+The four markers appear nowhere else in the Instructions (Requirement 1.13).
 
 ### The call (`src/reader/read.ts`)
 
@@ -283,6 +329,14 @@ Constants: `URL = 'https://api.anthropic.com/v1/messages'`, `MODEL = 'claude-opu
    - `max_tokens`: return `{ complete: false }` without yielding `pending` (Requirement 5.6).
    - another string: throw an error naming it, after the lines already given (Requirement 5.10).
    - `null` (the stream ended with no Stop_Reason): throw "could not be read".
+5. Steps 3 and 4 sit in a `try` whose `finally` calls `reader.cancel()` and ignores its own failure
+   (`await reader.cancel().catch(() => {})`). The `finally` runs however the generator ends: after its last line
+   and return, when it throws (an error event, a failed read, another Stop_Reason), and when the caller stops early,
+   since `break`, `return` or a throw in the caller's `for await` calls the generator's `return()`, which runs it. An
+   aborted `signal` makes `reader.read()` reject, so it ends in the same `finally`. Cancelling the reader closes the
+   connection to the Messages API, so a page whose visitor leaves keeps no model call running (Requirement 5.12).
+   On a stream already finished, `cancel()` does nothing. A failure of `cancel()` is ignored so that it never
+   replaces the generator's own result or error.
 
 `complete` is the generator's return value, so it is reported once, at the end, after the last line (Requirement
 5.7). A caller who wants it reads the generator with `next()`:
@@ -449,6 +503,10 @@ an answer it could not read.
 | Stop_Reason `end_turn` | resolves, `complete: true` | returns `{ complete: true }` after the final partial line |
 | Stop_Reason `max_tokens` (thinking counts toward it) | resolves with the Whole_Lines, `complete: false` | returns `{ complete: false }`, the partial line dropped |
 | Any other Stop_Reason (`refusal`, `model_context_window_exceeded`, …) | rejects naming it | throws naming it, after the lines already given |
+| The caller stops taking lines early (`break`, `return` or a throw in its loop) | — | the `finally` cancels the body's reader, closing the connection; no error |
+
+`readLines` cancels the body's reader in every row of this table that reaches the body, as step 5 of `readLines`
+says; a failure of that cancel is ignored.
 
 **The Key.** It is read once, from `options.apiKey`, and goes into one header. Every error is made by
 `readerError`, which scrubs the message before creating the `Error` and attaches nothing but a numeric `status`. The
@@ -487,6 +545,9 @@ Example tests:
   a Finished_Answer with a thinking block before two text blocks.
 - Line timing (Requirements 5.2, 5.4): a stream whose second chunk holds the first `\n`; when the first line is
   yielded, exactly two chunks have been pulled.
+- Cancelling (Requirements 5.12, 9.15): the Fake_Fetch returns a `ReadableStream` with a `cancel` callback that sets
+  a flag the test sees, and chunks holding several lines. The caller breaks out of `for await` after the first line;
+  the test then checks that the stream's `cancel` was called.
 - Errors (Requirements 4.9 to 4.12, 5.10, 5.11, 9.9, 9.10): a 529 with `{ error: { message: 'Overloaded' } }`; an
   error event after one whole line (that line given, then the error, then nothing); `fetch` rejecting; `fetch`
   rejecting after an abort; a 200 whose body is not JSON; Stop_Reasons `refusal` and `model_context_window_exceeded`
@@ -503,7 +564,8 @@ Example tests:
 - It contains each form of Requirements 1.2, 1.4 and 1.5, `(N sts)` and the per-size stated count, the source
   forms `N| ` and `N-M| `, and the sentences that carry Requirements 1.3, 1.8 to 1.12, 1.15 and 3.1 to 3.5, checked
   by the key words of each (`twice more`, `x3`, `Rows 3-6: repeat rows 1-2`, `Sizes: N`, `12-15| `,
-  `12| Sizes 3-5 only:`, and so on).
+  `12| Sizes 3-5 only:`, and so on). For Requirements 1.9 and 1.17 the key words include the five numbers
+  (`Size 2 only:` beside "Adult size only", and the `Repeat the last` rule's "number of the reading's own lines").
 - It contains none of `green`, `red`, `grey` and `doubt` as whole words, case ignored (Requirement 1.16).
 - Against `knitting.md` (Requirements 1.6, 1.7): the test reads `.kiro/steering/knitting.md`. From the abbreviations
   table it takes each backticked notation of the second column and each wording of the first (split at `;` and

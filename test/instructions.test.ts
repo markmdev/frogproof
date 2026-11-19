@@ -61,10 +61,13 @@ test('the instructions carry the rules of Requirements 1.3, 1.8 to 1.12 and 1.15
     'You never work out a stitch number',
     'Every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints',
     'You add no stated count that the pattern does not print',
-    'Only three numbers you write are not printed by the pattern as digits',
+    'Only five numbers you write are not printed by the pattern as digits, and none of them is a stitch number',
     '"rep from * twice more" is three times in all, `x3`',
     '`Rows 3-6: repeat rows 1-2`',
     'the N of `Sizes: N`, from counting the sizes the pattern names',
+    'a size\'s position in the pattern\'s list of sizes, in an only part',
+    '"Adult size only" is `Size 2 only:`',
+    'the N of `Repeat the last N lines M more times`: the number of the reading\'s own lines that hold the rows the pattern says to repeat',
     'never guessed and never left out',
     'with the pattern\'s own words after the colon',
     'Materials, gauge, measurements, schematics, assembly and finishing are left out',
@@ -75,6 +78,21 @@ test('the instructions carry the rules of Requirements 1.3, 1.8 to 1.12 and 1.15
     'Each of its lines, blank lines included, is prefixed with its line number followed by `| `',
     'The source starts every line',
   ]), []);
+});
+
+test('the instructions carry the Repeat the last rule of Requirement 1.17', () => {
+  assert.deepEqual(missing([
+    'N is the number of the reading\'s own lines that hold the rows the pattern says to repeat',
+    'It is the pattern\'s printed number whenever each of those rows is one line of the reading',
+    'When the reading holds those rows in fewer or more lines, N is the number of lines',
+    'M is always the pattern\'s number',
+    '"repeat the decrease row every 4th row 5 times more" count back over the reading\'s own lines: `Repeat the last 2 lines 5 more times`',
+    'stands for the decrease row and the plain rows after it, as the reading\'s two lines',
+    'so N is 2',
+  ]), []);
+  for (const gone of ['N and M are the numbers the pattern prints', 'Only three numbers']) {
+    assert.ok(!flat.includes(gone), `the instructions still say ${gone}`);
+  }
 });
 
 test('the instructions carry the source rules of Requirements 3.1 to 3.5', () => {
@@ -203,6 +221,18 @@ test('across the examples there is a range source, a line with both prefixes, an
   assert.ok(parsed.some((l) => l.source && l.only), 'no line with both a source and an only prefix');
   const sources = parsed.map((l) => JSON.stringify(l.source));
   assert.ok(new Set(sources).size < sources.length, 'no two lines with the same source');
+});
+
+test('an example reading repeats a row line and a Work even line as the last 2 lines, the case of Requirement 1.17', () => {
+  const found = examples().some(({ reading }) => {
+    const parsed = parseReading(reading.join('\n'));
+    return parsed.some((l, i) => i >= 2 && l.kind === 'RepeatLastLines'
+      && JSON.stringify([l.lines, l.more]) === JSON.stringify([{ kind: 'single', value: 2 }, { kind: 'single', value: 4 }])
+      && parsed[i - 1]!.kind === 'WorkEven' && parsed[i - 2]!.kind === 'NextRow')
+      && reading.includes('5| Repeat the last 2 lines 4 more times (40 (48) sts)')
+      && reading.includes('4| Work even: Work 3 rows even.');
+  });
+  assert.ok(found, 'no example reading with a decrease row and a Work even line repeated as the last 2 lines');
 });
 
 test('no example reading copies 3 consecutive lines of a file under sets/', () => {

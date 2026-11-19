@@ -5,7 +5,8 @@
   "scripts": {
     "test": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && node --import tsx --test \"test/**/*.test.ts\"",
     "score": "node --import tsx src/cli/score.ts",
-    "check": "node --import tsx src/cli/check.ts"
+    "check": "node --import tsx src/cli/check.ts",
+    "read": "node --import tsx src/cli/read.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

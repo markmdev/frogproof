@@ -139,33 +139,37 @@ export async function* readLines(
   let buffer = '';
   let pending = '';
   let stop: string | null = null;
-  for (;;) {
-    let chunk: Awaited<ReturnType<typeof reader.read>>;
-    try {
-      chunk = await reader.read();
-    } catch (failure) {
-      throw readerError(messageOf(failure), key);
+  try {
+    for (;;) {
+      let chunk: Awaited<ReturnType<typeof reader.read>>;
+      try {
+        chunk = await reader.read();
+      } catch (failure) {
+        throw readerError(messageOf(failure), key);
+      }
+      const taken = takeEvents(buffer, chunk.done ? decoder.decode() : decoder.decode(chunk.value, { stream: true }));
+      buffer = taken.rest;
+      for (const block of taken.events) {
+        const event = eventData(block, key);
+        const error = streamError(event, key);
+        if (error !== undefined) throw error;
+        stop = stopOfEvent(event) ?? stop;
+        const lines = takeLines(pending, textOfEvent(event));
+        pending = lines.rest;
+        yield* lines.lines;
+      }
+      if (chunk.done) break;
     }
-    const taken = takeEvents(buffer, chunk.done ? decoder.decode() : decoder.decode(chunk.value, { stream: true }));
-    buffer = taken.rest;
-    for (const block of taken.events) {
-      const event = eventData(block, key);
-      const error = streamError(event, key);
-      if (error !== undefined) throw error;
-      stop = stopOfEvent(event) ?? stop;
-      const lines = takeLines(pending, textOfEvent(event));
-      pending = lines.rest;
-      yield* lines.lines;
+    if (stop === 'end_turn') {
+      if (pending !== '') yield pending;
+      return { complete: true };
     }
-    if (chunk.done) break;
+    if (stop === 'max_tokens') return { complete: false };
+    if (stop === null) throw readerError(UNREADABLE, key);
+    throw stoppedWith(stop, key);
+  } finally {
+    await reader.cancel().catch(() => {});
   }
-  if (stop === 'end_turn') {
-    if (pending !== '') yield pending;
-    return { complete: true };
-  }
-  if (stop === 'max_tokens') return { complete: false };
-  if (stop === null) throw readerError(UNREADABLE, key);
-  throw stoppedWith(stop, key);
 }
 
 export async function read(patternText: string, options: ReadOptions): Promise<ReadResult> {

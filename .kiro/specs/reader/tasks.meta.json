@@ -35,6 +35,11 @@
         "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
         "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
         "timestamp": 1795047502680
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048625945
       }
     ],
     "3.1 Write `src/reader/instructions.ts` in full": [
@@ -66,6 +71,59 @@
         "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
         "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
         "timestamp": 1795048164995
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048626587
+      }
+    ],
+    "2.5 Cancel the stream's reader when readLines ends": [
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048455656
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048625942
+      }
+    ],
+    "3.3 Five numbers, the Repeat the last rule and the second example": [
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048456408
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048626584
+      }
+    ],
+    "4. The `npm run read` command": [
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048630271
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048720652
+      }
+    ],
+    "5. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048721219
+      },
+      {
+        "executionId": "75638f41-4c4b-4e45-afe8-4a718c43ff15",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048768675
       }
     ]
   }

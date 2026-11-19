@@ -340,6 +340,36 @@ test('a line is given as soon as the chunk holding its \\n arrives, before the n
   assert.deepEqual(await drain(lines), { lines: ['4| Row 1: k'], complete: true });
 });
 
+test('a caller that breaks out after the first line leaves the stream cancelled', async () => {
+  const text = eventText(textAnswer('end_turn', '1| Sizes: 1\n', '3| Cast on 20 stitches\n'));
+  const chunks = cutAt(new TextEncoder().encode(text), [text.indexOf('\n\n', text.indexOf('\\n')) + 2]);
+  let next = 0;
+  let cancelled = false;
+  const fake = fakeFetch(() => {
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          if (next < chunks.length) controller.enqueue(chunks[next++]!);
+          else controller.close();
+        },
+        cancel() {
+          cancelled = true;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return new Response(stream, { status: 200 });
+  });
+  const given: string[] = [];
+  for await (const line of readLines('x', { apiKey: KEY, fetch: fake.fn })) {
+    given.push(line);
+    break;
+  }
+  assert.deepEqual(given, ['1| Sizes: 1']);
+  assert.ok(next < chunks.length, 'the whole stream was read');
+  assert.ok(cancelled, 'the stream was not cancelled');
+});
+
 test('a streamed answer cut short gives its whole lines and complete: false', async () => {
   const fake = streamFetch(textAnswer('max_tokens', '1| Sizes: 1\n3| Cast on 20 stitches\n4| Row 1: k'));
   assert.deepEqual(await drain(readLines('x', { apiKey: KEY, fetch: fake.fn })), {

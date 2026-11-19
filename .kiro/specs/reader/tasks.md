@@ -86,6 +86,15 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - `npm test` passes
     - **Validates: Requirements 4.6, 4.7, 4.8, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 9.8**
 
+  - [x] 2.5 Cancel the stream's reader when readLines ends
+    - In `readLines`, put the reading of the stream (the design's steps 3 and 4) in a `try` whose `finally` calls
+      `reader.cancel()` with its own failure ignored (`await reader.cancel().catch(() => {})`), as step 5 of the
+      design: it runs on a normal end, on a thrown error, on an aborted `signal`, and when the caller stops early
+    - In `test/read.test.ts`: the Fake_Fetch returns a `ReadableStream` with a `cancel` callback that sets a flag the
+      test sees; the caller breaks out of `for await` after the first line; the test checks the stream was cancelled
+    - `npm test` passes
+    - _Requirements: 5.12, 9.1, 9.15_
+
 - [x] 3. The Instructions and their tests
   - [x] 3.1 Write `src/reader/instructions.ts` in full
     - One template literal with no interpolation, to the model in the second person, in the design's twelve parts:
@@ -113,7 +122,24 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - `npm test` passes
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 9.11, 9.12, 9.14_
 
-- [ ] 4. The `npm run read` command
+  - [x] 3.3 Five numbers, the Repeat the last rule and the second example
+    - In `src/reader/instructions.ts`, the Numbers part names five numbers not printed as digits, as the design's item
+      2, and says none of them is a stitch number; the stitch rule stays as it is
+    - The `Repeat the last N lines M more times` entry states the rule of the design's item 7 in place of "N and M are
+      the numbers the pattern prints"
+    - Beside "repeat the decrease row every 4th row 5 times more", one sentence: it stands for the decrease row and the
+      plain rows after it, as the reading's two lines; the wording and its notation stay as `knitting.md` has them
+    - The design's second example after the first, between the same `<example-pattern>` / `<example-reading>` markers,
+      with its note saying why N is 2; the first example and its note unchanged
+    - A throwaway script in `.kiro-run/` that takes both Example_Readings out of `instructions`, parses each with
+      `parseReading`, counts each with the counter, and shows no `NotNotation` line, no `unknown` element and no red
+      line in any size
+    - In `test/instructions.test.ts`: the checks of Requirement 1.9 updated for the five numbers (`Size 2 only:`
+      beside "Adult size only" among them), and a check for the rule of Requirement 1.17
+    - `npm test` passes
+    - _Requirements: 1.9, 1.13, 1.14, 1.17, 3.6, 3.8, 9.11, 9.12_
+
+- [x] 4. The `npm run read` command
   - Create `src/cli/read.ts` in the shape of `src/cli/check.ts` (its `problem` and `fail` helpers): usage line when
     the argument is missing or empty; `<path>: <message>` when the file cannot be read, before the key is looked at;
     `ANTHROPIC_API_KEY is not set` when the key is missing or empty; one call to `read`; on rejection the error's
@@ -125,7 +151,7 @@ All code is TypeScript (strict, ES modules), with imports between source files u
   - `npm test` passes
   - _Requirements: 6.5, 7.5, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-- [ ] 5. Final checkpoint - Ensure all tests pass
+- [x] 5. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
@@ -150,8 +176,9 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     { "id": 6, "tasks": ["2.4"] },
     { "id": 7, "tasks": ["3.1"] },
     { "id": 8, "tasks": ["3.2"] },
-    { "id": 9, "tasks": ["4"] },
-    { "id": 10, "tasks": ["5"] }
+    { "id": 9, "tasks": ["2.5", "3.3"] },
+    { "id": 10, "tasks": ["4"] },
+    { "id": 11, "tasks": ["5"] }
   ]
 }
 ```
