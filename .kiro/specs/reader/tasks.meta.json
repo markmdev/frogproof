@@ -36,6 +36,37 @@
         "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
         "timestamp": 1795047502680
       }
+    ],
+    "3.1 Write `src/reader/instructions.ts` in full": [
+      {
+        "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047587151
+      },
+      {
+        "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047998620
+      }
+    ],
+    "3.2 Write `test/instructions.test.ts`": [
+      {
+        "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048002287
+      },
+      {
+        "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048164993
+      }
+    ],
+    "3. The Instructions and their tests": [
+      {
+        "executionId": "e76519f7-a3b8-4551-b4a1-ca8640f17604",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795048164995
+      }
     ]
   }
 }

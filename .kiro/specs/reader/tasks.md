@@ -86,8 +86,8 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - `npm test` passes
     - **Validates: Requirements 4.6, 4.7, 4.8, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 9.8**
 
-- [ ] 3. The Instructions and their tests
-  - [ ] 3.1 Write `src/reader/instructions.ts` in full
+- [x] 3. The Instructions and their tests
+  - [x] 3.1 Write `src/reader/instructions.ts` in full
     - One template literal with no interpolation, to the model in the second person, in the design's twelve parts:
       what you are (the three cases written as the pattern has them), numbers (the three numbers not printed as
       digits), what arrives, what you answer, the parts of a line, sizes and numbers, kinds of line, a row's body, the
@@ -97,7 +97,7 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - Nothing of sections 5 to 7 of `docs/notation.md`: no `green`, `red`, `grey` or `doubt`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 3.1, 3.2, 3.3, 3.4, 3.5, 3.7_
 
-  - [ ] 3.2 Write `test/instructions.test.ts`
+  - [x] 3.2 Write `test/instructions.test.ts`
     - A non-empty string; each form of Requirements 1.2, 1.4 and 1.5, `(N sts)` and the per-size stated count, the
       key words of Requirements 1.3, 1.8 to 1.12, 1.15 and 3.1 to 3.5; none of `green`, `red`, `grey`, `doubt` as
       whole words, case ignored
