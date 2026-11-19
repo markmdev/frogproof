@@ -78,6 +78,96 @@ const textOf = (content: unknown[]): string =>
     .map((block) => (isObject(block) && block.type === 'text' && typeof block.text === 'string' ? block.text : ''))
     .join('');
 
+const takeLines = (pending: string, text: string): { lines: string[]; rest: string } => {
+  const parts = (pending + text).split('\n');
+  return { lines: parts.slice(0, -1), rest: parts[parts.length - 1]! };
+};
+
+const takeEvents = (buffer: string, text: string): { events: string[]; rest: string } => {
+  const parts = (buffer + text).replaceAll('\r\n', '\n').split('\n\n');
+  return { events: parts.slice(0, -1), rest: parts[parts.length - 1]! };
+};
+
+const eventData = (block: string, key: string): unknown => {
+  const data = block
+    .split('\n')
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => line.slice(line.startsWith('data: ') ? 6 : 5));
+  if (data.length === 0) return null;
+  try {
+    return JSON.parse(data.join('\n'));
+  } catch {
+    throw readerError(UNREADABLE, key);
+  }
+};
+
+const textOfEvent = (event: unknown): string => {
+  if (!isObject(event)) return '';
+  const block = event.content_block;
+  if (event.type === 'content_block_start' && isObject(block) && block.type === 'text' && typeof block.text === 'string') {
+    return block.text;
+  }
+  const delta = event.delta;
+  if (event.type === 'content_block_delta' && isObject(delta) && delta.type === 'text_delta' && typeof delta.text === 'string') {
+    return delta.text;
+  }
+  return '';
+};
+
+const stopOfEvent = (event: unknown): string | undefined =>
+  isObject(event) && event.type === 'message_delta' && isObject(event.delta) && typeof event.delta.stop_reason === 'string'
+    ? event.delta.stop_reason
+    : undefined;
+
+const streamError = (event: unknown, key: string): ReaderError | undefined => {
+  if (!isObject(event) || event.type !== 'error') return undefined;
+  const error = isObject(event.error) ? event.error : {};
+  const words = ['the Messages API sent an error', error.type, error.message].filter((word) => typeof word === 'string');
+  return readerError(words.join(': '), key);
+};
+
+export async function* readLines(
+  patternText: string,
+  options: ReadOptions,
+): AsyncGenerator<string, { complete: boolean }, undefined> {
+  const key = options.apiKey;
+  const response = await send(requestBody(patternText, true), options);
+  if (!response.ok) throw await failedAnswer(response, key);
+  if (response.body === null) throw readerError(UNREADABLE, key);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let pending = '';
+  let stop: string | null = null;
+  for (;;) {
+    let chunk: Awaited<ReturnType<typeof reader.read>>;
+    try {
+      chunk = await reader.read();
+    } catch (failure) {
+      throw readerError(messageOf(failure), key);
+    }
+    const taken = takeEvents(buffer, chunk.done ? decoder.decode() : decoder.decode(chunk.value, { stream: true }));
+    buffer = taken.rest;
+    for (const block of taken.events) {
+      const event = eventData(block, key);
+      const error = streamError(event, key);
+      if (error !== undefined) throw error;
+      stop = stopOfEvent(event) ?? stop;
+      const lines = takeLines(pending, textOfEvent(event));
+      pending = lines.rest;
+      yield* lines.lines;
+    }
+    if (chunk.done) break;
+  }
+  if (stop === 'end_turn') {
+    if (pending !== '') yield pending;
+    return { complete: true };
+  }
+  if (stop === 'max_tokens') return { complete: false };
+  if (stop === null) throw readerError(UNREADABLE, key);
+  throw stoppedWith(stop, key);
+}
+
 export async function read(patternText: string, options: ReadOptions): Promise<ReadResult> {
   const key = options.apiKey;
   const response = await send(requestBody(patternText, false), options);

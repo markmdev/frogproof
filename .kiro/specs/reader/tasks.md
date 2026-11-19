@@ -51,8 +51,8 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - `npm test` passes
     - _Requirements: 7.4, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9, 9.10, 9.13, 9.14_
 
-- [ ] 2. `readLines`: the streamed call
-  - [ ] 2.1 Implement `readLines` in `src/reader/read.ts` with its example tests
+- [x] 2. `readLines`: the streamed call
+  - [x] 2.1 Implement `readLines` in `src/reader/read.ts` with its example tests
     - The private helpers `takeLines`, `takeEvents` (`\r\n` to `\n`, events split at a blank line, a final `\r` kept in
       `rest`) and `eventData` (joined `data:` lines parsed as JSON)
     - `readLines` as the design's async generator: the request with `stream: true`; one `TextDecoder` with
@@ -78,7 +78,7 @@ All code is TypeScript (strict, ES modules), with imports between source files u
     - Every failure of the design's property, in both forms, `numRuns: 100`, tagged `Feature: reader, Property 4: …`
     - **Validates: Requirements 4.10, 4.11, 4.13, 5.11, 6.2, 6.3**
 
-  - [ ] 2.4 Write property test: the streamed lines are the lines of the reading, however the stream is cut
+  - [x] 2.4 Write property test: the streamed lines are the lines of the reading, however the stream is cut
     - **Property 3: The streamed lines are the lines of the reading, however the stream is cut**
     - Answers of 0 to 50 lines with empty lines, `–` and other non-ASCII text, a final `\n` or none, several text
       blocks, thinking blocks first, `ping` and unknown events anywhere, ended as Finished_Answer or Cut_Short; bytes

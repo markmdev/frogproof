@@ -1,0 +1,41 @@
+{
+  "pbtResults": {
+    "2.4 Write property test: the streamed lines are the lines of the reading, however the stream is cut": {
+      "status": "passed",
+      "lastRunTimestamp": 1795047486089
+    }
+  },
+  "executionHistory": {
+    "2.1 Implement `readLines` in `src/reader/read.ts` with its example tests": [
+      {
+        "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047209019
+      },
+      {
+        "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047401105
+      }
+    ],
+    "2.4 Write property test: the streamed lines are the lines of the reading, however the stream is cut": [
+      {
+        "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047402072
+      },
+      {
+        "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047502677
+      }
+    ],
+    "2. `readLines`: the streamed call": [
+      {
+        "executionId": "44ced9c2-4df8-4c55-8814-c5310850ad77",
+        "chatSessionId": "sess_b2afa1c9-8009-4c21-a158-ee2b5653e31b",
+        "timestamp": 1795047502680
+      }
+    ]
+  }
+}
