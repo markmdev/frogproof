@@ -20,20 +20,44 @@ a reading is a number the pattern prints". The same file shows "rep from * twice
 twice more" as `Rows 3-6: repeat rows 1-2`, and `docs/notation.md` puts `Sizes: N` on the first line although a
 pattern prints size names. These do not contradict each other, because the rule is about stitches: the reader never
 works out a stitch number. Every stitch count, every count the pattern states after a row, and every number of
-stitches in an element is a number the pattern prints. Five numbers are transcription, and are the only numbers the
+stitches in an element is a number the pattern prints. Six numbers are transcription, and are the only numbers the
 reader writes that the pattern does not print as digits:
 
-1. a number of times read from counting words ("twice more" is `x3`);
+1. a number of times read from counting words ("twice more" is `x3`; "rep from * once", after the group was written
+   once, is `x2`);
 2. the row numbers of rows the pattern tells the knitter to repeat (`Rows 3-6: repeat rows 1-2`);
 3. the N of `Sizes: N`, from counting the sizes the pattern names;
 4. a size's position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is `Size 2 only:`);
 5. the N of `Repeat the last N lines M more times`: the number of the Reading's own lines that hold the rows the
    pattern says to repeat, as section 4 of `docs/notation.md` defines it. It is the pattern's printed number whenever
    each of those rows is one line of the Reading. When the Reading holds those rows in fewer or more lines, N is the
-   number of lines. M is always the pattern's number.
+   number of lines. M is the number of times more, as Requirement 1.17 states;
+6. the N of `to last N sts` when the pattern gives the ending of a repeat without a number ("end p2tog, p1, k1"): the
+   number of stitches the ending works over, counted from the ending as written (`to last 4 sts`, from 2 + 1 + 1). It
+   is not the row's stitch count.
 
-None of the five is a stitch number, and the rule that the reader never works out a stitch number stays as it is.
-Requirement 1.9 puts this into the Instructions, and Requirement 1.17 teaches the fifth.
+None of the six is a count of the stitches on the needle. The sixth is the only one that counts stitches, and it
+counts those of the ending as the pattern writes it. For everything else, the rule that the reader never works out a
+stitch number stays as it is. Requirement 1.9 puts this into the Instructions, and Requirement 1.17 teaches the fifth.
+
+**Faults found on real patterns.** The reader read 53 real patterns. Five faults of reading explain most of the
+mismatches, and `knitting.md` now has a rule for each:
+
+1. "rep from * to ** once", after the group was written once, was read as `x1` (it is `x2`): Requirement 1.7
+   (Repeats wordings) and 1.9 item 1.
+2. A schedule of decreases at one edge, with a count after it, was written as `Unclear:`: Requirement 1.7 (Rows
+   wordings) and 1.18.
+3. A row "*p2tog, p1, k2*, end p2tog, p1, k1" was written as `Unclear:`: Requirement 1.7 (Repeats wordings), 1.9
+   item 6 and 1.18.
+4. Rounds printed after the finishing and worked in the body ("work the 10-round pattern (below) 4 times") were
+   written as `Work even:`, and again after `Start with unknown stitches`: Requirement 1.7 (Pieces wordings), 1.17
+   (M) and 1.18.
+5. A second way to make the same part ("long sleeves" after "short sleeves") went on from where the first way ended:
+   Requirement 1.7 (Pieces wordings).
+
+Requirement 1.7 already required every wording of these paragraphs of `knitting.md`, so the new wordings fall under
+it once `knitting.md` has them. Requirements 1.18 and 1.19 are new, because no requirement narrowed `Unclear:` or
+asked for an example of these cases.
 
 ## Glossary
 
@@ -86,7 +110,7 @@ Requirement 1.9 puts this into the Instructions, and Requirement 1.17 teaches th
 6. THE Instructions SHALL contain every entry of the "Notation" column of the abbreviations table in `knitting.md`, each beside the wordings of its "The pattern says" column, and SHALL state that pm, sm, place marker, slip marker, turn, and moving the yarn without a stitch are left out of the Reading.
 7. THE Instructions SHALL contain each wording that `knitting.md` lists under "The same thing, written many ways" (the paragraphs Sizes, Repeats, Rows, Stated counts and Pieces), each beside the notation `knitting.md` gives for it.
 8. THE Instructions SHALL tell the model to transcribe and never repair. It SHALL name each of these three cases and say that each is written exactly as the pattern has it: a row that works too many or too few stitches, a repeat count that looks wrong, and a stated count that looks wrong.
-9. THE Instructions SHALL tell the model that it never works out a stitch number: every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints, and the model adds no stated count that the pattern does not print. THE Instructions SHALL name exactly five numbers as the only numbers the model writes that the pattern does not print as digits: a number of times read from counting words ("twice more" is `x3`); the row numbers of rows the pattern tells the knitter to repeat (`Rows 3-6: repeat rows 1-2`); the N of `Sizes: N`, from counting the sizes the pattern names; a size's position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is `Size 2 only:`); and the N of `Repeat the last N lines M more times`, the number of the Reading's own lines that hold the rows the pattern says to repeat (criterion 17). THE Instructions SHALL say that none of the five is a stitch number.
+9. THE Instructions SHALL tell the model that it never works out a stitch number: every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints, and the model adds no stated count that the pattern does not print. THE Instructions SHALL name exactly six numbers as the only numbers the model writes that the pattern does not print as digits: a number of times read from counting words ("twice more" is `x3`, and "rep from * once", after the group was written once, is `x2`); the row numbers of rows the pattern tells the knitter to repeat (`Rows 3-6: repeat rows 1-2`); the N of `Sizes: N`, from counting the sizes the pattern names; a size's position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is `Size 2 only:`); the N of `Repeat the last N lines M more times`, the number of the Reading's own lines that hold the rows the pattern says to repeat (criterion 17); and the N of `to last N sts` when the pattern gives the ending of a repeat without a number ("end p2tog, p1, k1" is `to last 4 sts`), the number of stitches the ending works over, counted from the ending as written, which is not the row's stitch count. THE Instructions SHALL say that none of the six is a stitch number, and that the model does no arithmetic except where one of the six says so.
 10. THE Instructions SHALL tell the model to write each case listed under "What the notation cannot say" in `knitting.md` as the `Chart:`, `Unclear:` or `Work even:` line that `knitting.md` assigns to it, followed by the pattern's own words. It SHALL tell the model never to guess such a case and never to leave it out of the Reading.
 11. THE Instructions SHALL tell the model to leave out materials, gauge, measurements, schematics, assembly and finishing, as `knitting.md` states.
 12. THE Instructions SHALL tell the model that its answer is the Reading and nothing else. The answer has no text before the first line of the Reading, no text after its last line, no explanation or comment between its lines, and no Markdown formatting such as a code fence.
@@ -94,7 +118,9 @@ Requirement 1.9 puts this into the Instructions, and Requirement 1.17 teaches th
 14. THE Instructions SHALL contain no pattern excerpt and no Example_Reading copied from a real pattern or from `sets/`. In particular, no 3 consecutive non-blank lines of an Example_Reading SHALL equal 3 consecutive non-blank lines of any file under `sets/`.
 15. THE Instructions SHALL tell the model two things: each line of the Pattern_Text, blank lines included, arrives prefixed with its line number followed by `| `, and each line of the Reading starts with a Source_Prefix as Requirement 3 states.
 16. THE Instructions SHALL teach how to write each form of the notation, and SHALL say what a kind of line or an element means only where the choice between forms depends on it: the stretches (`to end`, `to last N sts`), markers, stitches put on hold, rows worked again, and the three lines `Chart:`, `Unclear:` and `Work even:`. THE Instructions SHALL contain none of the colour rules and none of the error handling of sections 5 to 7 of `docs/notation.md`.
-17. WHERE the Instructions teach `Repeat the last N lines M more times`, THE Instructions SHALL state that N is the number of the Reading's own lines that hold the rows the pattern says to repeat, as section 4 of `docs/notation.md` defines it; that N equals the pattern's printed number when each of those rows is one line of the Reading, and is otherwise the number of those lines; and that M is always the pattern's number. THE Instructions SHALL contain a second Example_Reading in which the pattern's number of rows and N differ: a decrease row, then "Work 3 rows even", then "Rep the last 4 rows 4 times more" with a stated count, read as the decrease row on one line, the three plain rows on one `Work even:` line, and `Repeat the last 2 lines 4 more times` with the stated count, followed by a note saying that N is 2 because the four rows are two lines of the Reading. Beside the wording "repeat the decrease row every 4th row 5 times more" that `knitting.md` lists, THE Instructions SHALL say in one sentence that the wording stands for the decrease row and the plain rows after it, as the Reading's two lines.
+17. WHERE the Instructions teach `Repeat the last N lines M more times`, THE Instructions SHALL state that N is the number of the Reading's own lines that hold the rows the pattern says to repeat, as section 4 of `docs/notation.md` defines it; that N equals the pattern's printed number when each of those rows is one line of the Reading, and is otherwise the number of those lines; and that M is the number of times more: it is the pattern's number when the pattern counts the times more ("4 times more"), and when the pattern gives the times in all for rows written once in the Reading, M is one less ("work the 10-round pattern (below) 4 times" is `Repeat the last 10 lines 3 more times`), as `knitting.md`'s rule for rows printed apart writes it. (Pending the user's confirmation: this replaces "M is always the pattern's number", because `knitting.md`'s rule for rows printed apart writes 4 times as 3 more times.) THE Instructions SHALL contain a second Example_Reading in which the pattern's number of rows and N differ: a decrease row, then "Work 3 rows even", then "Rep the last 4 rows 4 times more" with a stated count, read as the decrease row on one line, the three plain rows on one `Work even:` line, and `Repeat the last 2 lines 4 more times` with the stated count, followed by a note saying that N is 2 because the four rows are two lines of the Reading. Beside the wording "repeat the decrease row every 4th row 5 times more" that `knitting.md` lists, THE Instructions SHALL say in one sentence that the wording stands for the decrease row and the plain rows after it, as the Reading's two lines.
+18. THE Instructions SHALL keep `Unclear:` to the cases `knitting.md` lists under "What the notation cannot say" and to parts that no line of the notation can say as the pattern writes them. THE Instructions SHALL say that a part written `Unclear:` is never counted; that a schedule of shaping at one edge and a repeat that ends with stitches but no number are never `Unclear:`; and that rows the body works a number of times are row lines, never a `Work even:` line, written where the body works them, each with the Source_Prefix of the pattern line it was read from, so that a line's Source_Prefix may hold a larger number than the next line's.
+19. THE Instructions SHALL contain a third Example_Reading, beside an invented pattern excerpt, that shows together a schedule of decreases at one edge with a stated count after it, a "rep from * once" read as `x2`, and rows printed below the finishing that the body works a number of times. THE third Example_Reading SHALL be one that the counter (spec `counter`) counts with no red line in any size; this is checked once by a throwaway script, not by the Test_Suite, since `src/reader` imports nothing from `src/counter` (Requirement 7.3).
 
 ---
 
@@ -241,3 +267,4 @@ Requirement 1.9 puts this into the Instructions, and Requirement 1.17 teaches th
 13. THE Test_Suite SHALL check, in `test/read.test.ts`, the source files of `src/reader`, `src/notation` and `src/counter` for Requirement 7: every import specifier of `src/reader` points inside `src/reader` or `src/notation`, no file of `src/reader` names an npm package, a Node built-in module, `process`, `Buffer`, `require` or `__dirname`, and no file of `src/notation` or `src/counter` imports from `src/reader`.
 14. THE Test_Suite SHALL keep one test file per module, named after it (`test/instructions.test.ts`, `test/read.test.ts`), and SHALL run under `node --test` through `tsx` as part of `npm test`.
 15. WHEN a caller of the Stream_Function breaks out of its loop after the first line, THE Test_Suite SHALL check that the stream of the Fake_Fetch's response has been cancelled (Requirement 5.12).
+16. THE Test_Suite SHALL fail if a wording or a notation of the paragraphs Sizes to Pieces of `knitting.md`, the wordings added for the faults of the Introduction included, is missing from the Instructions. THE Test_Suite SHALL also fail if the test no longer takes those added wordings from `knitting.md`, checked by a guard that lists a few of them (for example "rep from * to ** once", "end p2tog, p1, k1" and "Long sleeves"). THE Test_Suite SHALL check the sentences of Requirement 1.18 and the cases that the third Example_Reading of Requirement 1.19 shows.

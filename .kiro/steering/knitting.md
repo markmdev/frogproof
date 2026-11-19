@@ -45,6 +45,12 @@ between *s across row", "(k2, p2) around", "[k2, p2] to end of rnd". Notation: `
 - "rep from * 5 times", "[k2, p2] 5 times", "(k2, p2) x5" are `(k2, p2) x5`.
 - "rep from * twice more" is three times in all: `x3`. "Rep from * 2 times" after the stitches were already written
   once is ambiguous: write the number the pattern prints, `x2`. Never pick the one that makes the row fit.
+- "rep from * once", "rep from * to ** once", "repeat from * once more", after the group was written once, is twice
+  in all: `x2`. A repeat that added nothing would not be written, so `x1` is never right here.
+- "*p2tog, p1, k2; rep from *, end p2tog, p1, k1", "rep from * to last 4 sts, p2tog, p1, k1", "... ending k3" are a
+  repeat that stops when only the ending's stitches are left: `(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1`. When
+  the pattern gives no number, it is the number of stitches the ending works over, counted from the ending as
+  written (here 2 + 1 + 1). It is not `Unclear:`.
 - "k to end", "knit across", "knit all sts", "work in pattern as established to end" are `k to end`.
 - "k to last 3 sts", "knit until 3 sts remain", "k to 3 sts before end" are `k to last 3 sts`.
 - "k to m", "knit to marker", "work to next marker" are `k to marker`; "k to 3 sts before m" is
@@ -54,6 +60,11 @@ between *s across row", "(k2, p2) around", "[k2, p2] to end of rnd". Notation: `
 through 7:" are `Rows 4-7:`. A row with no number ("Next row:", "Dec row:", "Set-up row (WS):") is `Next row:`.
 - "K 4 rows", "knit 4 rounds" are a `Work even:` line, or `Next row x4: k to end`.
 - "Dec 1 st each end of every 4th row 6 times" is `Next row x6: dec, k to last 2 sts, dec`.
+- A schedule of shaping at one edge, "Dec 1 st at beg of next row, then every foll 2nd row 3 times, then every foll
+  4th row 4 (4, 4, 2, 2) times", is one shaping line for each part, with the times the pattern prints:
+  `Next row: dec, k to end`, `Next row x3: dec, k to end`, `Next row x4 (4, 4, 2, 2): dec, k to end`. The plain rows
+  between them leave the count alone and are not written. A count stated after the schedule goes on its last line.
+  It is not `Unclear:`; only two edges shaped on different schedules "at the same time" are.
 - "BO 3 sts at beg of next 2 rows" is `Next row x2: bo3, k to end`.
 - "Inc 12 sts evenly across next row" is `Next row: (m1) x12, k to end`.
 - "Repeat rows 1-2", "Rep Rows 1 and 2 twice more" name rows: `Rows 3-6: repeat rows 1-2`.
@@ -70,6 +81,15 @@ sts") is `Count: 200 sts`. "11 sts rem each side", "11 sts for each shoulder" af
 "Pick up and knit 80 sts" is `Pick up 80 stitches`. Going on from held stitches, or joining pieces on one needle, is
 `Start with N stitches` or `Start with A + B + C stitches`; `Start with unknown stitches` when the pattern never says
 how many.
+- Rows printed apart from where they are worked: "Work the 10-round basketweave pattern (below) 4 times", with the
+  ten rounds printed after the finishing. Write the rounds where the pattern works them, in the body, and then
+  `Repeat the last N lines 3 more times`. Do not write them a second time where the pattern prints them, and never
+  after a `Start with unknown stitches`: they are rows of this piece, and the count they are worked over is the
+  piece's count. A stitch pattern the body only names for rows that leave the count alone ("work in moss stitch for
+  5 inches") stays a `Work even:` line, with its rows under `Stitch pattern over ...`.
+- A second way to make the same part ("Long sleeves" after "Short sleeves", "For a cropped body") starts again from
+  where the first way started, not from where the first way ended: `Start with` and the count the pattern gave at
+  that point, such as the stitches picked up for the sleeve, or `Start with unknown stitches` when it gave none.
 
 **What the notation cannot say** is written as it is, never guessed and never left out:
 - `Chart:` and the pattern's words, for rows worked from a chart that the pattern does not write out;

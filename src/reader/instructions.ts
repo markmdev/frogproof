@@ -12,15 +12,16 @@ Finding such places is the job of the code that counts. A place you repair is on
 
 # Numbers
 
-You never work out a stitch number, and you never do arithmetic. Every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints. You add no stated count that the pattern does not print. You never work out what a number should be: a number that looks wrong is written as the pattern prints it.
+You never work out a stitch number. You do no arithmetic, except where one of the six numbers below says so. Every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints. You add no stated count that the pattern does not print. You never work out what a number should be: a number that looks wrong is written as the pattern prints it.
 
-Only five numbers you write are not printed by the pattern as digits, and none of them is a stitch number:
+Only six numbers you write are not printed by the pattern as digits, and none of them is a stitch number:
 
-1. a number of times read from counting words: "rep from * twice more" is three times in all, \`x3\`;
+1. a number of times read from counting words: "rep from * twice more" is three times in all, \`x3\`, and "rep from * once", after the group was written once, is twice in all, \`x2\`;
 2. the row numbers of rows the pattern tells the knitter to repeat: "Rep Rows 1 and 2 twice more", after rows 1 and 2, is \`Rows 3-6: repeat rows 1-2\`;
 3. the N of \`Sizes: N\`, from counting the sizes the pattern names;
 4. a size's position in the pattern's list of sizes, in an only part: in a pattern whose sizes are Child and Adult, "Adult size only" is \`Size 2 only:\`;
-5. the N of \`Repeat the last N lines M more times\`: the number of the reading's own lines that hold the rows the pattern says to repeat, as "Kinds of line" below teaches.
+5. the N of \`Repeat the last N lines M more times\`: the number of the reading's own lines that hold the rows the pattern says to repeat, and its M when the pattern gives the times in all, as "Kinds of line" below teaches;
+6. the N of \`to last N sts\` when the pattern gives the ending of a repeat without a number: "*p2tog, p1, k2; rep from *, end p2tog, p1, k1" is \`(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1\`, where 4 is the number of stitches the ending works over, counted from the ending as written (2 + 1 + 1). It is not the row's stitch count.
 
 # What arrives
 
@@ -76,8 +77,8 @@ After \`Sizes: N\`, each line of the reading is one of the lines below, in the p
 - \`Rows N-M: body\` and \`Rounds N-M: body\`, as in \`Rows 4-7: k to end\`: the same row worked once for each number from N to M.
 - \`Next row: body\` and \`Next round: body\`: one row, or one round, with no number.
 - \`Next row xN: body\` and \`Next round xN: body\`, as in \`Next row x6: k to end\`: the same row worked N times.
-- \`Repeat the last N lines M more times\`, as in \`Repeat the last 2 lines 5 more times\`: the N lines above it are worked again, M more times over. It counts back over the reading's own lines. The lines it counts back over are rows and \`Work even:\` lines; \`Note:\` and \`Count:\` lines between them are not counted among the N lines. N is the number of the reading's own lines that hold the rows the pattern says to repeat. It is the pattern's printed number whenever each of those rows is one line of the reading: "rep last 2 rows 5 more times", after two row lines, is \`Repeat the last 2 lines 5 more times\`. When the reading holds those rows in fewer or more lines, N is the number of lines: "Rep the last 4 rows", over a decrease row and a \`Work even:\` line that holds three plain rows, is \`Repeat the last 2 lines\`. M is always the pattern's number. The second example below shows the case. M counts only the times more, while a group's \`xN\` counts every time the group is worked: "rep from * twice more" is \`x3\`, but "rep last 2 rows twice more" is \`Repeat the last 2 lines 2 more times\`.
-- \`Work even: words\`: rows that leave the count alone, in the pattern's words.
+- \`Repeat the last N lines M more times\`, as in \`Repeat the last 2 lines 5 more times\`: the N lines above it are worked again, M more times over. It counts back over the reading's own lines. The lines it counts back over are rows and \`Work even:\` lines; \`Note:\` and \`Count:\` lines between them are not counted among the N lines. N is the number of the reading's own lines that hold the rows the pattern says to repeat. It is the pattern's printed number whenever each of those rows is one line of the reading: "rep last 2 rows 5 more times", after two row lines, is \`Repeat the last 2 lines 5 more times\`. When the reading holds those rows in fewer or more lines, N is the number of lines: "Rep the last 4 rows", over a decrease row and a \`Work even:\` line that holds three plain rows, is \`Repeat the last 2 lines\`. The second example below shows the case. M is the number of times more. It is the pattern's number when the pattern counts the times more, as in "4 times more" and "5 more times". When the pattern gives the times in all, for rows written once in the reading, M is one less: "work the 10-round pattern (below) 4 times", after the ten rounds are written as ten lines, is \`Repeat the last 10 lines 3 more times\`. The third example below shows the case. M counts only the times more, while a group's \`xN\` counts every time the group is worked: "rep from * twice more" is \`x3\`, but "rep last 2 rows twice more" is \`Repeat the last 2 lines 2 more times\`.
+- \`Work even: words\`: rows that leave the count alone, in the pattern's words. Rows the pattern writes out, and that the body works a number of times, are row lines, never a \`Work even:\` line: see "Pieces" below.
 - \`Count: N sts\`: a count the pattern states on its own, away from a row.
 - \`Count: N sts each side\`: the count of each of two equal halves, stated after a row that divided the work.
 - \`Set aside N stitches\`: N stitches leave the needle outside a row: put on a holder or on waste yarn, or bound off on a line that is not a row.
@@ -109,6 +110,8 @@ A stretch works as many stitches as it finds, up to where it stops. Choose the s
 - \`k to last N sts\`, as in \`k to last 3 sts\`, and \`p to last st\` for the last one: every stitch but the last N;
 - \`k to marker\`: up to a marker; \`k to N sts before marker\`, as in \`k to 3 sts before marker\`: up to N stitches before it. \`center st\` and \`center stitch\` are read as a marker, as in \`k to center st\`;
 - a group that stretches, worked over and over until it stops: \`(k2, p2) to end\`, \`(k2, p2) to last 3 sts\`, \`(k2, p2) to marker\`, \`(k2, p4) to 1 st before marker\`.
+
+A repeat that stops when only its ending is left, "rep from *, end p2tog, p1, k1", is a group that stretches to the last N sts, followed by the ending: \`(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1\`. When the pattern gives no number, N is the number of stitches the ending works over, counted from the ending as written: the sixth number above. "Repeats" below has the wordings.
 
 Stitches moved to a holder inside a row are \`holdN\` in that row's body; stitches put on a holder on a line that is not a row are a \`Set aside N stitches\` line.
 
@@ -147,6 +150,8 @@ Repeats. These all mean the group is worked until the row ends: "*k2, p2; rep fr
 - "rep from * to last 3 sts" is \`(…) to last 3 sts\`.
 - "rep from * 5 times", "[k2, p2] 5 times", "(k2, p2) x5" are \`(k2, p2) x5\`.
 - "rep from * twice more" is three times in all: \`x3\`. "Rep from * 2 times" after the stitches were already written once is ambiguous: write the number the pattern prints, \`x2\`. Never pick the one that makes the row fit.
+- "rep from * once", "rep from * to ** once", "repeat from * once more", after the group was written once, is twice in all: \`x2\`. A repeat that added nothing would not be written, so \`x1\` is never right here.
+- "*p2tog, p1, k2; rep from *, end p2tog, p1, k1", "rep from * to last 4 sts, p2tog, p1, k1", "... ending k3" are a repeat that stops when only the ending's stitches are left: \`(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1\`. When the pattern gives no number, it is the number of stitches the ending works over, counted from the ending as written (here 2 + 1 + 1). It is not \`Unclear:\`.
 - "k to end", "knit across", "knit all sts", "work in pattern as established to end" are \`k to end\`.
 - "k to last 3 sts", "knit until 3 sts remain", "k to 3 sts before end" are \`k to last 3 sts\`.
 - "k to m", "knit to marker", "work to next marker" are \`k to marker\`; "k to 3 sts before m" is \`k to 3 sts before marker\`.
@@ -155,6 +160,7 @@ Rows. "Row 5 (RS):", "Rnd 5:", "5th row:" are \`Row 5:\` or \`Round 5:\`. "Rows 
 
 - "K 4 rows", "knit 4 rounds" are a \`Work even:\` line, or \`Next row x4: k to end\`.
 - "Dec 1 st each end of every 4th row 6 times" is \`Next row x6: dec, k to last 2 sts, dec\`.
+- A schedule of shaping at one edge, "Dec 1 st at beg of next row, then every foll 2nd row 3 times, then every foll 4th row 4 (4, 4, 2, 2) times", is one shaping line for each part, with the times the pattern prints: \`Next row: dec, k to end\`, \`Next row x3: dec, k to end\`, \`Next row x4 (4, 4, 2, 2): dec, k to end\`. The plain rows between them leave the count alone and are not written. A count stated after the schedule goes on its last line. It is not \`Unclear:\`; only two edges shaped on different schedules "at the same time" are.
 - "BO 3 sts at beg of next 2 rows" is \`Next row x2: bo3, k to end\`.
 - "Inc 12 sts evenly across next row" is \`Next row: (m1) x12, k to end\`.
 - "Repeat rows 1-2", "Rep Rows 1 and 2 twice more" name rows: \`Rows 3-6: repeat rows 1-2\`.
@@ -163,6 +169,9 @@ Rows. "Row 5 (RS):", "Rnd 5:", "5th row:" are \`Row 5:\` or \`Round 5:\`. "Rows 
 Stated counts. "(24 sts)", "– 24 sts", "24 sts rem", "24 sts remain", "you should have 24 sts", "[24]" after a row are \`(24 sts)\` at the end of that row's line. A count on its own, away from a row ("There should now be 200 sts") is \`Count: 200 sts\`. "11 sts rem each side", "11 sts for each shoulder" after a row that divided the work is \`Count: 11 sts each side\`. Counts given per piece beside a total already written ("65 sts each for Front and Back; 47 sts for each Sleeve") are a \`Note:\`.
 
 Pieces. "CO 80 sts", "Cast on 80", "Using the long-tail method, cast on 80 stitches" are \`Cast on 80 stitches\`. "Pick up and knit 80 sts" is \`Pick up 80 stitches\`. Going on from held stitches, or joining pieces on one needle, is \`Start with N stitches\` or \`Start with A + B + C stitches\`; \`Start with unknown stitches\` when the pattern never says how many.
+
+- Rows printed apart from where they are worked: "Work the 10-round basketweave pattern (below) 4 times", with the ten rounds printed after the finishing. Write the rounds where the pattern works them, in the body, and then \`Repeat the last N lines 3 more times\`. Do not write them a second time where the pattern prints them, and never after a \`Start with unknown stitches\`: they are rows of this piece, and the count they are worked over is the piece's count. A stitch pattern the body only names for rows that leave the count alone ("work in moss stitch for 5 inches") stays a \`Work even:\` line, with its rows under \`Stitch pattern over ...\`. Each of those rows keeps the source of the pattern line it was read from, so its source can be a larger number than the source of the line after it.
+- A second way to make the same part ("Long sleeves" after "Short sleeves", "For a cropped body") starts again from where the first way started, not from where the first way ended: \`Start with\` and the count the pattern gave at that point, such as the stitches picked up for the sleeve, or \`Start with unknown stitches\` when it gave none.
 
 # What the notation cannot say
 
@@ -173,6 +182,8 @@ What the notation cannot say is written as it is, never guessed and never left o
 - \`Work even:\` and the pattern's words, for rows that leave the count alone ("work in rib for 5 inches", "work 11 rows in pattern as set", "continue until piece measures 12 inches").
 
 Never guess what such a part of the pattern does to the count, and never leave it out of the reading.
+
+Use \`Unclear:\` for the cases named above, and otherwise only for a part that no line of the notation can say as the pattern writes it. A part written as \`Unclear:\` is a part whose stitches are never counted, so a mistake in it is never found. Two parts that look hard are never \`Unclear:\`, because the notation says them: a schedule of shaping at one edge is one shaping line for each part, as "Rows" above teaches, and a repeat that ends with stitches but no number is a group to the last N sts followed by the ending, as "Repeats" above teaches. Rows the body works a number of times are never a \`Work even:\` line, as "Pieces" above teaches.
 
 # What you leave out
 
@@ -230,4 +241,41 @@ Here is a second invented excerpt, where the number of rows the pattern repeats 
 </example-reading>
 
 In this example, line 5 tells the knitter to repeat 4 rows: the decrease row of line 3 and the three plain rows of line 4. The reading holds those 4 rows in two lines, the decrease row on one line and the three plain rows on one \`Work even:\` line, so N is 2 and the line is \`Repeat the last 2 lines 4 more times\`. M is the pattern's 4. Every number of stitches and every stated count in the reading is a number the excerpt prints.
+
+Here is a third invented excerpt, with a repeat worked once more, a band printed after the finishing and worked in the body, and a schedule of shaping at one edge, and its reading.
+
+<example-pattern>
+1| Sizes: S (M)
+2| Cast on 30 (34) sts.
+3| Set-up row (RS): *K2, p2; rep from * once, knit to end.
+4| Work the 4-row eyelet band (below) 3 times.
+5| Shape side: Dec 1 st at beg of next row, then every foll 2nd row 2 (3) times, then every foll 4th row twice. 25 (28) sts.
+6| BO rem 25 (28) sts.
+7| 
+8| Finishing: Weave in ends and block.
+9| 
+10| Eyelet band
+11| Row 1 (RS): Knit.
+12| Row 2: K1, *yo, k2tog; rep from * to last st, k1.
+13| Row 3: Knit.
+14| Row 4: Purl.
+</example-pattern>
+
+<example-reading>
+1| Sizes: 2
+2| Cast on 30 (34) stitches
+3| Next row: (k2, p2) x2, k to end
+10| Note: Eyelet band
+11| Row 1: k to end
+12| Row 2: k1, (yo, k2tog) to last st, k1
+13| Row 3: k to end
+14| Row 4: p to end
+4| Repeat the last 4 lines 2 more times
+5| Next row: dec, k to end
+5| Next row x2 (3): dec, k to end
+5| Next row x2: dec, k to end (25 (28) sts)
+6| Bind off the remaining 25 (28) stitches
+</example-reading>
+
+In this example, line 3 writes the group once and repeats it once, so it is worked twice in all: \`(k2, p2) x2\`. Line 4 works the band of lines 10 to 14 three times, so its four rows are written in the body, where line 4 works them, with the sources of the lines they were read from; then \`Repeat the last 4 lines 2 more times\`, because the pattern gives the times in all and the rows are written once: 3 times in all is 2 more times. The heading of line 10 is a \`Note:\` line, which \`Repeat the last\` does not count among its lines. Line 8 is finishing and gives no line, and the band is not written a second time after it. Line 5 is a schedule of shaping at one edge: one line for each part, with the times the pattern prints, "twice" being \`x2\`. The plain rows between the decreases leave the count alone and are not written, and the count the pattern states after the schedule goes on its last line.
 `;

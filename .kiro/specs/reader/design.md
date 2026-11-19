@@ -134,14 +134,18 @@ A single template literal with no interpolation, so its value is fixed at load a
 1. **What you are.** A transcriber, not an editor. You repair nothing. Three cases are named and each is written
    exactly as the pattern has it: a row that works too many or too few stitches, a repeat count that looks wrong, and
    a stated count that looks wrong (Requirement 1.8).
-2. **Numbers.** You never work out a stitch number. Every stitch count, every count stated after a row and every
-   number of stitches in an element is a number the pattern prints, and you add no stated count the pattern does
-   not print. Only five numbers you write are not printed as digits, and none of them is a stitch number: a number
-   of times read from counting words ("twice more" is `x3`); the row numbers of rows the pattern tells the knitter to
-   repeat (`Rows 3-6: repeat rows 1-2`); the N of `Sizes: N`, from counting the sizes the pattern names; a size's
-   position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is `Size 2 only:`); and the N of
-   `Repeat the last N lines M more times`, the number of the reading's own lines that hold the rows the pattern says
-   to repeat (item 7) (Requirement 1.9).
+2. **Numbers.** You never work out a stitch number, and you do no arithmetic except where one of the six numbers
+   says so. Every stitch count, every count stated after a row and every number of stitches in an element is a
+   number the pattern prints, and you add no stated count the pattern does not print. Only six numbers you write are
+   not printed as digits, and none of them is a stitch number: a number of times read from counting words ("twice
+   more" is `x3`, and "rep from * once", after the group was written once, is `x2`); the row numbers of rows the
+   pattern tells the knitter to repeat (`Rows 3-6: repeat rows 1-2`); the N of `Sizes: N`, from counting the sizes
+   the pattern names; a size's position in the pattern's list of sizes, in an `only` prefix ("Adult size only" is
+   `Size 2 only:`); the N of `Repeat the last N lines M more times`, the number of the reading's own lines that hold
+   the rows the pattern says to repeat, and its M when the pattern gives the times in all (item 7); and the N of
+   `to last N sts` when the pattern gives the ending of a repeat without a number ("*p2tog, p1, k2; rep from *, end
+   p2tog, p1, k1" is `(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1`, from 2 + 1 + 1), the number of stitches the
+   ending works over, counted from the ending as written, and not the row's stitch count (item 8) (Requirement 1.9).
 3. **What arrives.** Every line of the pattern, blank lines included, comes prefixed with its line number and `| `
    (Requirement 1.15).
 4. **What you answer.** The Reading and nothing else: no text before its first line or after its last, no comment
@@ -163,25 +167,47 @@ A single template literal with no interpolation, so its value is fixed at load a
    is the pattern's printed number when each of those rows is one line of the reading ("rep last 2 rows 5 more times"
    after two row lines is `Repeat the last 2 lines 5 more times`). When the reading holds those rows in fewer or more
    lines, N is the number of lines: "Rep the last 4 rows" over a decrease row and a `Work even:` line holding three
-   plain rows is `Repeat the last 2 lines`. M is always the pattern's number. The second example shows the case.
+   plain rows is `Repeat the last 2 lines`. The second example shows the case. M is the number of times more. It is
+   the pattern's number when the pattern counts the times more ("4 times more", "5 more times"). When the pattern
+   gives the times in all, for rows written once in the reading, M is one less: "work the 10-round pattern (below) 4
+   times", after the ten rounds are written as ten lines, is `Repeat the last 10 lines 3 more times`. The third
+   example shows the case. M counts only the times more, while a group's `xN` counts every time the group is worked.
+   (Pending the user's confirmation: this replaces "M is always the pattern's number", because `knitting.md`'s rule
+   for rows printed apart writes 4 times as 3 more times.) Rows the pattern writes out and the body works a number of
+   times are row lines, never a `Work even:` line (item 9).
 8. **A row's body.** Each element of section 4 as listed in Requirement 1.5, the group `(…) xN`, each stretch
    (`k to end`, `k to last N sts`, `k to marker`, `k to N sts before marker`, a group that stretches) with what each
    stops at, `holdN` for stitches put on a holder inside a row, and the rows worked again (`repeat row N`,
-   `repeat rows N-M`, `repeat round N`, `repeat rounds N-M`).
+   `repeat rows N-M`, `repeat round N`, `repeat rounds N-M`). A repeat that stops when only its ending is left
+   ("rep from *, end p2tog, p1, k1") is a group that stretches to the last N sts, followed by the ending:
+   `(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1`. When the pattern gives no number, N is the number of stitches the
+   ending works over, counted from the ending as written: the sixth number of item 2 (Requirement 1.9).
 9. **The craft's words.** The abbreviations table of `knitting.md`, every "The pattern says" wording beside its
    notation, and the stitches left out (pm, sm, place marker, slip marker, turn, moving the yarn without a stitch)
    (Requirement 1.6). Then every wording of the paragraphs Sizes, Repeats, Rows, Stated counts and Pieces of
    `knitting.md`, each beside its notation, copied word for word so the test of Requirement 1.7 finds them
    (Requirement 1.7). Beside "repeat the decrease row every 4th row 5 times more", one sentence says that it stands
    for the decrease row and the plain rows after it, as the reading's two lines (Requirement 1.17); the wording
-   itself and its notation stay as `knitting.md` has them.
+   itself and its notation stay as `knitting.md` has them. The wordings `knitting.md` added for the faults found on
+   real patterns sit beside their neighbours, in the same paragraphs: under Repeats, "rep from * once", "rep from *
+   to ** once", "repeat from * once more" as `x2`, and the repeat with an ending ("*p2tog, p1, k2; rep from *, end
+   p2tog, p1, k1", "rep from * to last 4 sts, p2tog, p1, k1", "... ending k3"); under Rows, the schedule of shaping
+   at one edge as one shaping line for each part; under Pieces, rows printed apart from where they are worked
+   ("Work the 10-round basketweave pattern (below) 4 times") and a second way to make the same part ("Long sleeves"
+   after "Short sleeves", "For a cropped body"). The Pieces rule for rows printed apart adds one sentence: each of
+   those rows keeps the source of the pattern line it was read from, so its source can be a larger number than the
+   source of the line after it (Requirement 1.18).
 10. **What the notation cannot say.** Each case of `knitting.md` with its line: `Chart:` for rows worked from a chart
     the pattern does not write out; `Unclear:` for short rows, shaping at two edges on different schedules "at the
     same time", both sides of a neck worked at once, a count given only per needle; `Work even:` for rows that leave
     the count alone. Each is followed by the pattern's own words, never guessed and never left out (Requirement
-    1.10).
+    1.10). Then a closing paragraph narrows `Unclear:` and `Work even:` (Requirement 1.18): `Unclear:` is for the
+    cases named and otherwise only for a part no line of the notation can say as the pattern writes it; a part
+    written `Unclear:` is never counted, so a mistake in it is never found; a schedule of shaping at one edge and a
+    repeat that ends with stitches but no number are never `Unclear:`, because the notation says them; and rows the
+    body works a number of times are never a `Work even:` line.
 11. **What you leave out.** Materials, gauge, measurements, schematics, assembly and finishing (Requirement 1.11).
-12. **Examples.** Two invented excerpts and their readings (below).
+12. **Examples.** Three invented excerpts and their readings (below).
 
 Nothing from sections 5 to 7 of `docs/notation.md` appears: no colours, no doubt, no carried counts, no error
 handling (Requirement 1.16).
@@ -246,7 +272,59 @@ The note under it says: the pattern repeats 4 rows, and the reading holds those 
 on line 3 and the three plain rows on one `Work even:` line, so N is 2; M is the pattern's 4. Every number of
 stitches and every stated count is one the excerpt prints.
 
-Both examples meet the same conditions, and so must any example added later:
+The third example (Requirement 1.19) shows three of the faults found on real patterns together: a group repeated
+once read as `x2`, a band printed after the finishing and worked in the body, and a schedule of shaping at one edge
+with a count after it. It is copied from `src/reader/instructions.ts`:
+
+```
+<example-pattern>
+1| Sizes: S (M)
+2| Cast on 30 (34) sts.
+3| Set-up row (RS): *K2, p2; rep from * once, knit to end.
+4| Work the 4-row eyelet band (below) 3 times.
+5| Shape side: Dec 1 st at beg of next row, then every foll 2nd row 2 (3) times, then every foll 4th row twice. 25 (28) sts.
+6| BO rem 25 (28) sts.
+7| 
+8| Finishing: Weave in ends and block.
+9| 
+10| Eyelet band
+11| Row 1 (RS): Knit.
+12| Row 2: K1, *yo, k2tog; rep from * to last st, k1.
+13| Row 3: Knit.
+14| Row 4: Purl.
+</example-pattern>
+<example-reading>
+1| Sizes: 2
+2| Cast on 30 (34) stitches
+3| Next row: (k2, p2) x2, k to end
+10| Note: Eyelet band
+11| Row 1: k to end
+12| Row 2: k1, (yo, k2tog) to last st, k1
+13| Row 3: k to end
+14| Row 4: p to end
+4| Repeat the last 4 lines 2 more times
+5| Next row: dec, k to end
+5| Next row x2 (3): dec, k to end
+5| Next row x2: dec, k to end (25 (28) sts)
+6| Bind off the remaining 25 (28) stitches
+</example-reading>
+```
+
+The note under it says: line 3 writes the group once and repeats it once, so it is worked twice in all, `x2`. Line 4
+works the band of lines 10 to 14 three times, so its four rows are written in the body, where line 4 works them,
+with the sources of the lines they were read from, and then `Repeat the last 4 lines 2 more times`: the pattern
+gives the times in all and the rows are written once, so 3 times in all is 2 more times. The `Note:` line of the
+heading is not counted among the lines `Repeat the last` counts back over. Line 8 is finishing and gives no line, and
+the band is not written a second time after it. Line 5 is one line for each part of the schedule, with the times the
+pattern prints ("twice" is `x2`); the plain rows between the decreases are not written, and the count stated after
+the schedule goes on its last line. The sources run 10 to 14 and then back to 4: a source may be larger than the next
+line's (Requirement 1.18).
+
+Counted by the counter, every line of the third example is green or without colour in both sizes: 30 (34) stitches
+through the band and its repeats, then 29 (33) after the first decrease, 27 (30) after the second part of the
+schedule, and 25 (28) after the last, which is the count the pattern states and the count bound off.
+
+All three examples meet the same conditions, and so must any example added later:
 
 - every source number is the number of a line of its own excerpt (Requirement 3.8);
 - the reading parses with no `NotNotation` line and no `unknown` element (Requirements 3.6, 9.12);
@@ -564,13 +642,30 @@ Example tests:
 - It contains each form of Requirements 1.2, 1.4 and 1.5, `(N sts)` and the per-size stated count, the source
   forms `N| ` and `N-M| `, and the sentences that carry Requirements 1.3, 1.8 to 1.12, 1.15 and 3.1 to 3.5, checked
   by the key words of each (`twice more`, `x3`, `Rows 3-6: repeat rows 1-2`, `Sizes: N`, `12-15| `,
-  `12| Sizes 3-5 only:`, and so on). For Requirements 1.9 and 1.17 the key words include the five numbers
+  `12| Sizes 3-5 only:`, and so on). For Requirements 1.9 and 1.17 the key words include the six numbers
   (`Size 2 only:` beside "Adult size only", and the `Repeat the last` rule's "number of the reading's own lines").
 - It contains none of `green`, `red`, `grey` and `doubt` as whole words, case ignored (Requirement 1.16).
 - Against `knitting.md` (Requirements 1.6, 1.7): the test reads `.kiro/steering/knitting.md`. From the abbreviations
   table it takes each backticked notation of the second column and each wording of the first (split at `;` and
   `,`, quotes removed); from the paragraphs Sizes, Repeats, Rows, Stated counts and Pieces it takes every quoted
   wording and every backticked notation. Each must appear in `instructions`.
+- The wordings added to `knitting.md` (Requirement 9.16): a guard lists a few of the wordings added for the faults
+  found on real patterns ("rep from * to ** once", "end p2tog, p1, k1", "every foll 2nd row", "Long sleeves") and
+  fails if the wordings the test takes from `knitting.md` no longer include each of them, so a change to how the test
+  reads `knitting.md` cannot drop the new paragraphs unnoticed. The check above then requires them, with their
+  notations (`x2`, `(p2tog, p1, k2) to last 4 sts, p2tog, p1, k1`, `Next row x3: dec, k to end`), in `instructions`.
+- The narrowed `Unclear:` (Requirements 1.18, 9.16): `instructions` holds the sentences of Requirement 1.18, checked
+  by their key words: `Unclear:` kept to the cases named and to parts no line of the notation can say; a part written
+  `Unclear:` is never counted; a schedule of shaping at one edge and a repeat that ends with stitches but no number
+  are never `Unclear:`; rows the body works a number of times are never a `Work even:` line; and a row's source can
+  be a larger number than the source of the line after it. Requirement 1.9's key words now include the sixth number
+  (`to last 4 sts`, "counted from the ending as written") and "rep from * once" as `x2`, and Requirement 1.17's
+  include the M rule (`Repeat the last 10 lines 3 more times`).
+- The third example (Requirements 1.19, 9.16): there are at least three Example_Readings, and one of them, parsed
+  with `parseReading`, holds a group `x2` read from a pattern line with "once", a `Repeat the last` line whose source
+  is smaller than the source of the line before it, and two or more shaping row lines with the same source, the last
+  ending with a stated count. That it gives no red line is checked once by a throwaway script with the counter, not
+  by `npm test` (Requirement 7.3).
 - The Example_Readings (Requirements 1.13, 3.6 to 3.8, 9.11, 9.12): it finds every `<example-reading>` …
   `</example-reading>` block and fails if there are none or if a marker appears outside a block pair. Each block is
   parsed with `parseReading`: no line is `NotNotation`, no element at any depth inside `group` and `groupTo` is

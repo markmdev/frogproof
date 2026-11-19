@@ -61,7 +61,10 @@ test('the instructions carry the rules of Requirements 1.3, 1.8 to 1.12 and 1.15
     'You never work out a stitch number',
     'Every stitch count, every count stated after a row and every number of stitches in an element is a number the pattern prints',
     'You add no stated count that the pattern does not print',
-    'Only five numbers you write are not printed by the pattern as digits, and none of them is a stitch number',
+    'Only six numbers you write are not printed by the pattern as digits, and none of them is a stitch number',
+    '"rep from * once", after the group was written once, is twice in all, `x2`',
+    'the N of `to last N sts` when the pattern gives the ending of a repeat without a number',
+    'where 4 is the number of stitches the ending works over, counted from the ending as written (2 + 1 + 1). It is not the row\'s stitch count',
     '"rep from * twice more" is three times in all, `x3`',
     '`Rows 3-6: repeat rows 1-2`',
     'the N of `Sizes: N`, from counting the sizes the pattern names',
@@ -85,14 +88,32 @@ test('the instructions carry the Repeat the last rule of Requirement 1.17', () =
     'N is the number of the reading\'s own lines that hold the rows the pattern says to repeat',
     'It is the pattern\'s printed number whenever each of those rows is one line of the reading',
     'When the reading holds those rows in fewer or more lines, N is the number of lines',
-    'M is always the pattern\'s number',
+    'M is the number of times more',
+    'It is the pattern\'s number when the pattern counts the times more',
+    'When the pattern gives the times in all, for rows written once in the reading, M is one less',
+    'is `Repeat the last 10 lines 3 more times`',
     '"repeat the decrease row every 4th row 5 times more" count back over the reading\'s own lines: `Repeat the last 2 lines 5 more times`',
     'stands for the decrease row and the plain rows after it, as the reading\'s two lines',
     'so N is 2',
   ]), []);
-  for (const gone of ['N and M are the numbers the pattern prints', 'Only three numbers']) {
+  for (const gone of [
+    'N and M are the numbers the pattern prints', 'Only three numbers', 'Only five numbers',
+    'M is always the pattern\'s number', 'and you never do arithmetic',
+  ]) {
     assert.ok(!flat.includes(gone), `the instructions still say ${gone}`);
   }
+});
+
+test('the instructions keep Unclear and Work even for what the notation cannot say', () => {
+  assert.deepEqual(missing([
+    'Use `Unclear:` for the cases named above, and otherwise only for a part that no line of the notation can say as the pattern writes it',
+    'A part written as `Unclear:` is a part whose stitches are never counted',
+    'a schedule of shaping at one edge is one shaping line for each part',
+    'a repeat that ends with stitches but no number is a group to the last N sts followed by the ending',
+    'Rows the body works a number of times are never a `Work even:` line',
+    'Rows the pattern writes out, and that the body works a number of times, are row lines, never a `Work even:` line',
+    'its source can be a larger number than the source of the line after it',
+  ]), []);
 });
 
 test('the instructions carry the source rules of Requirements 3.1 to 3.5', () => {
@@ -136,7 +157,12 @@ test('the instructions hold every wording and notation of the paragraphs Sizes, 
     assert.ok(paragraphs.includes(name), `knitting.md has no paragraph ${name}`);
   }
   const wanted = [...quoted(paragraphs), ...backticked(paragraphs)];
-  assert.ok(wanted.length > 0);
+  for (const rule of [
+    'rep from * once', '... ending k3', 'Next row x4 (4, 4, 2, 2): dec, k to end',
+    'Work the 10-round basketweave pattern (below) 4 times', 'Long sleeves',
+  ]) {
+    assert.ok(wanted.includes(rule), `the test no longer takes ${rule} from knitting.md`);
+  }
   assert.deepEqual(missing(wanted), []);
 });
 
@@ -233,6 +259,21 @@ test('an example reading repeats a row line and a Work even line as the last 2 l
       && reading.includes('4| Work even: Work 3 rows even.');
   });
   assert.ok(found, 'no example reading with a decrease row and a Work even line repeated as the last 2 lines');
+});
+
+test('an example reading shows a repeat worked once more, rows written where the body works them, and a schedule at one edge', () => {
+  const found = examples().some(({ reading }) => {
+    const parsed = parseReading(reading.join('\n'));
+    const goesBack = parsed.some((l, i) => i > 0 && l.kind === 'RepeatLastLines'
+      && (l.source?.from ?? 0) < (parsed[i - 1]!.source?.from ?? 0));
+    return goesBack
+      && reading.includes('3| Next row: (k2, p2) x2, k to end')
+      && reading.includes('4| Repeat the last 4 lines 2 more times')
+      && reading.includes('5| Next row: dec, k to end')
+      && reading.includes('5| Next row x2: dec, k to end (25 (28) sts)')
+      && !reading.some((l) => /\b(Unclear|Work even|Start with unknown)/.test(l));
+  });
+  assert.ok(found, 'no example reading with x2 for once, rows written in the body, and a schedule at one edge');
 });
 
 test('no example reading copies 3 consecutive lines of a file under sets/', () => {
