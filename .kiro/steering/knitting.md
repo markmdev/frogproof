@@ -39,6 +39,11 @@ A stitch that turns one stitch into one stitch, however it is worked, is `k1`, `
 **Sizes.** "80 [88, 96]", "80 (88, 96)", "80-88-96", "80/88/96" are all `80 (88, 96)`. The first size is outside the
 brackets. A size with no number ("-", "–", "x") keeps `-`. Each number keeps its place, a wrong-looking one too.
 
+- A row that only some sizes work carries `Sizes 1-4 only:` in front of it. It is never written once for every size
+  with `-` for the sizes that skip it: the stitches the row gives without a size, such as a `p4` that all its sizes
+  work, would then be worked in the sizes that have no stitches there. A `-` stands only where the pattern prints
+  one, inside a row that those sizes do work.
+
 **Repeats.** These all mean the group is worked until the row ends: "*k2, p2; rep from * to end", "*K2, P2* repeat
 between *s across row", "(k2, p2) around", "[k2, p2] to end of rnd". Notation: `(k2, p2) to end`.
 - "rep from * to last 3 sts" is `(…) to last 3 sts`.
@@ -55,6 +60,11 @@ between *s across row", "(k2, p2) around", "[k2, p2] to end of rnd". Notation: `
 - "k to last 3 sts", "knit until 3 sts remain", "k to 3 sts before end" are `k to last 3 sts`.
 - "k to m", "knit to marker", "work to next marker" are `k to marker`; "k to 3 sts before m" is
   `k to 3 sts before marker`.
+
+- A repeat the knitter may stop anywhere has no count: "rep rows 1-12 ten times, or until the edging fits",
+  "work 15 repeats or to desired length", "repeat until the band reaches the neck". It is `Work even:` and the
+  pattern's words, never `Repeat the last N lines M more times`: the number is a suggestion, and a count made from
+  it would mark a good pattern wrong.
 
 **Rows.** "Row 5 (RS):", "Rnd 5:", "5th row:" are `Row 5:` or `Round 5:`. "Rows 4-7:", "Rows 4 to 7:", "Rows 4
 through 7:" are `Rows 4-7:`. A row with no number ("Next row:", "Dec row:", "Set-up row (WS):") is `Next row:`.
@@ -90,6 +100,14 @@ how many.
 - A second way to make the same part ("Long sleeves" after "Short sleeves", "For a cropped body") starts again from
   where the first way started, not from where the first way ended: `Start with` and the count the pattern gave at
   that point, such as the stitches picked up for the sleeve, or `Start with unknown stitches` when it gave none.
+- The count of `Start with` is a number the pattern states for the needle at that point ("58 sts remain for the
+  front", "you now have 29 + 22 + 29 sts"). It is never a sum made from the stitches a row works. After a row that
+  binds off, turns part-way or leaves stitches on another needle ("BO 6, p1, k40, p2, turn; leave the rest on a
+  spare needle"), the row is `Unclear:` and the pattern's words, and what follows is `Start with unknown stitches`
+  unless the pattern states the count. A count nobody stated is not checked; a guessed one marks good rows wrong.
+- `Stitch pattern over ...` and its rows go where the pattern prints them, before the cast-on or after the
+  finishing. They never go between two lines of a piece: a stitch pattern starts a piece of its own, and the lines
+  after it would lose the body's count.
 
 **What the notation cannot say** is written as it is, never guessed and never left out:
 - `Chart:` and the pattern's words, for rows worked from a chart that the pattern does not write out;

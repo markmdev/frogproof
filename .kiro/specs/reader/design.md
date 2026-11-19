@@ -134,6 +134,14 @@ A single template literal with no interpolation, so its value is fixed at load a
 1. **What you are.** A transcriber, not an editor. You repair nothing. Three cases are named and each is written
    exactly as the pattern has it: a row that works too many or too few stitches, a repeat count that looks wrong, and
    a stated count that looks wrong (Requirement 1.8).
+
+   **Your two duties, in this order**, follows as a part of its own, before "Numbers" (Requirement 1.20). First,
+   never write a count or a repeat that the pattern does not state; when not sure, write `Unclear:` or `Work even:`
+   with the pattern's words, because a count nobody stated is not checked and a guessed one marks good rows wrong.
+   Second, inside that limit, write every row that can be counted as a row. The parts the text teaches as rows are
+   named as ones the model can be sure of: a schedule of shaping at one edge with the times it prints, a repeat that
+   ends with stitches, "rep from * once" as `x2`, and rows the body works a set number of times. The part keeps the
+   items below numbered as they were.
 2. **Numbers.** You never work out a stitch number, and you do no arithmetic except where one of the six numbers
    says so. Every stitch count, every count stated after a row and every number of stitches in an element is a
    number the pattern prints, and you add no stated count the pattern does not print. Only six numbers you write are
@@ -157,7 +165,9 @@ A single template literal with no interpolation, so its value is fixed at load a
    `12| Sizes 3-5 only: …`. The `only` forms: `Size N only:`, `Sizes N-M only:`, lists joined by commas or "and"
    (Requirements 1.4, 3.1 to 3.5).
 6. **Sizes and numbers.** `Sizes: N` is the first line. The per-size number `A (B, C)`, first size outside the
-   brackets, `-` for a size with no number (Requirements 1.3, 1.4).
+   brackets, `-` for a size with no number (Requirements 1.3, 1.4). A `-` is written only where the pattern prints
+   one, inside a row that the size works; a row that only some sizes work has an `only` prefix, as the Sizes wordings
+   of item 9 teach (Requirement 1.21 (d)).
 7. **Kinds of line.** Each line form of section 3 of `docs/notation.md` as listed in Requirement 1.2, with the stated
    count `(N sts)` and `(A (B, C) sts)`. Meaning is given only where the choice between forms depends on it
    (Requirement 1.16): `Repeat the last N lines M more times` counts back over the Reading's own lines; `Work even:`
@@ -172,9 +182,12 @@ A single template literal with no interpolation, so its value is fixed at load a
    gives the times in all, for rows written once in the reading, M is one less: "work the 10-round pattern (below) 4
    times", after the ten rounds are written as ten lines, is `Repeat the last 10 lines 3 more times`. The third
    example shows the case. M counts only the times more, while a group's `xN` counts every time the group is worked.
-   (Pending the user's confirmation: this replaces "M is always the pattern's number", because `knitting.md`'s rule
-   for rows printed apart writes 4 times as 3 more times.) Rows the pattern writes out and the body works a number of
-   times are row lines, never a `Work even:` line (item 9).
+   Rows the pattern writes out and the body works a set number of times are row lines, never a `Work even:` line
+   (item 9); a repeat the knitter may stop anywhere is a `Work even:` line (Requirement 1.21 (a)). The `Start with`
+   entry says that N, A, B and C are counts the pattern states for the needle at that point, never a sum made from
+   the stitches a row works (Requirement 1.21 (b)). The `Stitch pattern over` entry says that the line and its rows
+   go where the pattern prints them, before the cast-on or after the finishing, and never between two lines of a
+   piece (Requirement 1.21 (c)). Both point to the Pieces wordings of item 9.
 8. **A row's body.** Each element of section 4 as listed in Requirement 1.5, the group `(…) xN`, each stretch
    (`k to end`, `k to last N sts`, `k to marker`, `k to N sts before marker`, a group that stretches) with what each
    stops at, `holdN` for stitches put on a holder inside a row, and the rows worked again (`repeat row N`,
@@ -196,16 +209,27 @@ A single template literal with no interpolation, so its value is fixed at load a
    ("Work the 10-round basketweave pattern (below) 4 times") and a second way to make the same part ("Long sleeves"
    after "Short sleeves", "For a cropped body"). The Pieces rule for rows printed apart adds one sentence: each of
    those rows keeps the source of the pattern line it was read from, so its source can be a larger number than the
-   source of the line after it (Requirement 1.18).
+   source of the line after it (Requirement 1.18). The bullets `knitting.md` added for the false red lines also sit
+   beside their neighbours, copied word for word (Requirement 1.21): under Sizes, a row that only some sizes work
+   carries `Sizes 1-4 only:` and a `-` stands only where the pattern prints one; at the end of Repeats, a repeat the
+   knitter may stop anywhere ("rep rows 1-12 ten times, or until the edging fits", "work 15 repeats or to desired
+   length", "repeat until the band reaches the neck") is `Work even:`, never `Repeat the last N lines M more times`;
+   at the end of Pieces, the count of `Start with` is a number the pattern states ("58 sts remain for the front",
+   "you now have 29 + 22 + 29 sts"), a row that binds off, turns part-way or leaves stitches on another needle ("BO 6,
+   p1, k40, p2, turn; leave the rest on a spare needle") is `Unclear:` followed by `Start with unknown stitches`
+   unless the pattern states the count, and `Stitch pattern over ...` and its rows go before the cast-on or after the
+   finishing, never between two lines of a piece.
 10. **What the notation cannot say.** Each case of `knitting.md` with its line: `Chart:` for rows worked from a chart
     the pattern does not write out; `Unclear:` for short rows, shaping at two edges on different schedules "at the
     same time", both sides of a neck worked at once, a count given only per needle; `Work even:` for rows that leave
     the count alone. Each is followed by the pattern's own words, never guessed and never left out (Requirement
     1.10). Then a closing paragraph narrows `Unclear:` and `Work even:` (Requirement 1.18): `Unclear:` is for the
-    cases named and otherwise only for a part no line of the notation can say as the pattern writes it; a part
-    written `Unclear:` is never counted, so a mistake in it is never found; a schedule of shaping at one edge and a
-    repeat that ends with stitches but no number are never `Unclear:`, because the notation says them; and rows the
-    body works a number of times are never a `Work even:` line.
+    cases named, for a row that binds off, turns part-way or leaves stitches on another needle (as Pieces teaches),
+    and otherwise only for a part no line of the notation can say as the pattern writes it; a part written
+    `Unclear:` is never counted, so a mistake in it is never found; a schedule of shaping at one edge and a repeat
+    that ends with stitches but no number are never `Unclear:`, because the notation says them; rows the body works
+    a set number of times are never a `Work even:` line, as Pieces teaches; and rows the knitter may stop anywhere
+    ("or until the edging fits") are always one, as Repeats teaches.
 11. **What you leave out.** Materials, gauge, measurements, schematics, assembly and finishing (Requirement 1.11).
 12. **Examples.** Three invented excerpts and their readings (below).
 
@@ -318,7 +342,10 @@ heading is not counted among the lines `Repeat the last` counts back over. Line 
 the band is not written a second time after it. Line 5 is one line for each part of the schedule, with the times the
 pattern prints ("twice" is `x2`); the plain rows between the decreases are not written, and the count stated after
 the schedule goes on its last line. The sources run 10 to 14 and then back to 4: a source may be larger than the next
-line's (Requirement 1.18).
+line's (Requirement 1.18). Two sentences end the note (Requirement 1.21): "Had line 4 said "3 times, or until the
+piece fits", the times would be a suggestion: line 4 would be `Work even:` and its words, and the band would not be
+written as rows. Had the pattern printed the band before the cast-on and named it only in a `Work even:` line, its
+rows would go under `Stitch pattern over ...` before the cast-on, never between lines 3 and 5."
 
 Counted by the counter, every line of the third example is green or without colour in both sizes: 30 (34) stitches
 through the band and its repeats, then 29 (33) after the first decrease, 27 (30) after the second part of the
@@ -335,6 +362,14 @@ All three examples meet the same conditions, and so must any example added later
 - nothing is copied from `sets/` (Requirement 1.14).
 
 The four markers appear nowhere else in the Instructions (Requirement 1.13).
+
+**Open decision: numbers for the sizes an `only` row skips.** Section 2 of `docs/notation.md` makes a line whose
+list length is not the number of sizes grey, so a row under `Sizes 1-4 only:` in an 8-size pattern still needs 8
+numbers in each list. When the pattern prints numbers only for sizes 1-4 ("Sizes XS-L only: dec 3 (2, 1, 0) times"),
+the reader can copy the four numbers (the line is grey in sizes 1-4, never red) or write `-` for sizes 5-8 (the line
+is counted, and those `-` are never used because the line is skipped there, but `knitting.md` now says a `-` stands
+only where the pattern prints one). The user decides. Until then the Instructions say nothing beyond the words of
+`knitting.md`, so a model that copies the four numbers gets a grey line, which is safe.
 
 ### The call (`src/reader/read.ts`)
 
@@ -661,6 +696,17 @@ Example tests:
   be a larger number than the source of the line after it. Requirement 1.9's key words now include the sixth number
   (`to last 4 sts`, "counted from the ending as written") and "rep from * once" as `x2`, and Requirement 1.17's
   include the M rule (`Repeat the last 10 lines 3 more times`).
+- The order of duties and the four rules (Requirements 1.20, 1.21, 9.17): the guard above also lists "rep rows 1-12
+  ten times, or until the edging fits", "58 sts remain for the front", "BO 6, p1, k40, p2, turn; leave the rest on a
+  spare needle" and `Sizes 1-4 only:`, so the test fails if it stops taking them from `knitting.md`. A test checks
+  the sentences of Requirement 1.20 by their key words (never write a count or a repeat the pattern does not state;
+  `Unclear:` or `Work even:` when not sure; every row that can be counted as a row; the four parts named as rows), and
+  checks that the heading of the two duties comes before the heading of the rule on numbers in `instructions`. It
+  checks the sentences of Requirement 1.21 by their key words: `Work even:` and "never `Repeat the last" for a repeat
+  the knitter may stop anywhere; "never a sum" at `Start with`, with `Unclear:` and `Start with unknown stitches`
+  after a row that turns part-way; "before the cast-on or after the finishing" and "never between two lines of a
+  piece" at `Stitch pattern over`; the `-` written only where the pattern prints one; and the two sentences that end
+  the third example's note.
 - The third example (Requirements 1.19, 9.16): there are at least three Example_Readings, and one of them, parsed
   with `parseReading`, holds a group `x2` read from a pattern line with "once", a `Repeat the last` line whose source
   is smaller than the source of the line before it, and two or more shaping row lines with the same source, the last

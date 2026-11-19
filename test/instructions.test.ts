@@ -106,14 +106,32 @@ test('the instructions carry the Repeat the last rule of Requirement 1.17', () =
 
 test('the instructions keep Unclear and Work even for what the notation cannot say', () => {
   assert.deepEqual(missing([
-    'Use `Unclear:` for the cases named above, and otherwise only for a part that no line of the notation can say as the pattern writes it',
+    'Use `Unclear:` for the cases named above, for a row that binds off, turns part-way or leaves stitches on another needle',
+    'otherwise only for a part that no line of the notation can say as the pattern writes it',
     'A part written as `Unclear:` is a part whose stitches are never counted',
     'a schedule of shaping at one edge is one shaping line for each part',
     'a repeat that ends with stitches but no number is a group to the last N sts followed by the ending',
-    'Rows the body works a number of times are never a `Work even:` line',
-    'Rows the pattern writes out, and that the body works a number of times, are row lines, never a `Work even:` line',
+    'Rows the body works a set number of times are never a `Work even:` line',
+    'rows the knitter may stop anywhere ("or until the edging fits") are always one',
+    'Rows the pattern writes out, and that the body works a set number of times, are row lines, never a `Work even:` line',
+    'A repeat the knitter may stop anywhere is a `Work even:` line',
     'its source can be a larger number than the source of the line after it',
   ]), []);
+});
+
+test('the instructions say the order of the two duties, and the rules against the four false reds', () => {
+  assert.deepEqual(missing([
+    '# Your two duties, in this order',
+    'First, never write a count or a repeat that the pattern does not state',
+    'write `Unclear:` or `Work even:` with the pattern\'s words',
+    'Second, inside that limit, write every row that can be counted as a row',
+    'a schedule of shaping at one edge with the times it prints, a repeat that ends with stitches, "rep from * once" as `x2`',
+    'write it only where the pattern prints one, inside a row that this size does work',
+    'never a sum you make from the stitches a row works',
+    'never between two lines of a piece',
+    'Had line 4 said "3 times, or until the piece fits", the times would be a suggestion',
+  ]), []);
+  assert.ok(flat.indexOf('# Your two duties') < flat.indexOf('# Numbers'), 'the duties come after the numbers rule');
 });
 
 test('the instructions carry the source rules of Requirements 3.1 to 3.5', () => {
@@ -160,8 +178,10 @@ test('the instructions hold every wording and notation of the paragraphs Sizes, 
   for (const rule of [
     'rep from * once', '... ending k3', 'Next row x4 (4, 4, 2, 2): dec, k to end',
     'Work the 10-round basketweave pattern (below) 4 times', 'Long sleeves',
+    'rep rows 1-12 ten times, or until the edging fits', 'repeat until the band reaches the neck',
+    '58 sts remain for the front', 'BO 6, p1, k40, p2, turn; leave the rest on a spare needle', 'Sizes 1-4 only:',
   ]) {
-    assert.ok(wanted.includes(rule), `the test no longer takes ${rule} from knitting.md`);
+    assert.ok(wanted.map(collapse).includes(rule), `the test no longer takes ${rule} from knitting.md`);
   }
   assert.deepEqual(missing(wanted), []);
 });
