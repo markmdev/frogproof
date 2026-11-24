@@ -74,7 +74,7 @@ centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 3
    red, unless every size has one. A 2px rule under each side: ink on paper, chalk on slate.
 4. **One band per line of the pattern's text,** in the pattern's order (below).
 5. **Your own pattern.** Paper: "Does yours add up?" (Newsreader 30px) and the paste box. Slate: "Count it."
-   (Hanken Grotesk 800, 30px), the button "Count the stitches" with "Your pattern is read once and not kept." beside
+   (Hanken Grotesk 800, 30px), the button "Count the stitches" with "Frogproof doesn't keep your pattern." beside
    it, the box's state when it has one, and "PATTERNS WE CHECKED": each saved check as its name in bold and under it
    the designer and what was found, one line each, linked.
 6. **Foot.** Paper: "Only the lines a check needs are shown. Each pattern belongs to its designer." Slate: "A model
@@ -170,16 +170,18 @@ grey before its line is read, the size heads included.
 ## The paste box
 
 A textarea on `#fbf6ea`, 1.5px ink border, 6px corners, at least 168px tall, DM Mono 14px. Its placeholder: "Paste
-the written directions here, from the cast-on to the bind-off." Under it, the number of lines in ink-soft 12.5px
-once there is text. A state shows under the button on slate-2 with 10px corners, a bold first sentence and a second
+the written directions here, from the cast-on to the bind-off." Under it, once there is text, in ink-soft 12.5px:
+"17 lines · 808 of 30,000 characters". Over 30,000 characters, the most one reading takes, the line turns ink and
+the character count is marked like a red line's number: "762 lines · 41,180 of 30,000 characters", 41,180 marked.
+A state shows under the button on slate-2 with 10px corners, a bold first sentence and a second
 one; a state that asks the person to change something has a 3px bad rule on its left.
 
 | State | Button | Words |
 |---|---|---|
 | empty | "Count the stitches", disabled | none |
 | ready | "Count the stitches" | none |
-| more lines than one reading takes | disabled | "That's more than one piece." / "Paste one piece at a time, like the back or a sleeve: up to N lines." |
-| counting paused by the day's limit | disabled | "Counting new patterns is paused for today." / "It starts again at HH:MM. The checked patterns on this page still open." |
+| over 30,000 characters | disabled | "That's more than one piece." / "One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve." |
+| counting paused by the day's limit | disabled | "Counting new patterns is paused for today." / "It starts again at HH:MM. The checked patterns on this page still open." HH:MM is 00:00 UTC, written by the browser in the visitor's own time. |
 | nothing in it reads as rows | "Count the stitches" | "Nothing here reads as rows to count." / "Paste the written directions, from the cast-on to the bind-off." |
 | the reading stopped partway | "Count it again" | "The reading stopped at line 10 of 17." / "Nothing was kept. Count it again." |
 
@@ -203,10 +205,14 @@ The two cloths stack inside each band: paper on top, the seam turned sideways (s
 
 Same top and foot. Title: paper "HOW WELL IT COUNTS", "Every pattern we tried" and a line on how they were read and
 frozen; slate "ON PATTERNS IT HAD NEVER SEEN" and the fresh set's number large in good ("N of M found"), then
-"Counted once, on the build we entered · 0 false alarms". Then one band per set: paper, the set's name in Newsreader
-24px and what is in it in two or three sentences; slate, the set's number large in good (Hanken Grotesk 800, 44px)
-with "of 15 found" beside it, and every pattern by its title, three columns, each linked to its designer's page, a
-miss in bad followed by " · missed". A last band: "Check it yourself", and `npm run score` in DM Mono.
+"Counted once, on the build we entered · F false alarms" ("1 false alarm"). N, M and F are values the fresh set's one
+run prints in `npm run score`, never typed in; until that run exists, this part of the title is left out. Then one band
+per set: paper, the set's name in Newsreader 24px and what is in it in two or three sentences; slate, the set's number
+large in good (Hanken Grotesk 800, 44px) with "of T found" beside it, T being that set's own number of patterns ("of 15
+found", "of 9 found"); the set of patterns with no known error has nothing to find, so it shows its false reds instead,
+"0 of 5 with a false red", in good while it is 0, in bad above 0. Every number comes from `npm run score`. Then every
+pattern by its title, three columns, each linked to its designer's page, a miss in bad followed by " · missed". A
+last band: "Check it yourself", and `npm run score` in DM Mono.
 
 ## Motion
 
