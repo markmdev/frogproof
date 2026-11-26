@@ -192,7 +192,7 @@ Internals, each a small pure function:
   `Unclear` and `NotNotation`, which the AST keeps as text.
 - `accepts(line, lines)`: every `stated` number is in `ownPrinted`, and every `worked` number is in `earlierPrinted`
   (Requirement 3.2 to 3.4).
-- `replacement(line, lines, written)`: the Source prefix as written, the `Size … only:` prefix if the line has one,
+- `replacement(line, lines, written)`: the Source prefix as written, the `Sizes … only:` prefix if the line has one,
   then `Unclear: ` and the Pattern_Lines of the Source joined by one space (Requirement 3.5). A line with no Source
   becomes `Unclear:` with no words. The Counter reads `Unclear:` as grey and carries its doubt to later lines, as for
   any line it cannot read (`docs/notation.md`).
@@ -266,9 +266,9 @@ No red in a counted view: the no-red headline and, where the found list would be
 - The build writes each as `dist/checks/<name>.json`. A Page's script fetches its own JSON, runs
   `numberCheck(reading, words)`, then `check()`, then `drawView`. No model call (Requirement 2.1). Nothing moves when
   the page opens (look.md, "Motion").
-- **"PATTERNS WE CHECKED"** (Requirement 2.10, 2.11) is written into each page's HTML by the build: all four, in
-  listing order, each as its `title` and under it `by` and `found`, linked to its Page; the Page's own entry is not a
-  link and its name is in chalk-soft.
+- **"PATTERNS WE CHECKED"** (Requirement 2.10, 2.11) is written by the build into the HTML of the Home_Page and each
+  Pattern_Page: all four, in listing order, each as its `title` and under it `by` and `found`, linked to its Page;
+  the Page's own entry is not a link and its name is in chalk-soft.
 - The title line of a saved check: `by`, `edition`, and a link "the pattern's own page" to `page` (Requirement 2.5).
 
 ### The Paste_Box: `site/src/paste-box.ts`
@@ -313,10 +313,12 @@ export function splitItems(buffer: string, chunk: string): { items: StreamItem[]
 
 `splitItems` takes newline-delimited JSON across chunk borders. The browser:
 
-1. Answers with no `line` first: `refused: 'turnstile'` is `robot`; a state is that Box_State (Requirement 4.13);
-   `refused: 'length'` is Open question 3; anything else, or a broken connection, is `unreachable`.
-2. On the first `line`: draws the Check_View titled "Your pattern" in place of the saved check, every Pattern_Line at
-   once, and scrolls to its title (Requirement 4.8). The top button changes to look.md's second wording.
+1. Answers that are not a stream: `refused: 'turnstile'` is `robot`; a state is that Box_State (Requirement 4.13);
+   `refused: 'length'` is `over`; anything else, or a broken connection, is `unreachable`. The saved check stays and
+   only the box shows the state.
+2. When the answer starts its stream (the Gate passed): draws the Check_View titled "Your pattern" in place of the
+   saved check, every Pattern_Line at once, and scrolls to its title (Requirement 4.8; look.md, "While a pasted
+   pattern is read"). The top button changes to look.md's second wording.
 3. On each `line`: adds it to the lines so far, runs `numberCheck` and `check()` on all of them, and redraws as
    look.md's "While a pasted pattern is read" says (Requirement 4.9). The Band being read is the Band of the last
    line's Band_Line; the headline is "Reading line X of Y" with the same X and Y as below. A pasted piece is at most
@@ -325,7 +327,10 @@ export function splitItems(buffer: string, chunk: string): { items: StreamItem[]
    (Requirement 4.10), otherwise `nothing` (Requirement 4.11).
 5. On `end: 'cut'` or `'stopped'`, or a stream that breaks after its first line and before an end: `dropped`, with
    `at` = the Pattern_Line of the last Band that received a Reading_Line and `of` = `patternLines(pattern).length`
-   (Requirement 4.12).
+   (Requirement 4.12). A stream that ends `cut` or `stopped`, or breaks, before any line is `unreachable`
+   (Requirement 4.7).
+   After `nothing`, `dropped` or an `unreachable` stream, the pasted view stays as it is and the box says what
+   happened; the view goes when the visitor counts again or opens a saved check.
 6. The pattern and the reading live in variables of the page's script only: no `localStorage`, `sessionStorage`,
    IndexedDB, cookie or address change (Requirement 4.14).
 
@@ -384,8 +389,10 @@ Booking before the `end` line means the booking is done while the request is sti
 needed. The answer is `content-type: application/x-ndjson`, `cache-control: no-store`.
 
 **Recognising No_Credit** is `isNoCredit(error)`: a `ReaderError` thrown before the stream's first event whose
-message, as `read.ts` builds it from Anthropic's `error.message`, says the credit balance is too low. What Anthropic
-documents about this answer is in Open question 2.
+status is 400 or 402 and whose message, as `read.ts` builds it from Anthropic's `error.message`, contains "credit
+balance is too low", ignoring case. This was measured on the team's own empty key: Anthropic answered status 400,
+error type `invalid_request_error`, message "Your credit balance is too low to access the Anthropic API. Please go to
+Plans & Billing to upgrade or purchase credits." A 402 with other words, or a spend-limit 400, ends as `stopped`.
 
 **Nothing kept** (Requirement 4.15, 5.12): the Worker has no `console` call; no answer carries the key, the Token or the
 pattern; `read.ts` already scrubs the key from its errors and the Worker writes no error text into any answer.
@@ -394,8 +401,9 @@ pattern; `read.ts` already scrubs the key from its errors and the Worker writes 
 
 `stateNow(db, now)` runs the state query once and answers, in this order: `{ state: 'paused' }` during the Total_Pause
 or the No_Credit_Pause; `{ state: 'day', opens }` when today's sum leaves no room for one Set_Aside, `opens` being the
-ISO time of the next 00:00 UTC; otherwise `{ state: 'open' }`. Which Set_Aside "one Set_Aside" means here, with no
-pattern yet, is Open question 1; the design uses `ROOM`, a constant in `worker/ledger.ts`.
+ISO time of the next 00:00 UTC; otherwise `{ state: 'open' }`. With no pattern yet, "one Set_Aside" here is `ROOM`,
+the Set_Aside of an empty pattern, a constant in `worker/ledger.ts`. A larger paste that no longer fits is refused by
+the Gate with the state (Requirement 4.13).
 
 ### The reader reports usage: `src/reader/read.ts` (Requirement 7)
 
@@ -435,7 +443,7 @@ export async function* readLines(text: string, options: ReadOptions):
 | `app.js` | esbuild bundle of `site/src/main.ts`, `format: 'esm'`, minified |
 | `style.css` | `site/style.css` |
 | `fonts/*.woff2` and the three OFL files | `site/fonts/` |
-| `icon.svg`, `frog.svg`, `frog-asleep.svg`, `share.png` | `docs/look/` |
+| `icon.svg`, `touch-icon.png`, `frog.svg`, `frog-asleep.svg`, `share.png` | `docs/look/` |
 | `checks/<name>.json` | `site/saved-checks.ts` |
 | `results.json` | `src/score/sets.ts` |
 
@@ -444,12 +452,15 @@ export async function* readLines(text: string, options: ReadOptions):
 - **Head** (Requirement 9): `<title>` and `<meta name="description">` from look.md's "Words", a Pattern_Page's title
   taking its Check_File's `title`; `og:title`, `og:description`, `og:image`, `og:url`, `twitter:card`
   (`summary_large_image`) and `twitter:image`, the pictures at `https://frogproof.dev/share.png`;
-  `<link rel="icon" href="/icon.svg" type="image/svg+xml">` and `<link rel="apple-touch-icon" href="/icon.svg">`.
+  `<link rel="icon" href="/icon.svg" type="image/svg+xml">` and `<link rel="apple-touch-icon" href="/touch-icon.png">`,
+  `touch-icon.png` being the 180×180 picture made from `icon.svg` in `docs/look/`.
 - **Fonts and outside addresses** (Requirement 9.5, 9.6): `@font-face` rules in `style.css` point at `/fonts/*.woff2`.
   The only outside address on any page is Turnstile's script,
   `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`.
 - **The Missing_Page**: look.md's "The page that isn't there", its quiet button linking to `/`. look.md names the
   Mossbank pictures `gallery-*` and says the frog is "not on the gallery", so the gallery is the Home_Page.
+- **The Results_Page and the Missing_Page** have no "Your own pattern" band: no paste box, no "PATTERNS WE CHECKED"
+  and no Frog there (the Missing_Page keeps its Frog on its title band). Their top button links to `/#count-it`.
 
 ### Commands and settings (Requirement 10)
 
@@ -527,14 +538,15 @@ const bytes = (text: string): number => new TextEncoder().encode(text).length;
 export const setAside = (pattern: string): number =>
   (bytes(instructions) + bytes(numberedPattern(pattern))) * 4 + 32_000 * 20;
 export const realCost = ({ input, output }: Usage): number => Math.ceil(input * 4 + output * 20);
-export const ROOM = setAside('x');
+export const ROOM = setAside('');
 ```
 
 - `setAside` counts UTF-8 bytes, so "ñ" counts 2 and "🧶" 4, while the 30,000 cap counts `pattern.length`, where "🧶"
   is 2 (Requirement 5.6, 11.3).
 - The Set_Aside takes each input byte as one token at most. Real_Cost then stays within the Set_Aside, which keeps the
   limits after booking; the tests generate Usage within that bound.
-- `ROOM` is the proposal of Open question 1.
+- `ROOM` is the Set_Aside of an empty pattern: the instructions and the numbered empty pattern, the smallest
+  Set_Aside a call can have, so the day does not close early while small patterns still fit.
 
 `SET_ASIDE_SQL`, one statement (Requirement 6.2):
 
@@ -669,11 +681,12 @@ chunks at any byte positions, give back through `splitItems` the same lines in o
 
 ### Property 8: The ending decides the box
 
-For any Result, any ending and any last Band, `endState` gives the counted view when the ending is `complete` and some
+For any Result, any ending and any last Band or none, `endState` gives the counted view when the ending is `complete` and some
 line has a colour in some size; `nothing` when it is `complete` and no line has one; and `dropped` with `at` the last
-Band that received a Reading_Line and `of` the pasted pattern's number of Pattern_Lines when it is `cut` or `stopped`.
+Band that received a Reading_Line and `of` the pasted pattern's number of Pattern_Lines when it is `cut` or `stopped`
+after a Reading_Line; and `unreachable` when it is `cut` or `stopped` and no Band received a Reading_Line.
 
-**Validates: Requirements 4.10, 4.11, 4.12**
+**Validates: Requirements 4.7, 4.10, 4.11, 4.12**
 
 ### Property 9: The Gate stops at the first check that fails, and leaks nothing
 
@@ -709,11 +722,11 @@ otherwise.
 
 | What happens | Where | What the visitor sees |
 |---|---|---|
-| Pattern of 0 or over 30,000 characters, or no string | Gate (a) | `{ refused: 'length' }`; the browser's handling is Open question 3 |
+| Pattern of 0 or over 30,000 characters, or no string | Gate (a) | `{ refused: 'length' }`; the browser shows the over-30,000 state |
 | Turnstile refuses, the widget fails, or no Token | Gate (b), Paste_Box | look.md's state for the person check |
 | The Ledger refuses | Gate (c) | `{ state: 'day', opens }` or `{ state: 'paused' }`, its Box_State, the Frog asleep |
 | No_Credit before any line | `readResponse` | row booked at 0 with `no_credit` = 1; `{ state: 'paused' }` |
-| Any other Anthropic error before any line | `readResponse` | a Read_Stream of `{ end: 'stopped' }` only; the row keeps its Set_Aside; see Open question 5 |
+| Any other Anthropic error before any line | `readResponse` | a Read_Stream of `{ end: 'stopped' }` only; the row keeps its Set_Aside; the browser shows the can't-be-reached state |
 | The stream breaks after lines | `readResponse` | `{ end: 'stopped' }`; the row keeps its Set_Aside unless Usage is known |
 | The reading reaches the token limit | `readResponse` | `{ end: 'cut' }`; booked at Real_Cost |
 | The visitor leaves | `readResponse` | the body is cancelled, Anthropic's stream is cancelled, the row keeps its Set_Aside |
@@ -753,17 +766,19 @@ Property-based tests:
 | `test/gate.property.test.ts`, `test/gate.test.ts` | Property 9; a too-long pattern, a refused Token and a refused Set_Aside each with no call to the model (Requirement 11.4) |
 | `test/stream.test.ts` | the Read_Stream's lines and each ending, No_Credit booked at 0 and answered `paused` (Requirement 11.5) |
 | `test/ledger.property.test.ts`, `test/ledger.test.ts` | Property 10; the Day_Limit and Total_Limit at their boundaries, two Set_Asides where only one fits, booking the Real_Cost, the Set_Aside left when Usage is unknown, a No_Credit row; the states `paused` (total), `paused` (No_Credit), `open` 10 minutes after, `day`; the Set_Aside of a pattern with multi-byte characters and the 30,000 cap in JavaScript characters (Requirement 11.1 to 11.3) |
-| `test/worker.test.ts` | `/api/nope` and a wrong method answered 404 with the Missing_Page through a fake `ASSETS`; `wrangler.jsonc` has `not_found_handling: "404-page"` and `run_worker_first: ["/api/*"]` (Requirement 11.6) |
 | `test/page.test.ts` | the built HTML of each kind of page: titles, description, Open Graph and X tags, icon links, no outside address but Turnstile's, the Frog only in the own-pattern band and the Missing_Page, "PATTERNS WE CHECKED" in order with the own entry unlinked, `404.html` is the Missing_Page, the Site_Key from the environment or the live key |
 | `test/read.test.ts` | Property 11 in `test/read.property.test.ts`; a recorded stream's Usage and one without it (Requirement 11.7); the existing tests unchanged |
 | `test/score.test.ts`, `test/cli.test.ts` | `parseExpected` reads `source`; `npm run score` prints what it printed before |
 
-Not tested in `npm test`: the layout and motion in a real browser, Turnstile and Anthropic themselves, D1 in
-Cloudflare, `npm run ledger`, `npm run dev` and `npm run deploy`. A person tries them with `npm run dev`.
+Not tested in `npm test`: the layout and motion in a real browser, the Missing_Page answered with status 404 for an
+unknown address (Requirement 11.6), Turnstile and Anthropic themselves, D1 in Cloudflare, `npm run ledger`,
+`npm run dev` and `npm run deploy`. A person tries them with `npm run dev`. A test of the Missing_Page would only
+restate `wrangler.jsonc` and a fake that answers 404; a test's expected result must come from outside the code it
+tests.
 
-## Open questions
+## Decided
 
-Settled since the last draft and removed: the two tiers of the Number_Check and the Mossbank conflict (the hand check
+Settled in earlier drafts: the two tiers of the Number_Check and the Mossbank conflict (the hand check
 found every line of the four Saved_Readings accepted, so no reading changes); which numbers are checked; the sixth
 exempt number; what a Printed_Number is; a Replaced_Line on the page; the `Sizes:` line; the Box_States' words and
 triggers; where the No_Credit pause is kept; the results page's words and " · false red"; titles and description;
@@ -771,54 +786,26 @@ triggers; where the No_Credit pause is kept; the results page's words and " · f
 repository: the Missing_Page's "See a checked pattern" goes to `/`, because look.md names the Mossbank pictures
 `gallery-*` and says the Frog is not "on the gallery", so the gallery is the Home_Page.
 
-Still open:
+Decided by the user:
 
-1. **Which Set_Aside `GET /api/state` measures when there is no pattern yet** (Requirement 5.4, 5.5, and the
-   Total_Pause). *Proposal:* `ROOM = setAside('x')`, the smallest Set_Aside a call can have. `open` then means some
-   pattern can still be counted, and a larger paste that no longer fits is refused by the Gate with the state
-   (Requirement 4.13). The other choice, the largest Set_Aside of a 30,000-character pattern, would close the day
-   early by up to about a fifth of the Day_Limit while small patterns still fit.
+1. **The Set_Aside of `GET /api/state`:** `ROOM = setAside('')`, the Set_Aside of an empty pattern, so the day does
+   not close early.
 
-2. **How No_Credit is recognised.** Anthropic documents a 402 `billing_error` for billing or payment problems, and a
-   400 `invalid_request_error` when an organisation or workspace spend limit is reached; it documents error codes in
-   `error.details.error_code` and lists none for a low credit balance
-   ([Claude API errors](https://platform.claude.com/docs/en/api/errors)). The words "Your credit balance is too low to
-   access the Anthropic API" are not on that page; they are reported by users as the `message` of a 400
-   ([anthropic-sdk-typescript #618](https://github.com/anthropics/anthropic-sdk-typescript/issues/618)), and Anthropic's
-   page advises against matching messages in code. *Proposal:* No_Credit is an error before the first event whose
-   status is 400 or 402 and whose message contains "credit balance is too low", ignoring case, as the requirements'
-   definition says, with a recorded answer of that shape in the tests. A 402 with other words, or a spend-limit 400,
-   would then end as `stopped`. Content was rephrased for compliance with licensing restrictions.
+2. **No_Credit:** a 400 or 402 before the first event whose message contains "credit balance is too low", ignoring
+   case, as measured on the team's own empty key (see "Recognising No_Credit").
 
-3. **How the browser shows `{ "refused": "length" }`.** look.md's table has no row for it, and the browser never
-   sends an empty pattern or one over 30,000 characters, so it arrives only if the two disagree. *Proposal:* show the
-   over-30,000 state when the text is over 30,000 characters and the empty state otherwise.
+3. **`{ "refused": "length" }`:** the browser shows the over-30,000 state.
 
-4. **The "Your own pattern" band on the Results_Page and the Missing_Page.** Requirement 1.9 puts the Frog on the seam
-   of the "Your own pattern" band "of every Page", and Requirement 2.10 and look.md's "Words" list "PATTERNS WE CHECKED"
-   (which sits in that band) on every page; look.md's "The frog" says the Frog is not on the results page, and "The
-   results page" and "The page that isn't there" each list only "same top and foot" and their own bands. The top
-   button "scrolls to the paste box", which those two pages may not have. *Proposal:* the Results_Page and the
-   Missing_Page have no "Your own pattern" band, so no paste box, no Frog there (the Missing_Page keeps its Frog on its
-   title band) and no list; their top button links to `/#count-it`. That reads "every Page" in 1.9 and 2.10 as the
-   Home_Page and the Pattern_Pages.
+4. **The Results_Page and the Missing_Page** have no "Your own pattern" band; their top button links to `/#count-it`.
+   Requirement 1.9 and 2.10 name the Home_Page and the Pattern_Pages.
 
-5. **An Anthropic error before any line, other than No_Credit.** The Worker answers a Read_Stream that is only
-   `{ "end": "stopped" }`. Requirement 4.12 makes that "I dropped a stitch at line X of Y" with no Band that received a
-   line, so X has no value; Requirement 4.7 covers failures "before its first Reading_Line" but lists only answers that
-   are not Requirement 5's. *Proposal:* the browser shows the can't-be-reached state when the stream ends `cut` or
-   `stopped` before any line.
+5. **A stream that ends `cut` or `stopped` before any line:** the browser shows the can't-be-reached state.
 
-6. **When the pasted view replaces the saved check, and what stays after "Not a stitch in that" or a stopped
-   reading.** Requirement 4.8 says when the pattern is sent; a refusal or a state then comes back with nothing to
-   show, and look.md's "Nothing was kept" suggests the half-read view goes. *Proposal:* the pasted view replaces the
-   saved check on the first Reading_Line, not on sending; on `nothing` and `dropped` the saved check comes back and only
-   the box shows the state.
+6. **The pasted view** appears when the answer starts its stream, with every Pattern_Line at once. A refusal before
+   the stream keeps the saved check. After a stopped reading, "Not a stitch in that." or a stream that ends before any
+   line, the pasted view stays as it is until the visitor counts again or opens a saved check.
 
-7. **A Replaced_Line inside an `only` part.** Requirement 3.5 says the replacement keeps "the same Source" and does not
-   mention a `Size … only:` prefix. Dropping it would make every size grey, including sizes that do not work that row,
-   and carry the doubt into them. *Proposal, used in this design:* keep the `only` prefix too.
+7. **A Replaced_Line keeps its `Sizes … only:` prefix.**
 
-8. **The touch icon.** Requirement 9.4 and look.md make `icon.svg` the touch icon; iOS's home-screen icon does not use
-   an SVG `apple-touch-icon`, so the link will be ignored there. A PNG would need a picture made by a person (the
-   allowed packages cannot draw one) and is not asked for. Left as written.
+8. **The touch icon** is `docs/look/touch-icon.png` (180×180, made from `icon.svg`), copied into `dist/` and linked as
+   `apple-touch-icon`; `icon.svg` stays the favicon.

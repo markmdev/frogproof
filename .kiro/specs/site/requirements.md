@@ -115,8 +115,10 @@ no task deploys or sets a secret.
 - **Stream_Function**: `readLines` in `src/reader/read.ts`.
 - **Read_Command**: `npm run read -- <pattern.txt>`, the command in `src/cli/` that reads a pattern with the reader.
 - **Read_Stream**: the newline-delimited JSON that `POST /api/read` answers with once the Gate passes.
-- **No_Credit**: an error answer from Anthropic's Messages API, before the stream's first event, whose message says
-  the account's credit balance is too low.
+- **No_Credit**: an error answer from Anthropic's Messages API, before the stream's first event, with status 400 or
+  402 and an error message that contains "credit balance is too low", ignoring case. Measured on the team's own empty
+  key, Anthropic answered status 400, error type `invalid_request_error`, message "Your credit balance is too low to
+  access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."
 - **No_Credit_Pause**: the time while the newest Ledger row has `no_credit` = 1 and was written less than 10 minutes
   ago.
 - **Total_Pause**: the time while the sum of all Ledger rows leaves no room for one Set_Aside under the Total_Limit.
@@ -141,7 +143,7 @@ no task deploys or sets a secret.
 6. THE Site SHALL follow look.md's "Motion" on every Page, and SHALL move nothing WHILE the visitor's system asks for `prefers-reduced-motion`.
 7. THE Site SHALL follow look.md's "For everyone": each Band's accessible name with its sentence, focus shown as a 2px thread outline, links and the Paste_Box working by keyboard.
 8. THE Site SHALL use for the page's own words only the words of look.md's "Words": knitters' words, Pattern_Line numbers as the left gutter shows them, size names from the Check_File's `sizes` or 1, 2, 3 when they are empty.
-9. THE Site SHALL show the Frog only where look.md's "The frog" places it: on the seam of the "Your own pattern" band of every Page, and on the seam of the Missing_Page's title band.
+9. THE Site SHALL show the Frog only where look.md's "The frog" places it: on the seam of the "Your own pattern" band of the Home_Page and of each Pattern_Page, and on the seam of the Missing_Page's title band. The Results_Page and the Missing_Page have no "Your own pattern" band, and their top button links to `/#count-it`.
 
 ---
 
@@ -160,7 +162,7 @@ no task deploys or sets a secret.
 7. WHERE a Note_Entry holds a `box`, THE Check_View SHALL show under that Pattern_Line's words a box with the box's `label` and `words` as the Check_File writes them (look.md, Corrections, on saved checks).
 8. WHEN a Found_Row's Reading_Line has a Source that covers the Pattern_Line of a Note_Entry, THE Check_View SHALL end the Found_Row with that Note_Entry's chip: its `words` as the Check_File writes them, filled bad when `red` is true and outlined in dim when `red` is false.
 9. THE Browser_Code SHALL take the words of every chip, slip and box from the Check_File only, and SHALL add no words to them.
-10. THE Site SHALL list all four Saved_Checks under "PATTERNS WE CHECKED" on every Page, in the order `mossbank`, `bpt`, `love-letter`, `elf-hat`, each as its `title` and under it its `by` and its `found`, linked to its Page (look.md, The page, top to bottom, item 5).
+10. THE Site SHALL list all four Saved_Checks under "PATTERNS WE CHECKED" on the Home_Page and on each Pattern_Page, in the order `mossbank`, `bpt`, `love-letter`, `elf-hat`, each as its `title` and under it its `by` and its `found`, linked to its Page (look.md, The page, top to bottom, item 5).
 11. WHILE a Page shows a Saved_Check, THE Site SHALL show that Saved_Check's entry in "PATTERNS WE CHECKED" with no link and its name in chalk-soft (look.md, Words).
 12. THE Check_View SHALL show every number as the Pattern_Words print it or as the Counter counted it, with no rounding and no estimate.
 13. WHEN a Check_View is counted and no Reading_Line is red in any size, THE Check_View SHALL show the no-red headline and, in place of the found list, the no-red line of look.md's "The headline and the found list".
@@ -177,7 +179,7 @@ no task deploys or sets a secret.
 2. THE Number_Check SHALL accept a Stated_Number of a Reading_Line when the Stated_Number is equal to one of the Reading_Line's Own_Printed_Numbers.
 3. THE Number_Check SHALL accept a Worked_Number of a Reading_Line when the Worked_Number is equal to one of the Reading_Line's Earlier_Printed_Numbers.
 4. THE Number_Check SHALL accept a Reading_Line when every Stitch_Number the Reading_Line writes is accepted.
-5. IF a Reading_Line writes a Stitch_Number that is not accepted, THEN THE Number_Check SHALL hand the Counter, in that Reading_Line's place, the line `Unclear:` followed by the Pattern_Words of its Source lines, with the same Source, so that the line is grey and the Counter carries its doubt as for any line it cannot read.
+5. IF a Reading_Line writes a Stitch_Number that is not accepted, THEN THE Number_Check SHALL hand the Counter, in that Reading_Line's place, the line `Unclear:` followed by the Pattern_Words of its Source lines, with the same Source and the same `Sizes … only:` prefix when the Reading_Line has one, so that the line is grey and the Counter carries its doubt as for any line it cannot read.
 6. THE Number_Check SHALL leave Exempt_Numbers unchecked.
 7. THE Number_Check SHALL hand the Counter a Reading_Line it accepts with its text unchanged.
 8. THE Check_View SHALL show a Replaced_Line's reading as the reader wrote it, grey, with the sentence "The reading has a number the pattern doesn't print, so this line isn't counted." (look.md, Sentences under the cells, Grey).
@@ -193,19 +195,19 @@ no task deploys or sets a secret.
 
 #### Acceptance Criteria
 
-1. WHEN a Page loads, THE Browser_Code SHALL ask `GET /api/state` for the Box_State and SHALL show it before anything is pasted: `open` as empty or ready, `day` as the paused-by-the-day's-limit state with its time from `opens` in the visitor's own time, and `paused` as the paused-with-no-time-to-start-again state.
+1. WHEN the Home_Page or a Pattern_Page loads, THE Browser_Code SHALL ask `GET /api/state` for the Box_State and SHALL show it before anything is pasted: `open` as empty or ready, `day` as the paused-by-the-day's-limit state with its time from `opens` in the visitor's own time, and `paused` as the paused-with-no-time-to-start-again state.
 2. THE Paste_Box SHALL show each Box_State with the button and the words of look.md's paste-box table, as the table writes them.
 3. WHILE the Paste_Box holds text, THE Paste_Box SHALL show under it its count of Pattern_Lines and of characters out of 30,000, the characters counted as JavaScript's `length` counts them (look.md, The paste box).
 4. WHILE the Paste_Box shows one of the two paused states, THE Paste_Box SHALL show the Frog asleep; WHILE the Paste_Box shows any other Box_State, THE Paste_Box SHALL show the Frog awake (look.md, The frog).
 5. WHEN the visitor presses the count button, THE Browser_Code SHALL run the invisible Turnstile widget, which shows no box of its own, take a fresh Token, and send `POST /api/read` with `{ "pattern", "token" }`.
 6. IF the Turnstile widget fails to run or gives no Token, or `POST /api/read` answers `{ "refused": "turnstile" }`, THEN THE Paste_Box SHALL show the state of look.md's table for the check that you're a person that didn't pass or didn't run.
-7. IF `GET /api/state` fails, or `POST /api/read` fails before its first Reading_Line (no answer, an answer that is not one of Requirement 5's, or a broken connection), THEN THE Paste_Box SHALL show the state of look.md's table for Frogproof that can't be reached, with its button disabled until the Page is opened again.
-8. WHEN a pasted pattern is sent, THE Browser_Code SHALL show its Check_View in place of the Saved_Check at the top of the Page, titled as look.md's "The paste box" titles it, with every Pattern_Line shown at once, and SHALL scroll to its title.
+7. IF `GET /api/state` fails, or `POST /api/read` fails before its first Reading_Line (no answer, an answer that is not one of Requirement 5's, a broken connection, or a Read_Stream that ends with `cut` or `stopped` before any Reading_Line), THEN THE Paste_Box SHALL show the state of look.md's table for Frogproof that can't be reached, with its button disabled until the Page is opened again.
+8. WHEN the answer to `POST /api/read` starts its Read_Stream, THE Browser_Code SHALL show the pasted pattern's Check_View in place of the Saved_Check at the top of the Page, titled as look.md's "The paste box" titles it, with every Pattern_Line shown at once (look.md, While a pasted pattern is read), SHALL scroll to its title, and SHALL keep that Check_View as it is after the Read_Stream ends until the visitor counts again or opens a Saved_Check; an answer that is not a Read_Stream SHALL leave the Saved_Check shown and change only the Box_State.
 9. WHEN a Reading_Line arrives on the Read_Stream, THE Browser_Code SHALL run the Number_Check and the Counter on every Reading_Line arrived so far and SHALL fill the Bands as look.md's "While a pasted pattern is read" says.
 10. WHEN the Read_Stream ends with `complete` and at least one Reading_Line has a colour in at least one size, THE Browser_Code SHALL show the counted Check_View with its headline (look.md, The headline and the found list).
 11. WHEN the Read_Stream ends with `complete` and no Reading_Line has a colour in any size, THE Paste_Box SHALL show the state of look.md's table for nothing in it reading as rows.
-12. WHEN the Read_Stream ends with `cut` or `stopped`, or the stream breaks after its first Reading_Line and before an end, THE Paste_Box SHALL show the state of look.md's table for the reading that stopped partway, its first number being the Pattern_Line of the last Band that received a Reading_Line and its second the number of Pattern_Lines of the pasted pattern.
-13. WHEN `POST /api/read` answers with a state (`day` or `paused`), THE Paste_Box SHALL show the Box_State of that state, as in criterion 1.
+12. WHEN the Read_Stream ends with `cut` or `stopped` after its first Reading_Line, or the stream breaks after its first Reading_Line and before an end, THE Paste_Box SHALL show the state of look.md's table for the reading that stopped partway, its first number being the Pattern_Line of the last Band that received a Reading_Line and its second the number of Pattern_Lines of the pasted pattern.
+13. WHEN `POST /api/read` answers with a state (`day` or `paused`) or with `{ "refused": "length" }`, THE Paste_Box SHALL show the Box_State of that state, as in criterion 1, or for `length` the state of look.md's table for over 30,000 characters.
 14. THE Browser_Code SHALL keep a pasted pattern and its reading in the page's memory only: not in `localStorage`, `sessionStorage`, IndexedDB, cookies or the address.
 15. THE Worker SHALL keep no pasted pattern and no reading: not in the Ledger, not in a log.
 
@@ -293,7 +295,7 @@ no task deploys or sets a secret.
 1. THE Site SHALL give the Home_Page, each Pattern_Page, the Results_Page and the Missing_Page the `<title>` that look.md's "Words" gives that page, a Pattern_Page's taking its Check_File's `title`.
 2. THE Site SHALL give every Page and the Missing_Page a `<meta name="description">` with the one description of look.md's "Words".
 3. THE Site SHALL give every Page Open Graph and X card tags whose picture is `docs/look/share.png`, at an absolute address on https://frogproof.dev.
-4. THE Site SHALL give every Page `docs/look/icon.svg` as its favicon and its touch icon.
+4. THE Site SHALL give every Page `docs/look/icon.svg` as its favicon and `docs/look/touch-icon.png` (180×180, made from `icon.svg`) as its touch icon, linked as `<link rel="apple-touch-icon" href="/touch-icon.png">`.
 5. THE Site SHALL load fonts only from the woff2 files of `site/fonts/`, served by the Site itself (look.md, Type), and from no font service.
 6. THE Site SHALL load no script, style, font or picture from an address outside the Site, except Turnstile's script.
 
@@ -305,7 +307,7 @@ no task deploys or sets a secret.
 
 #### Acceptance Criteria
 
-1. WHEN a person runs `npm run build`, THE build SHALL write into `dist/` the Pages, the Missing_Page, the Browser_Code bundled by esbuild, the fonts, the icon, the Frog's two pictures, the share picture, each Saved_Check as JSON and the Results_Page's numbers as JSON.
+1. WHEN a person runs `npm run build`, THE build SHALL write into `dist/` the Pages, the Missing_Page, the Browser_Code bundled by esbuild, the fonts, the icon, the touch icon, the Frog's two pictures, the share picture, each Saved_Check as JSON and the Results_Page's numbers as JSON.
 2. WHEN `npm run build` runs and the environment gives `TURNSTILE_SITE_KEY`, THE build SHALL write that value into the Pages as the Site_Key.
 3. WHEN `npm run build` runs and the environment gives no `TURNSTILE_SITE_KEY`, THE build SHALL write the live key `0x4AAAAAAGUd6R2Jr9UgPm2-` into the Pages as the Site_Key.
 4. WHEN a person runs `npm run dev`, THE command SHALL build with `TURNSTILE_SITE_KEY` set to the test site key `1x00000000000000000000AA`, and run `wrangler dev` on 127.0.0.1 with a local database and the test secret `1x0000000000000000000000000000000AA` in `.dev.vars`.
@@ -328,7 +330,7 @@ no task deploys or sets a secret.
 3. THE Test_Suite SHALL test the Set_Aside on a pattern whose UTF-8 bytes outnumber its JavaScript characters, and that the 30,000 cap counts JavaScript characters.
 4. THE Test_Suite SHALL test the Gate's order with a fake `fetch`: a too-long pattern, a refused Token and a refused Set_Aside each SHALL mean no call to the model.
 5. THE Test_Suite SHALL test the Read_Stream's lines and each of its three endings, `complete`, `cut` and `stopped`.
-6. THE Test_Suite SHALL test that an address that is none of the Pages and none of the Built_Files is answered with status 404 and the Missing_Page.
+6. WHEN a person runs `npm run dev`, THE person SHALL check by hand that an address that is none of the Pages and none of the Built_Files is answered with status 404 and the Missing_Page; THE Test_Suite leaves this out, because such a test would only restate `wrangler.jsonc`.
 7. THE Test_Suite SHALL test the Stream_Function's Usage on a recorded stream, and its missing Usage on a stream that does not report it.
 8. THE Test_Suite SHALL test the Number_Check on invented Reading_Lines: lines it accepts, lines it replaces, a Stated_Number printed only on an earlier Pattern_Line (replaced), a Worked_Number printed only on an earlier Pattern_Line (accepted), and each kind of Exempt_Number left unchecked.
 9. THE Test_Suite SHALL test that the Number_Check changes no Reading_Line of the four Saved_Readings.

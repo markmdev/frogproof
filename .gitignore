@@ -3,3 +3,4 @@ dist/
 .kiro-run/
 *.cast
 .env
+.dev.vars

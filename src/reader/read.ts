@@ -1,8 +1,11 @@
 import { instructions } from './instructions.ts';
+import { numberedPattern } from '../pattern-lines.ts';
 
 export type ReadOptions = { apiKey: string; fetch?: typeof fetch; signal?: AbortSignal };
 export type ReadResult = { reading: string; complete: boolean };
 export type ReaderError = Error & { status?: number };
+export type Usage = { input: number; output: number };
+export type LinesEnd = { complete: boolean; usage?: Usage };
 
 const URL = 'https://api.anthropic.com/v1/messages';
 const MODEL = 'claude-opus-5-5';
@@ -11,18 +14,11 @@ const VERSION = '2026-10-21';
 
 const UNREADABLE = 'the answer of the Messages API could not be read';
 
-const numberLines = (text: string): string => {
-  if (text === '') return '';
-  const lines = text.split(/\r?\n/);
-  if (/\r?\n$/.test(text)) lines.pop();
-  return lines.map((line, i) => `${i + 1}| ${line}`).join('\n');
-};
-
 const requestBody = (patternText: string, stream: boolean) => ({
   model: MODEL,
   max_tokens: MAX_TOKENS,
   system: instructions,
-  messages: [{ role: 'user', content: numberLines(patternText) }],
+  messages: [{ role: 'user', content: numberedPattern(patternText) }],
   ...(stream ? { stream: true } : {}),
 });
 
@@ -119,6 +115,19 @@ const stopOfEvent = (event: unknown): string | undefined =>
     ? event.delta.stop_reason
     : undefined;
 
+const wholeNumber = (value: unknown): number | undefined =>
+  Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : undefined;
+
+const inputOfEvent = (event: unknown): number | undefined =>
+  isObject(event) && event.type === 'message_start' && isObject(event.message) && isObject(event.message.usage)
+    ? wholeNumber(event.message.usage.input_tokens)
+    : undefined;
+
+const outputOfEvent = (event: unknown): unknown =>
+  isObject(event) && event.type === 'message_delta' && isObject(event.usage) ? event.usage.output_tokens : undefined;
+
+const isMessageDelta = (event: unknown): boolean => isObject(event) && event.type === 'message_delta';
+
 const streamError = (event: unknown, key: string): ReaderError | undefined => {
   if (!isObject(event) || event.type !== 'error') return undefined;
   const error = isObject(event.error) ? event.error : {};
@@ -129,7 +138,7 @@ const streamError = (event: unknown, key: string): ReaderError | undefined => {
 export async function* readLines(
   patternText: string,
   options: ReadOptions,
-): AsyncGenerator<string, { complete: boolean }, undefined> {
+): AsyncGenerator<string, LinesEnd, undefined> {
   const key = options.apiKey;
   const response = await send(requestBody(patternText, true), options);
   if (!response.ok) throw await failedAnswer(response, key);
@@ -139,6 +148,10 @@ export async function* readLines(
   let buffer = '';
   let pending = '';
   let stop: string | null = null;
+  let input: number | undefined;
+  let output: number | undefined;
+  const ending = (complete: boolean): LinesEnd =>
+    input === undefined || output === undefined ? { complete } : { complete, usage: { input, output } };
   try {
     for (;;) {
       let chunk: Awaited<ReturnType<typeof reader.read>>;
@@ -154,6 +167,8 @@ export async function* readLines(
         const error = streamError(event, key);
         if (error !== undefined) throw error;
         stop = stopOfEvent(event) ?? stop;
+        input = inputOfEvent(event) ?? input;
+        if (isMessageDelta(event)) output = wholeNumber(outputOfEvent(event));
         const lines = takeLines(pending, textOfEvent(event));
         pending = lines.rest;
         yield* lines.lines;
@@ -162,9 +177,9 @@ export async function* readLines(
     }
     if (stop === 'end_turn') {
       if (pending !== '') yield pending;
-      return { complete: true };
+      return ending(true);
     }
-    if (stop === 'max_tokens') return { complete: false };
+    if (stop === 'max_tokens') return ending(false);
     if (stop === null) throw readerError(UNREADABLE, key);
     throw stoppedWith(stop, key);
   } finally {

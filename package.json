@@ -1,17 +1,24 @@
 {
-  "name": "adds-up",
+  "name": "frogproof",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && node --import tsx --test \"test/**/*.test.ts\"",
+    "test": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.site.json --noEmit && tsc -p tsconfig.worker.json --noEmit && node --import tsx --test \"test/**/*.test.ts\"",
     "score": "node --import tsx src/cli/score.ts",
     "check": "node --import tsx src/cli/check.ts",
-    "read": "node --import tsx src/cli/read.ts"
+    "read": "node --import tsx src/cli/read.ts",
+    "build": "node --import tsx site/build.ts",
+    "dev": "TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build && wrangler d1 migrations apply frogproof --local && wrangler dev --ip 127.0.0.1",
+    "deploy": "npm run build && wrangler d1 migrations apply frogproof --remote && wrangler deploy",
+    "ledger": "wrangler d1 execute frogproof --remote --command \"$(node --import tsx -e \"import('./worker/ledger.ts').then(m => process.stdout.write(m.LEDGER_SQL))\")\""
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
     "fast-check": "^4.10.3",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.168.0"
   }
 }
