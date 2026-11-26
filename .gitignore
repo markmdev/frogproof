@@ -4,3 +4,4 @@ dist/
 *.cast
 .env
 .dev.vars
+.wrangler/
