@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: look
-description: How Frogproof's pages look, read and move: colours, type, the seam, each line's counts and sentences, the paste box and its states, the phone layout, the results page, the share picture and the icon. Use when building or changing anything a person sees on the site.
+description: How Frogproof's pages look, read and move: colours, type, the seam, each line's counts and sentences, the paste box and its states, the frog, the phone layout, the results page, the missing page, the share picture and the icon. Use when building or changing anything a person sees on the site.
 ---
 
 # The look: the seam
@@ -13,9 +13,10 @@ code, and the page shows exactly that.
 
 The pictures in `docs/look/` show every part of this file on real counter output: the Mossbank back (`gallery-*`),
 a pasted three-size hat with one misprint while it is read and once it is counted (`reading-*`, `pasted-*`), the same
-hat corrected (`clean-*`), a 19-size pattern (`sizes-*`), the paste box's states (`box-states.png`), the results page
-(`results.png`), the share picture (`share.png`) and the icon (`icon.svg`). Where this file and a picture differ,
-this file holds.
+hat corrected (`clean-*`), a 19-size pattern (`sizes-*`), the paste box's states with the frog (`box-states.png`,
+`own-phone.png`), the results page (`results.png`), the missing page (`not-found-*`), the share picture (`share.png`),
+the icon (`icon.svg`) and the frog (`frog.svg`, `frog-asleep.svg`). Where this file and a picture differ, this file
+holds.
 
 ## Colours
 
@@ -36,8 +37,8 @@ this file holds.
 | bad-ink | `#2a0c07` | text on bad |
 
 Red means a disagreement and nothing else. Green means a count that adds up and nothing else. Gold is only the
-seam, the main button and the outline of a count that settles a misprint. Nothing else on the page is coloured: no
-gradients, no shadows, no glow.
+seam, the main button, the frog's stitches and the outline of a count that settles a misprint. Nothing else on the
+page is coloured: no gradients, no shadows, no glow.
 
 ## Type
 
@@ -73,10 +74,10 @@ centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 3
    grid as the cells below, 12px Hanken Grotesk 700 in chalk-soft; a size's name is bad when one of its lines is
    red, unless every size has one. A 2px rule under each side: ink on paper, chalk on slate.
 4. **One band per line of the pattern's text,** in the pattern's order (below).
-5. **Your own pattern.** Paper: "Does yours add up?" (Newsreader 30px) and the paste box. Slate: "Count it."
-   (Hanken Grotesk 800, 30px), the button "Count the stitches" with "Frogproof doesn't keep your pattern." beside
-   it, the box's state when it has one, and "PATTERNS WE CHECKED": each saved check as its name in bold and under it
-   the designer and what was found, one line each, linked.
+5. **Your own pattern.** The frog sits on the seam (below). Paper: "Does yours add up?" (Newsreader 30px) and the
+   paste box. Slate: "Count it." (Hanken Grotesk 800, 30px), the button "Count the stitches" with "Frogproof doesn't
+   keep your pattern." beside it, the box's state, and "PATTERNS WE CHECKED": each saved check as its name in bold
+   and under it the designer and what was found, one line each, linked.
 6. **Foot.** Paper: "Only the lines a check needs are shown. Each pattern belongs to its designer." Slate: "A model
    reads each line and changes no number. Plain code counts every size." and a link "How well it counts" to the
    results page.
@@ -131,6 +132,8 @@ size:". With one size there is no lead.
 - **A misprint settled:** 13px chalk-soft, a 2px thread rule on its left: "Size 4X: the rows go on from 82, so the
   72 printed on line 9 looks like the misprint."
 - **Grey:** 13px chalk-soft, no lead when every size shares it: "A chart: the count is carried over it, unchecked."
+  A reading line with a number the pattern's words don't print is grey too, its reading shown as the model wrote it:
+  "The reading has a number the pattern doesn't print, so this line isn't counted."
 
 Every line a sentence names is the pattern's line number from the left gutter, never the reading's own numbering.
 
@@ -144,7 +147,8 @@ row's instruction is marked instead.
 ## The headline and the found list
 
 - **Counted, with reds:** "3 lines don't add up" in bad ("1 line doesn't add up").
-- **Counted, no red:** "It adds up" in good. The counts line still says how many it couldn't follow.
+- **Counted, no red:** "It adds up" in good. The counts line still says how many it couldn't follow. Where the found
+  list would be: "Nothing to frog: no row to rip back." in Hanken Grotesk 15px, chalk-soft.
 - **While the model reads:** "Reading line 10 of 17" in chalk, and the counts line ends with "so far".
 - Lines are counted from the reading lines that have a colour: a line with any red size doesn't add up, a line
   with any grey and no red is one it can't follow, the rest add up.
@@ -178,15 +182,43 @@ one; a state that asks the person to change something has a 3px bad rule on its 
 
 | State | Button | Words |
 |---|---|---|
-| empty | "Count the stitches", disabled | none |
+| empty | "Count the stitches", disabled | "Paste a pattern and I'll count it." / "Every stitch, in every size, from the cast-on to the bind-off." |
 | ready | "Count the stitches" | none |
-| over 30,000 characters | disabled | "That's more than one piece." / "One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve." |
-| counting paused by the day's limit | disabled | "Counting new patterns is paused for today." / "It starts again at HH:MM. The checked patterns on this page still open." HH:MM is 00:00 UTC, written by the browser in the visitor's own time. |
-| nothing in it reads as rows | "Count the stitches" | "Nothing here reads as rows to count." / "Paste the written directions, from the cast-on to the bind-off." |
-| the reading stopped partway | "Count it again" | "The reading stopped at line 10 of 17." / "Nothing was kept. Count it again." |
+| over 30,000 characters | disabled | "That's a whole jumper." / "One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve." |
+| counting paused by the day's limit | disabled | "Zzz. Back at HH:MM." / "Counting new patterns is paused for today. The checked patterns on this page still open." HH:MM is 00:00 UTC, written by the browser in the visitor's own time. The frog is asleep. |
+| counting paused with no time to start again | disabled | "Zzz. Napping for now." / "Counting new patterns is paused. The checked patterns on this page still open." The frog is asleep. |
+| the check that you're a person didn't pass, or didn't run | "Count it again" | "I couldn't tell you from a robot." / "Count it again, or try another browser." |
+| Frogproof can't be reached (the call fails before any line is read) | disabled until the page is opened again | "I've lost the thread." / "Frogproof can't be reached right now. The checked patterns on this page still open." |
+| nothing in it reads as rows | "Count the stitches" | "Not a stitch in that." / "Paste the written directions, from the cast-on to the bind-off." |
+| the reading stopped partway | "Count it again" | "I dropped a stitch at line 10 of 17." / "Nothing was kept. Count it again." |
+
+The first sentence smiles and the second says what to do next; never the other way round, and never a joke without
+the second sentence.
 
 A disabled button is slate-2 with dim text. A pasted pattern's result replaces the saved check at the top of the
 page, titled "Your pattern", and the page scrolls to its title.
+
+## The frog
+
+The page's one bit of mischief. `docs/look/frog.svg` is a frog sewn from the page's two cloths: its left half paper
+with an ink outline, its right half slate-2 with a chalk-soft outline, gold stitches across its middle, one eye an
+ink dot and the other sewn shut with a gold X. The paste box's states are its words, in the first person where they
+have a speaker ("I'll count it", "I dropped a stitch").
+
+- **Where:** on the seam of the "Your own pattern" band, 64×46, centred on the seam's middle, 26px from the band's
+  top, beside "Count it.", over the stitches; and on the seam of the missing page's title band. Nowhere else: not
+  on the gallery, a saved check, the results page or the share picture.
+- **Asleep:** while counting is paused, for the day or with no time to start again, it is `frog-asleep.svg`, its dot
+  eye closed.
+- **Phone:** 56×40 on the sideways seam, 16px from the right, centred on the seam's height.
+- It never moves, has no speech bubble and no alt text of its own (`alt=""`): the state's words carry the message.
+
+## The page that isn't there
+
+Any address the site doesn't have. Same top and foot, and one title band. Paper: "PAGE NOT FOUND", "This page got
+frogged." as the pattern's title is set, and under it "Ripped back to nothing, the way knitters undo a mistake." in
+ink-soft. Slate: "THE COUNT SAYS", "Nothing to count here" as the headline in chalk, and a quiet button (no fill,
+chalk text, a 1.5px chalk-soft outline) "See a checked pattern" that opens the gallery. The frog sits on its seam.
 
 ## The phone (under 700px wide)
 
@@ -227,9 +259,17 @@ Nothing moves on a saved check when the page opens, and nothing moves at all und
 
 ## Words
 
-- Knitters' words. Never "parse", "token", "output", "error code", "invalid" or "AI".
+- Knitters' words. Never "parse", "token", "output", "error code", "invalid" or "AI". "Frog" is theirs too: to rip
+  knitting back.
 - "Line" is a line of the pattern's text as the left gutter numbers it.
 - Numbers are shown exactly as the pattern printed them or the code counted them, in DM Mono.
+- The reader's first line, "Sizes: 7", is a quiet reading line in its band, with no cells.
+- "PATTERNS WE CHECKED" lists every saved check on every page; the one on screen is not linked, its name in
+  chalk-soft.
+- Page titles: "Frogproof: does your knitting pattern add up?" at home; "<the check's title> · Frogproof" for a saved
+  check; "How well it counts · Frogproof"; "This page got frogged · Frogproof". Every page's description: "Paste a
+  knitting pattern. Frogproof counts its stitches row by row, in every size, and shows where the numbers stop adding
+  up."
 - Size names are the pattern's own ("S", "1X", "Child") when the page has them, otherwise 1, 2, 3; the heads then
   read "…AFTER EACH LINE, SIZE BY SIZE".
 
@@ -255,5 +295,5 @@ Nothing moves on a saved check when the page opens, and nothing moves at all und
 ## Rights
 
 Nothing on the page that the team lacks the rights to: the three fonts are under the SIL Open Font License, the
-icon is ours, and a saved check shows only the lines it needs, each with a link to the designer's own page. No
-stock pictures, no other icon set, no pattern photographs.
+icon and the frog are ours, and a saved check shows only the lines it needs, each with a link to the designer's own
+page. No stock pictures, no other icon set, no pattern photographs.
