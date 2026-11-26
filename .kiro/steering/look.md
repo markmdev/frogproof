@@ -184,6 +184,7 @@ one; a state that asks the person to change something has a 3px bad rule on its 
 | ready | "Count the stitches" | none |
 | over 30,000 characters | disabled | "That's a whole jumper." / "One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve." |
 | counting paused by the day's limit | disabled | "Zzz. Back at HH:MM." / "Counting new patterns is paused for today. The checked patterns on this page still open." HH:MM is 00:00 UTC, written by the browser in the visitor's own time. The frog is asleep. |
+| counting paused with no time to start again | disabled | "Zzz. Napping for now." / "Counting new patterns is paused. The checked patterns on this page still open." The frog is asleep. |
 | nothing in it reads as rows | "Count the stitches" | "Not a stitch in that." / "Paste the written directions, from the cast-on to the bind-off." |
 | the reading stopped partway | "Count it again" | "I dropped a stitch at line 10 of 17." / "Nothing was kept. Count it again." |
 
@@ -203,7 +204,8 @@ have a speaker ("I'll count it", "I dropped a stitch").
 - **Where:** on the seam of the "Your own pattern" band, 64×46, centred on the seam's middle, 26px from the band's
   top, beside "Count it.", over the stitches; and on the seam of the missing page's title band. Nowhere else: not
   on the gallery, a saved check, the results page or the share picture.
-- **Asleep:** while counting is paused for the day it is `frog-asleep.svg`, its dot eye closed.
+- **Asleep:** while counting is paused, for the day or with no time to start again, it is `frog-asleep.svg`, its dot
+  eye closed.
 - **Phone:** 56×40 on the sideways seam, 16px from the right, centred on the seam's height.
 - It never moves, has no speech bubble and no alt text of its own (`alt=""`): the state's words carry the message.
 
