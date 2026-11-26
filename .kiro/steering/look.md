@@ -132,6 +132,8 @@ size:". With one size there is no lead.
 - **A misprint settled:** 13px chalk-soft, a 2px thread rule on its left: "Size 4X: the rows go on from 82, so the
   72 printed on line 9 looks like the misprint."
 - **Grey:** 13px chalk-soft, no lead when every size shares it: "A chart: the count is carried over it, unchecked."
+  A reading line with a number the pattern's words don't print is grey too, its reading shown as the model wrote it:
+  "The reading has a number the pattern doesn't print, so this line isn't counted."
 
 Every line a sentence names is the pattern's line number from the left gutter, never the reading's own numbering.
 
@@ -185,6 +187,8 @@ one; a state that asks the person to change something has a 3px bad rule on its 
 | over 30,000 characters | disabled | "That's a whole jumper." / "One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve." |
 | counting paused by the day's limit | disabled | "Zzz. Back at HH:MM." / "Counting new patterns is paused for today. The checked patterns on this page still open." HH:MM is 00:00 UTC, written by the browser in the visitor's own time. The frog is asleep. |
 | counting paused with no time to start again | disabled | "Zzz. Napping for now." / "Counting new patterns is paused. The checked patterns on this page still open." The frog is asleep. |
+| the check that you're a person didn't pass, or didn't run | "Count it again" | "I couldn't tell you from a robot." / "Count it again, or try another browser." |
+| Frogproof can't be reached (the call fails before any line is read) | disabled until the page is opened again | "I've lost the thread." / "Frogproof can't be reached right now. The checked patterns on this page still open." |
 | nothing in it reads as rows | "Count the stitches" | "Not a stitch in that." / "Paste the written directions, from the cast-on to the bind-off." |
 | the reading stopped partway | "Count it again" | "I dropped a stitch at line 10 of 17." / "Nothing was kept. Count it again." |
 
@@ -259,6 +263,13 @@ Nothing moves on a saved check when the page opens, and nothing moves at all und
   knitting back.
 - "Line" is a line of the pattern's text as the left gutter numbers it.
 - Numbers are shown exactly as the pattern printed them or the code counted them, in DM Mono.
+- The reader's first line, "Sizes: 7", is a quiet reading line in its band, with no cells.
+- "PATTERNS WE CHECKED" lists every saved check on every page; the one on screen is not linked, its name in
+  chalk-soft.
+- Page titles: "Frogproof: does your knitting pattern add up?" at home; "<the check's title> · Frogproof" for a saved
+  check; "How well it counts · Frogproof"; "This page got frogged · Frogproof". Every page's description: "Paste a
+  knitting pattern. Frogproof counts its stitches row by row, in every size, and shows where the numbers stop adding
+  up."
 - Size names are the pattern's own ("S", "1X", "Child") when the page has them, otherwise 1, 2, 3; the heads then
   read "…AFTER EACH LINE, SIZE BY SIZE".
 
