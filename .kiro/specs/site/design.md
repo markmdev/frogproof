@@ -2,52 +2,56 @@
 
 ## Overview
 
-Frogproof's live page at https://frogproof.dev. It has three kinds of page: the Home_Page `/` (the saved check of the
-Mossbank back), a Pattern_Page `/patterns/<name>/` for each of `bpt`, `love-letter` and `elf-hat`, and the
-Results_Page `/results/`. One Cloudflare Worker serves the built files and two routes (`GET /api/state`,
-`POST /api/read`). The browser counts every reading with the same `check()` from `src/counter` that the tests run.
+Frogproof's live page at https://frogproof.dev. Three kinds of page: the Home_Page `/` (the saved check `mossbank`),
+a Pattern_Page `/patterns/<name>/` for `bpt`, `love-letter` and `elf-hat`, and the Results_Page `/results/`; and one
+Missing_Page for every other address. One Cloudflare Worker serves the Built_Files and two routes, `GET /api/state`
+and `POST /api/read`. The browser counts every reading with the same `check()` from `src/counter` that the tests run.
 
-Three things are new code, and the rest is wiring:
+The new code, in order of risk:
 
-1. **The Number_Check** (`src/number-check/`): a pure step, before the Counter, that compares each Reading_Line's
-   stitch numbers with the numbers printed in the pattern's own words of its source lines, and replaces a line whose
-   numbers do not all appear with `Unclear:` and the pattern's words. It touches no platform API, like the Counter,
-   and is used by the saved checks, the paste box and the tests.
-2. **The Worker** (`worker/`): serves `dist/`, gates a paste (length → Turnstile → the budget ledger), streams the
-   reader's reading back as newline-delimited JSON, and books each call's cost in a D1 ledger within a daily and a
-   total limit.
-3. **The site** (`site/src/`, `site/pages/`): the browser code that draws a Check_View, runs the Paste_Box, and the
-   build script that writes the three kinds of page, the bundled browser code, the fonts, the icon, the share
-   picture, each saved check as JSON, and the results page's numbers from the Score_Code.
+1. **The Number_Check** (`src/number-check/`): a pure step before the Counter. It checks each Reading_Line's
+   Stitch_Numbers against the digit runs of the Pattern_Words in two tiers (Stated_Numbers against the line's own
+   Source lines, Worked_Numbers against every line from line 1 to the end of its Source), and hands the Counter an
+   `Unclear:` line in place of a line it does not accept.
+2. **The Worker and the Ledger** (`worker/`, `migrations/`): the Gate (length, Turnstile, set-aside), the Read_Stream,
+   and a D1 table that sets aside each call's worst cost and books its real cost within the Day_Limit and the
+   Total_Limit, with a `no_credit` mark that pauses counting for 10 minutes.
+3. **The site** (`site/`): the build that writes the Pages, the Missing_Page, the bundle, the fonts and pictures,
+   the saved checks and the results as JSON; and the browser code that draws a Check_View and runs the Paste_Box.
 
-One change touches shared code: `readLines` in `src/reader/read.ts` gains a `usage` field in its return value
-(Requirement 7), and the `read` CLI keeps working unchanged.
+Shared code that changes:
 
-This design does not change anything under `sets/`, `src/notation/` or `src/counter/`, and decides nothing that
-look.md or the user's request leaves open: those are listed under "Open questions" at the end.
+- `src/reader/read.ts`: `readLines` returns `usage` (Requirement 7); the line numbering moves into
+  `src/pattern-lines.ts` so the Number_Check, the Paste_Box, the Set_Aside and the reader number lines the same way.
+- `src/messages.ts`: one new code, `number-not-printed` (Requirement 3.9).
+- `src/score/`: the reading of `sets/` moves out of `src/cli/score.ts` into `src/score/sets.ts`, so the build and
+  `npm run score` run the same code; `Expected` gains `source` (Requirement 8.1, 8.8).
+
+Nothing changes under `sets/`, `src/notation/` or `src/counter/`.
 
 ### What look.md governs
 
-Every visual rule is in `.kiro/steering/look.md`. This document points to its sections by name and does not copy
-them. Where this document and look.md differ on a visual rule, look.md holds, except the Paused_State of Requirement
-4.4, which the requirements add on purpose.
+Every visual rule and every word of the page's own is in `.kiro/steering/look.md`. This document names the section
+and does not copy its words. Where they differ, look.md holds.
 
 | Concern | look.md section |
 |---|---|
 | Colours, type | "Colours", "Type" |
-| Page bands top to bottom | "The page, top to bottom" |
+| The page's bands top to bottom, the top button, the foot | "The page, top to bottom" |
 | A band, a quiet band, the seam | "A band" |
-| Cells per size | "Cells" |
-| Sentences under cells | "Sentences under the cells" |
-| Marks in the words | "Marks in the pattern's words" |
-| Headline and found list | "The headline and the found list" |
-| Corrections (slip, box, chip) | "Corrections, on saved checks" |
+| Cells per size, the bar for every size the same | "Cells" |
+| Sentences, including the grey sentence of a Replaced_Line | "Sentences under the cells" |
+| Marks in the pattern's words | "Marks in the pattern's words" |
+| Headline, counts line, found list, the no-red line | "The headline and the found list" |
+| Slips, boxes, chips | "Corrections, on saved checks" |
 | Streaming a pasted pattern | "While a pasted pattern is read" |
-| The paste box and its states | "The paste box" |
+| The paste box, its count line and every Box_State's button and words | "The paste box" |
+| The Frog, awake and asleep, where it sits | "The frog" |
+| The Missing_Page | "The page that isn't there" |
 | Phone layout | "The phone" |
-| Results page | "The results page" |
+| Results page layout | "The results page" |
 | Motion | "Motion" |
-| Words | "Words" |
+| Knitters' words, the `Sizes:` line, "PATTERNS WE CHECKED", page titles, the description, size names | "Words" |
 | Share picture, icon | "The share picture and the icon" |
 | Access | "For everyone" |
 | Rights | "Rights" |
@@ -57,614 +61,764 @@ them. Where this document and look.md differ on a visual rule, look.md holds, ex
 ```mermaid
 flowchart LR
   subgraph Browser
-    page[Page HTML + CSS]
+    page[Built page HTML + CSS]
     bc[Browser_Code site/src]
-    nc1[Number_Check]
-    counter1[check from src/counter]
+    nc[Number_Check]
+    counter[check from src/counter]
+    msg[src/messages.ts]
     page --> bc
-    bc --> nc1 --> counter1
+    bc --> nc --> counter
+    bc --> msg
   end
-  subgraph Worker [Worker worker/]
-    assets[static assets dist/]
-    state[GET /api/state]
-    read[POST /api/read]
-    gate[Gate: length, Turnstile, ledger]
-    enc[stream encoder]
-    read --> gate --> enc
+  subgraph Cloudflare
+    assets[Static assets dist/ with 404-page]
+    worker[Worker worker/index.ts]
+    d1[(D1 frogproof: ledger)]
   end
   subgraph External
-    turnstile[Turnstile siteverify]
-    anthropic[Anthropic Messages API]
-    d1[(D1 ledger)]
+    ts[Turnstile siteverify]
+    an[Anthropic Messages API]
   end
-  bc -- GET /api/state --> state
-  bc -- POST /api/read --> read
-  gate --> turnstile
-  gate --> d1
-  enc -- readLines --> anthropic
-  state --> d1
+  bc -- pages, JSON, fonts --> assets
+  bc -- GET /api/state, POST /api/read --> worker
+  worker --> d1
+  worker --> ts
+  worker -- readLines --> an
 ```
 
-Two code worlds share the `src/` core:
+Three code worlds share the core:
 
-- **The core** (`src/notation`, `src/counter`, `src/number-check`, `src/messages.ts`, `src/reader`): no platform API,
-  the same build in a browser, a Worker and Node, per `tech.md`. `src/notation` and `src/counter` import nothing
-  outside themselves and are not changed.
-- **The browser** (`site/src/`) imports the core and the DOM. **The Worker** (`worker/`) imports `readLines` from
-  `src/reader` and the Workers runtime (D1, `fetch`).
+- **The core**: `src/notation`, `src/counter` (both unchanged), `src/number-check`, `src/pattern-lines.ts`,
+  `src/messages.ts`. No platform API. `tsconfig.core.json` gains `src/number-check` and `src/pattern-lines.ts` in its
+  `include`, so `npm test` type-checks them with `"types": []` and `lib: ES2023`, the same guard the Counter has
+  (Requirement 3.11).
+- **The browser** (`site/src/`): the core plus the DOM. Type-checked by a new `tsconfig.site.json` (`lib` with
+  `DOM`). It imports nothing from `src/reader`, so the reader's instructions are not in the bundle.
+- **The Worker** (`worker/`): `readLines` from `src/reader/read.ts`, `instructions` from
+  `src/reader/instructions.ts`, `src/pattern-lines.ts`, and the Workers runtime (D1, the assets binding, `fetch`).
+  Type-checked by a new `tsconfig.worker.json` with `@cloudflare/workers-types`. The Worker never counts.
 
-The browser counts; the Worker never counts and never sees a reading's meaning, only its text on the way through.
+The `test` script in `package.json` runs `tsc` on each of these configs before `node --test`.
+
+### Routing
+
+`wrangler.jsonc` (Requirement 10.7):
+
+```jsonc
+{
+  "name": "frogproof",
+  "main": "worker/index.ts",
+  "compatibility_date": "<the date of the first deploy>",
+  "routes": [{ "pattern": "frogproof.dev", "custom_domain": true }],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist/",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "LEDGER", "database_name": "frogproof", "database_id": "ce25c82b-a6c3-4dd4-a2e7-de0d86dd6344",
+      "migrations_dir": "migrations" }
+  ]
+}
+```
+
+- Every address outside `/api/*` is answered by the assets layer without running the Worker: `/` is
+  `dist/index.html`, `/patterns/bpt/` is `dist/patterns/bpt/index.html`, `/results/` is `dist/results/index.html`.
+- **The Missing_Page (Requirement 5.2).** With `not_found_handling: "404-page"`, a request that matches no file is
+  answered with the nearest `404.html` and status 404. The build writes the Missing_Page once, at `dist/404.html`,
+  so it is the nearest for every path. `run_worker_first: ["/api/*"]` keeps that behaviour for every other path
+  while the Worker owns `/api/*`
+  ([Static Site Generation and custom 404 pages](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)).
+  The alternative, `run_worker_first: true` with the Worker building the 404 itself, costs a Worker call for every
+  font and page on the free plan's daily allowance and adds code; the 404-page setting needs none.
+- Inside the Worker, `GET /api/state` and `POST /api/read` are the two routes. Any other address under `/api/`,
+  and either route asked with another method, is answered with `env.ASSETS.fetch` of `/404.html` and status 404, so
+  it too is the Missing_Page.
+
+Content was rephrased for compliance with licensing restrictions.
 
 ## Components and Interfaces
 
-### The Number_Check — `src/number-check/`
-
-A pure module, `tech.md` core style: small pure functions, plain data, no classes, no platform API. One entry point:
+### Pattern lines: `src/pattern-lines.ts`
 
 ```ts
-export type Checked = { text: string; source?: Source };
+export function patternLines(text: string): string[];
+export function numberedPattern(text: string): string;
+```
+
+- `patternLines` is the numbering `read.ts` uses today: split on `\r?\n`, drop the one empty line a final newline
+  leaves, `[]` for `''`. Pattern_Line N is `patternLines(text)[N - 1]`.
+- `numberedPattern` is `patternLines(text).map((line, i) => `${i + 1}| ${line}`).join('\n')`, the user message
+  `read.ts` sends. `read.ts` calls it in place of its private `numberLines`, so the Set_Aside measures exactly the text
+  the model is sent (Requirement 7.3: behaviour unchanged).
+
+### The Number_Check: `src/number-check/`
+
+```ts
+export type Checked = { text: string; written: string; source?: Source; replaced: boolean };
 export function numberCheck(reading: string, words: string): Checked[];
 ```
 
-- `reading` is the reading text (a Saved_Reading or a pasted reading). `words` is the Pattern_Words, one Pattern_Line
-  per line, numbered from 1 as the reader numbers them.
-- It returns one `Checked` per non-blank Reading_Line, in order: the line's text (unchanged when accepted, replaced by
-  `Unclear: <words of the source lines>` when not) and its Source. The caller joins the `text` values with newlines
-  and hands that to `check()`.
+- `reading` is a Saved_Reading or the pasted reading so far; `words` is the Pattern_Words.
+- It returns one `Checked` per Reading_Line, splitting `reading` exactly as `check()` does (split on `\n`, trim, drop
+  blank lines), so entry *i* lines up with `check(...).lines[i]`.
+- `written` is the line as the reader wrote it. `text` is what the Counter gets: `written` when accepted, the
+  replacement when not. `replaced` says which.
+- The caller runs `check(checked.map((c) => c.text).join('\n'))`.
 
 Internals, each a small pure function:
 
-- `printedNumbers(words, source): Set<number>` — every run of decimal digits in the Pattern_Words of the source
-  lines, as integers. A line with no source contributes none (its numbers are then checked against the empty set; see
-  Open question 1 and note 1 of requirements).
-- `stitchNumbers(line: Line): number[]` — the Stitch_Numbers a parsed Reading_Line writes, walking the notation AST
-  from `src/notation` (imported read-only). It collects: element counts (`k`, `p`, `sl`, `bo`, `co`, `hold` with
-  `PerSize`), the `n` of a `to last N sts` / `to N sts before marker` stop, every stated `(N sts)`, and the numbers of
-  `CastOn`, `PickUp`, `StartWith` (each `A + B + C` part), `Count`, `CountEachSide`, `SetAside`. From every `PerSize`
-  it takes each numeric value and ignores `-`.
-- Exempt by construction (never collected, so never checked): numbers of times (`xN`, `RepeatLastLines.lines` and
-  `.more`), row/round numbers, `Sizes: N`, `only` positions, cable `cNf/cNb` size, `BindOffRemaining.n`,
-  `StitchPattern.n/plus`, and the digits inside an op name (`k2tog`, `p3tog`, `sk2p`, `m1`). These are properties of
-  the AST shape, so the walker simply does not visit them (note 2 of requirements; confirm in Open questions).
-- `accepts(line, printed): boolean` — true when every number in `stitchNumbers(line)` is a member of `printed`.
-- When `accepts` is false, the replacement is `Unclear: ` + the Pattern_Words of the source lines joined by a space,
-  carrying the same `N| ` / `N-M| ` source prefix so the Counter keeps the doubt and the page keeps the source. The
-  Counter already treats `Unclear:` as grey with doubt (notation §6).
+- `digitRuns(text): Set<number>`: every match of `/[0-9]+/g` as a whole number (Glossary, Digit_Run). "12½" gives
+  12, "Row 1" gives 1, "twice" gives none.
+- `ownPrinted(lines, source)`: the digit runs of Pattern_Lines `from` to `to ?? from`.
+- `earlierPrinted(lines, source)`: the digit runs of Pattern_Lines 1 to `to ?? from`.
+  A Reading_Line with no Source has both sets empty, so any Stitch_Number it writes is not accepted.
+- `stitchNumbers(line: Line): { stated: number[]; worked: number[] }`: walks the AST that `parseLine` from
+  `src/notation` gives (imported, not changed). From each `PerSize` it takes every number and skips `-`.
 
-Parsing reuses `parseReading`/`parseLine` from `src/notation`; the Number_Check adds no parser. A line the parser
-reads as `NotNotation` writes no Stitch_Numbers, so it is accepted unchanged and the Counter handles it.
+| Tier | What it collects |
+|---|---|
+| `stated` | the `stated` count of `Row`, `Rows`, `NextRow`, `NextRowX`, `RepeatLastLines`, `PickUp`, `StartWith`; the `n` of `Count` and `CountEachSide` |
+| `worked` | the `n` of `stitch` (`k`, `p`, `sl`) and `bound` (`bo`, `co`, `hold`) elements, inside groups too; the `n` of a `last` stop on a `stretch`; the `n` of a `last` stop on a `groupTo` that is the last element of its body; the `before` of a `marker` stop; the `n` of `CastOn`, `SetAside`, `BindOffRemaining`; each part of a `sum` Start of `PickUp` and `StartWith` |
 
-### The messages — where plain words live
+  Not collected, so never checked (Requirement 3.6, the Glossary's Exempt_Number): `times` of a `group` and of
+  `NextRowX`; `lines` and `more` of `RepeatLastLines`; the row and round numbers of `Row`, `Rows` and a `rowRef`
+  body; `Sizes.n`; `only` entries; `StitchPattern.n` and `.plus`; `cable.n` (the 6 of `c6b`); op names (`k2tog`,
+  `sk2p`, `m1`), which carry no number in the AST; the `n` of a `last` stop on a `groupTo` followed by more elements
+  in the same body (the sixth number of `src/reader/instructions.ts`); and the words of `Note`, `WorkEven`, `Chart`,
+  `Unclear` and `NotNotation`, which the AST keeps as text.
+- `accepts(line, lines)`: every `stated` number is in `ownPrinted`, and every `worked` number is in `earlierPrinted`
+  (Requirement 3.2 to 3.4).
+- `replacement(line, lines, written)`: the Source prefix as written, the `Size … only:` prefix if the line has one,
+  then `Unclear: ` and the Pattern_Lines of the Source joined by one space (Requirement 3.5). A line with no Source
+  becomes `Unclear:` with no words. The Counter reads `Unclear:` as grey and carries its doubt to later lines, as for
+  any line it cannot read (`docs/notation.md`).
 
-`tech.md`: results are codes and numbers, and the plain-words message for each code is built in one module. The
-Counter's codes already resolve through `src/messages.ts` (`message(code, values)`), and the browser uses that same
-module for every sentence the Counter produces (red, grey, settled, not-worked), so no counter message is duplicated.
+The hand check of the four Saved_Readings found every line accepted under these two tiers, so no Saved_Reading
+changes (Requirement 3.10). `test/number-check.test.ts` holds that as a test (Requirement 11.9).
 
-The page also shows words the Counter never produces: headlines ("3 lines don't add up", "It adds up", "Reading line
-10 of 17"), the counts line, paste-box states, the results-page set descriptions, head/meta. These come from the
-Check_File, from the requirements' fixed strings (Requirement 8.3–8.5, 4.4), or from look.md's tables. They are not
-counter results, so they live in a small site-side module `site/src/words.ts` rather than in `src/messages.ts`:
-`src/messages.ts` is core code with no platform concern and no page vocabulary, and mixing page copy into it would
-pull site strings into the counter spec's module. `site/src/words.ts` holds only page copy and formats look.md's
-counts line and headline from a Result.
+### Messages: `src/messages.ts`
 
-### The saved-check pipeline — `site/src/check-view.ts`
+One new case in `words`: `number-not-printed`, with no values, whose words are look.md's grey sentence for a line
+with a number the pattern doesn't print, written like the module's other messages (lower-case start, no full stop).
+The site's sentence builder capitalises and ends every message the same way, and adds the size lead.
+
+**How the code reaches the page without touching the Counter.** The Counter sees a Replaced_Line as an ordinary
+`Unclear:` line and gives each worked size `colour: 'grey'` with reason `unclear`. The site joins entry *i* of
+`numberCheck` to line *i* of the Result: when `replaced` is true it shows `written` as the reading (Requirement 3.8)
+and, for each worked size, takes the message from `message('number-not-printed', {})` in place of the reason the
+Counter gave. Colour, cells and doubt stay the Counter's. The code lives in `src/messages.ts` with every other
+plain-words message, not in `src/counter/reasons.ts`, because the Counter never produces it.
+
+The page's other words (headlines, the counts line, Box_State words, the results page's set words, titles) are look.md's
+and the requirements' fixed strings. They are not result codes and live in `site/src/words.ts`, so `src/messages.ts`
+stays the Counter's and the Number_Check's.
+
+### Bands: `site/src/bands.ts`
 
 ```ts
-export type SavedCheck = {
-  words: string;        // words.txt
-  reading: string;      // reading.txt
-  info: CheckFile;      // check.json
-};
-export function bands(reading: Checked[]): Band[];
-export function render(saved: SavedCheck, result: Result, bands: Band[]): void; // draws into the DOM
+export type Band = { line: number; entries: number[] };
+export function bands(checked: Checked[], lineCount: number): Band[];
 ```
 
-- `bands(checked)` groups Reading_Lines into Bands (below).
-- The browser runs `numberCheck(reading, words)` → `check(joined)` → `bands(checked)` → `render`. No model call.
+- One Band per Pattern_Line, 1 to `lineCount`, in order (Requirement 2.2).
+- Entry *i* goes to the Band of its Band_Line: `source.from` when it has a Source; otherwise the Band_Line of the next
+  entry that has one (Requirement 2.3). An entry with no sourced entry after it goes to the Band of the last sourced
+  entry before it, or to Band 1 when there is none.
+- Entries in one Band keep reading order (look.md, "A band").
+- A Band whose entries have no colour and no starting count in any size is a quiet band. The `Sizes:` line is shown
+  in its Band as a quiet reading line, dim, with no cells and no sentence (Requirement 2.4; look.md, "Words").
 
-### From reading to bands
+### The Check_View: `site/src/check-view.ts`
 
-A Band is one Pattern_Line and every Reading_Line whose Band_Line it is (look.md, "A band"). The rule, from
-requirements' Glossary and Requirement 2.2–2.3:
+```ts
+export type View = {
+  title: string; under: Under; sizeNames: string[];
+  words: string[]; checked: Checked[]; result: Result; notes: Notes;
+  reading?: { at: number };
+};
+export function drawView(root: HTMLElement, view: View): void;
+```
 
-1. Walk the Checked lines in order, carrying the index into the array. Each line's Band_Line is the `from` of its
-   Source if it has one.
-2. A Reading_Line with **no** Source joins the Band of the next Reading_Line that **has** a Source (requirement 2.3).
-   Resolve by scanning forward to the first sourced line and using its Band_Line; if none follows, it joins the last
-   sourced Band.
-3. A Pattern_Line with no Reading_Line is still a Band on paper: its words show with an empty slate (a quiet band's
-   look when nothing counts there).
-4. Reading_Lines that share a Band_Line stack in one Band in reading order (look.md, "A band").
+`drawView` draws look.md's items 2 to 4 of "The page, top to bottom" from plain data. Its pure parts are separate
+functions so they can be tested without a DOM:
 
-The `Sizes:` line has a Source (Mossbank line 2, BPT line 24) and so lands in a Band; whether it is drawn is Open
-question 6.
+- `sizeNames(info, n)`: the Check_File's `sizes`, or `1…n` when empty (Requirement 1.8).
+- `lineCounts(result)`: how many Reading_Lines add up, can't be followed and don't add up, by look.md's rule in "The
+  headline and the found list". A line with any red size doesn't add up; any grey and no red, can't be followed; the
+  rest of the lines with a colour add up.
+- `foundRows(checked, result)`: one row per Reading_Line red in at least one size, with its Band_Line.
+- `chipFor(row, notes)`: the Note_Entry whose line lies within the row's Source, `from` to `to ?? from`
+  (Requirement 2.8). The chip, slip and box words come only from the Check_File (Requirement 2.9).
+- `sentences(line, checked, names)`: groups sizes with the same message and builds look.md's sentences, using
+  `message()` from `src/messages.ts` for each Counter reason, and `number-not-printed` for a Replaced_Line.
+- `marks(words, line, result)`: where look.md's "Marks in the pattern's words" puts a mark.
 
-### The Paste_Box — `site/src/paste-box.ts`
+No red in a counted view: the no-red headline and, where the found list would be, the no-red line (Requirement 2.13).
+
+### Saved checks: `site/saved-checks.ts` and the page
+
+- `site/saved-checks.ts` (Node, used by the build and the tests) reads `site/checks/<name>/` for the four names in
+  their listing order `mossbank`, `bpt`, `love-letter`, `elf-hat` and returns `{ name, words, reading, info }`.
+- The build writes each as `dist/checks/<name>.json`. A Page's script fetches its own JSON, runs
+  `numberCheck(reading, words)`, then `check()`, then `drawView`. No model call (Requirement 2.1). Nothing moves when
+  the page opens (look.md, "Motion").
+- **"PATTERNS WE CHECKED"** (Requirement 2.10, 2.11) is written into each page's HTML by the build: all four, in
+  listing order, each as its `title` and under it `by` and `found`, linked to its Page; the Page's own entry is not a
+  link and its name is in chalk-soft.
+- The title line of a saved check: `by`, `edition`, and a link "the pattern's own page" to `page` (Requirement 2.5).
+
+### The Paste_Box: `site/src/paste-box.ts`
 
 ```ts
 export type BoxState =
-  | { state: 'open' }
-  | { state: 'day'; opens: string }
-  | { state: 'paused' }
-  | { state: 'length' } | { state: 'empty' } | { state: 'ready' }
-  | { state: 'nothing' } | { state: 'stopped'; at: number; of: number };
+  | { kind: 'empty' } | { kind: 'ready' } | { kind: 'over' }
+  | { kind: 'day'; opens: string } | { kind: 'paused' }
+  | { kind: 'robot' } | { kind: 'unreachable' }
+  | { kind: 'nothing' } | { kind: 'dropped'; at: number; of: number };
+export function boxState(text: string, server: ServerState | null, last: BoxState): BoxState;
+export function endState(end: End, result: Result, lastBand: number | null, lineCount: number): BoxState | 'counted';
 ```
 
-On load, `GET /api/state`; show `open` as empty/ready, `day` with its HH:MM from `opens` in the visitor's own time,
-`paused` as the Paused_State (Requirement 4.1). States and their words come from look.md's paste-box table plus the
-Paused_State of Requirement 4.4. The character/line count under the box is look.md's "The paste box".
+Each `kind` is one row of look.md's paste-box table, with its button and words as the table writes them
+(Requirement 4.2). `site/src/words.ts` holds those words.
 
-On "Count the stitches": run the invisible Turnstile widget, take a fresh Token, `POST /api/read` with
-`{ pattern, token }`, then consume the Read_Stream (below).
+- **On load** (Requirement 4.1): `GET /api/state`. `open` shows `empty` or `ready` from the text; `day` shows the
+  paused-for-the-day state, its HH:MM being `opens` formatted with the visitor's own clock
+  (`toLocaleTimeString` with `hour: '2-digit', minute: '2-digit'`); `paused` shows the no-time-to-start-again state.
+  A failed call, or an answer that is none of these, shows `unreachable` (Requirement 4.7).
+- **The count line** (Requirement 4.3): `patternLines(text).length` lines, `text.length` characters out of 30,000,
+  over 30,000 marked as look.md says. Over 30,000 is `over`.
+- **The Frog** (Requirement 4.4): `frog-asleep.svg` while the state is `day` or `paused`, `frog.svg` otherwise,
+  `alt=""`, placed as look.md's "The frog" says.
+- **The button** (Requirement 4.5): renders the Turnstile widget once with `execution: "execute"`, then for each
+  press calls `turnstile.reset` and `turnstile.execute` and waits for the callback's token, so each reading gets a
+  fresh Token (a token is valid for 300 seconds and can be validated once;
+  [Turnstile client-side rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/)).
+  The widget is set to invisible in Cloudflare and shows no box. The `error-callback`, a script that never loads,
+  or no token is `robot` (Requirement 4.6). Then `POST /api/read` with `{ pattern, token }`.
+  Content was rephrased for compliance with licensing restrictions.
 
-### The streaming and counting loop
-
-`POST /api/read` answers newline-delimited JSON. Each line is one JSON object:
-
-- `{ "line": "<a Reading_Line>" }` — one Reading_Line arrived.
-- `{ "end": "complete" | "cut" | "stopped" }` — the reading finished, stopped at its token limit, or the stream broke.
-- `{ "refused": "length" | "turnstile" }` or `{ "state": "day" | "paused", ... }` — the Gate refused before any line.
-
-The browser (requirement 4.6–4.10):
-
-1. On the first `line`, show the Check_View in place of the top Saved_Check, titled "Your pattern", all Pattern_Lines
-   at once, scroll to the title (look.md, "While a pasted pattern is read").
-2. On each `line`: append it to the lines-so-far buffer, run `numberCheck(buffer, pattern)` then `check()` on
-   everything arrived so far, and redraw the Bands as look.md's "While a pasted pattern is read" says (the reading
-   band shows "reading…"; bands below show words only). Re-running the whole buffer each line keeps the Number_Check
-   and the Counter pure and stateless; a pasted piece is at most 30,000 characters, so this is cheap.
-3. On `{ "end": "complete" }`: show the counted headline (look.md, "The headline and the found list").
-4. On `{ "end": "cut" | "stopped" }`, or a broken stream: show "the reading stopped partway" (look.md), with
-   `at`/`of` the count of Bands read; what "10 of 17" counts is Open question 7.
-5. On a `refused`/`state` object: show that Box_State.
-6. Keep the pattern and reading in page memory only — no `localStorage`, `sessionStorage`, IndexedDB, cookies or the
-   address (requirement 4.11).
-
-### The Worker — `worker/index.ts`
+### The streaming and counting loop: `site/src/read-stream.ts`
 
 ```ts
-export interface Env {
-  ANTHROPIC_API_KEY: string;
-  TURNSTILE_SECRET: string;
-  LEDGER: D1Database;
-  ASSETS: Fetcher;
-}
-export default { fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> };
+export type StreamItem =
+  | { line: string } | { end: 'complete' | 'cut' | 'stopped' }
+  | { refused: 'length' | 'turnstile' } | { state: 'day'; opens: string } | { state: 'paused' };
+export function splitItems(buffer: string, chunk: string): { items: StreamItem[]; rest: string };
 ```
 
-Routing (requirement 1.9, 5.1):
+`splitItems` takes newline-delimited JSON across chunk borders. The browser:
 
-- `GET /api/state` → `state(env)`.
-- `POST /api/read` → `read(req, env, ctx)`.
-- Everything else → the static assets (`env.ASSETS.fetch`). The assets serve `/`, `/patterns/<name>/` and
-  `/results/` as the built files, and answer 404 for an unknown path (requirement 1.9). `run_worker_first` is set so
-  the Worker owns the two `/api/*` routes and the assets own the rest.
+1. Answers with no `line` first: `refused: 'turnstile'` is `robot`; a state is that Box_State (Requirement 4.13);
+   `refused: 'length'` is Open question 3; anything else, or a broken connection, is `unreachable`.
+2. On the first `line`: draws the Check_View titled "Your pattern" in place of the saved check, every Pattern_Line at
+   once, and scrolls to its title (Requirement 4.8). The top button changes to look.md's second wording.
+3. On each `line`: adds it to the lines so far, runs `numberCheck` and `check()` on all of them, and redraws as
+   look.md's "While a pasted pattern is read" says (Requirement 4.9). The Band being read is the Band of the last
+   line's Band_Line; the headline is "Reading line X of Y" with the same X and Y as below. A pasted piece is at most
+   30,000 characters, so counting it again on each line is cheap and keeps both steps stateless.
+4. On `end: 'complete'`: `endState` gives the counted view when some Reading_Line has a colour in some size
+   (Requirement 4.10), otherwise `nothing` (Requirement 4.11).
+5. On `end: 'cut'` or `'stopped'`, or a stream that breaks after its first line and before an end: `dropped`, with
+   `at` = the Pattern_Line of the last Band that received a Reading_Line and `of` = `patternLines(pattern).length`
+   (Requirement 4.12).
+6. The pattern and the reading live in variables of the page's script only: no `localStorage`, `sessionStorage`,
+   IndexedDB, cookie or address change (Requirement 4.14).
 
-`worker/` is split into small pure-ish functions in their own files so they can be tested without a running Worker:
+### The Worker: `worker/`
 
-- `worker/gate.ts` — `gate(req, env, deps): Promise<GateResult>`, the three checks in order (below). `deps` carries an
-  injected `fetch` and the ledger functions so a fake `fetch` drives the test (requirement 11.2).
-- `worker/turnstile.ts` — `verify(token, ip, secret, fetch): Promise<boolean>` against siteverify.
-- `worker/ledger.ts` — the cost arithmetic and the SQL (below).
-- `worker/stream.ts` — the stream encoder: turns `readLines`'s async lines and ending into the newline-delimited JSON
-  bytes (below), testable on a fake `readLines` without network.
-
-#### The Gate, in order (requirement 5.3)
-
-```
-read(req, env, ctx):
-  body = await req.json()                    // { pattern, token }
-  if pattern.length < 1 or > 30000:  return json({ refused: 'length' })      // (a) no Turnstile, no ledger, no model
-  if not verify(token, ip, secret):  return json({ refused: 'turnstile' })   // (b) no ledger, no model
-  row = ledgerSetAside(env.LEDGER, setAside(pattern))                         // (c)
-  if row is refused:                 return json(stateFor(refused))          // { state: 'day'|'paused' }
-  return streamResponse(env, ctx, pattern, row.id)
+```ts
+export interface Env { ANTHROPIC_API_KEY: string; TURNSTILE_SECRET: string; LEDGER: D1Database; ASSETS: Fetcher }
+export default { fetch(request: Request, env: Env): Promise<Response> };
 ```
 
-- (a) length: UTF-16 code units (`String.length`), per note 14 / Open question 14.
-- (b) Turnstile: siteverify with `secret = TURNSTILE_SECRET`, `response = token`, `remoteip = CF-Connecting-IP`;
-  accept only when the JSON verdict's `success` is true (Cloudflare, [Validate the token](https://developers.cloudflare.com/turnstile/get-started/server-side-validation)).
-  Content rephrased for compliance with licensing restrictions.
-- (c) set-aside: one conditional INSERT (below); if it inserts no row, read today's state and answer the Box_State.
+Small modules, each testable in Node with no running Worker:
 
-The key, the token and the pattern are written in no answer, no log, no error (requirement 5.9, 9 scrub rules already
-in `read.ts`).
+- `worker/index.ts`: the routes and the Missing_Page for other `/api/` addresses (see Routing).
+- `worker/gate.ts`: `gate(body, ip, deps)`, the three checks in order. `deps` carries `verify`, the ledger functions
+  and `now`, so tests drive it with a fake `fetch` and an in-memory database (Requirement 11.4).
+- `worker/turnstile.ts`: `verify(token, ip, secret, fetchFn)`: a form POST to
+  `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response` and `remoteip`; true only
+  when the answer's `success` is `true` ([Validate the token](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)).
+- `worker/ledger.ts`: the limits, `setAside`, `realCost`, the SQL and the state query (Data Models).
+- `worker/stream.ts`: turns `readLines` into the Read_Stream and books the call.
+- `worker/db.ts`: the small `Db` interface the ledger uses (`first`, `run`) and its D1 adapter. The tests give the
+  same interface over `node:sqlite`.
 
-#### The stream response (requirement 5.7, 6.5–6.7, 8)
-
-```
-streamResponse(env, ctx, pattern, rowId):
-  stream the body:
-    try:
-      gen = readLines(pattern, { apiKey: env.ANTHROPIC_API_KEY })
-      for await line of gen:  write({ line })
-      { complete, usage } = gen.return value
-      write({ end: complete ? 'complete' : 'cut' })
-      book(rowId, usage)                       // Real_Cost if usage known, else leave at Set_Aside
-    catch No_Credit before any line:
-      write nothing or the stream already closed; book(rowId, 0); answer { state: 'paused' }
-    catch other:
-      write({ end: 'stopped' }); book(rowId, usage-if-any)     // else row stays at Set_Aside
-```
-
-The booking runs in `ctx.waitUntil` so it completes even if the visitor leaves (requirement 6.6: Usage unknown leaves
-the row at its Set_Aside). No_Credit before any line → `{ state: 'paused' }` and book at 0 (requirement 5.8, 6.7); how
-`GET /api/state` later knows of a No_Credit pause is Open question 8.
-
-### `GET /api/state` (requirement 5.2)
+#### `POST /api/read` (Requirement 5.6 to 5.11)
 
 ```
-state(env):
-  if paused:                                   return { state: 'paused' }     // Open question 8
-  if today's spend + one Set_Aside > Day_Limit: return { state: 'day', opens: nextMidnightUtc() }
-  return { state: 'open' }
+read(request, env):
+  body = JSON of the request, or {}                               a body that is not JSON has no pattern
+  if typeof pattern is not a string or pattern.length < 1 or > 30000:
+                                                 answer { refused: 'length' }      no Turnstile, ledger or model
+  if not verify(token, CF-Connecting-IP, TURNSTILE_SECRET):
+                                                 answer { refused: 'turnstile' }   no ledger or model
+  id = setAsideRow(db, setAside(pattern), now)
+  if id is none:                                 answer stateNow(db, now)          'day' or 'paused', no model
+  return readResponse(env, pattern, id)
 ```
 
-"one Set_Aside" is the worst a call could be; since the pattern length is unknown at state time, use the maximum
-Set_Aside (30,000-character pattern), so a shown `open` can always fund a real call. This is a reading of
-requirement 5.2's "leaves no room for one Set_Aside"; confirm in Open questions if a different sentinel is meant.
+`readResponse` (in `worker/stream.ts`):
 
-### The reader reports usage — `src/reader/read.ts` (Requirement 7)
+```
+  lines = readLines(pattern, { apiKey: ANTHROPIC_API_KEY })
+  first = await lines.next()                                  before any byte is answered
+    throws No_Credit  -> book(id, 0, no_credit = 1); answer { state: 'paused' }     (5.11, 6.7)
+    throws otherwise  -> answer a Read_Stream of { end: 'stopped' } only; the row keeps its Set_Aside
+  otherwise answer a streamed body:
+    write { line } for first and every later line as it arrives
+    when the generator returns { complete, usage }:
+      book(id, usage ? realCost(usage) : setAside, no_credit = 0)
+      write { end: complete ? 'complete' : 'cut' }
+    when it throws:     write { end: 'stopped' }; the row keeps its Set_Aside   (6.6)
+    when the visitor leaves: the body is cancelled, the generator's finally cancels the Anthropic stream,
+                        and the row keeps its Set_Aside   (6.6)
+```
 
-`readLines` already returns `{ complete: boolean }`. It gains `usage`:
+Booking before the `end` line means the booking is done while the request is still open, so no `waitUntil` is
+needed. The answer is `content-type: application/x-ndjson`, `cache-control: no-store`.
+
+**Recognising No_Credit** is `isNoCredit(error)`: a `ReaderError` thrown before the stream's first event whose
+message, as `read.ts` builds it from Anthropic's `error.message`, says the credit balance is too low. What Anthropic
+documents about this answer is in Open question 2.
+
+**Nothing kept** (Requirement 4.15, 5.12): the Worker has no `console` call; no answer carries the key, the Token or the
+pattern; `read.ts` already scrubs the key from its errors and the Worker writes no error text into any answer.
+
+#### `GET /api/state` (Requirement 5.3 to 5.5)
+
+`stateNow(db, now)` runs the state query once and answers, in this order: `{ state: 'paused' }` during the Total_Pause
+or the No_Credit_Pause; `{ state: 'day', opens }` when today's sum leaves no room for one Set_Aside, `opens` being the
+ISO time of the next 00:00 UTC; otherwise `{ state: 'open' }`. Which Set_Aside "one Set_Aside" means here, with no
+pattern yet, is Open question 1; the design uses `ROOM`, a constant in `worker/ledger.ts`.
+
+### The reader reports usage: `src/reader/read.ts` (Requirement 7)
 
 ```ts
 export type Usage = { input: number; output: number };
-export async function* readLines(
-  patternText: string, options: ReadOptions,
-): AsyncGenerator<string, { complete: boolean; usage?: Usage }, undefined>;
+export async function* readLines(text: string, options: ReadOptions):
+  AsyncGenerator<string, { complete: boolean; usage?: Usage }, undefined>;
 ```
 
-- From the stream, read `input_tokens` from `message_start.message.usage` and keep the latest `output_tokens` from
-  each `message_delta.usage` (Anthropic reports output cumulatively in `message_delta`, input once in
-  `message_start`; [Anthropic streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)). Content
-  rephrased for compliance with licensing restrictions.
-- Return `usage` only when both input and output were seen; otherwise return no `usage` (requirement 7.2). A stream
-  cut before `message_delta` therefore returns no usage, and the Worker leaves the row at its Set_Aside.
-- Every other behaviour is unchanged: the lines, the three endings, the scrubbed errors (requirement 7.3). The
-  non-streaming `read` is untouched, so `npm run read` keeps working (requirement 7.4). The `read` CLI reads only
-  `result.reading`/`result.complete`, so the new `usage` field does not affect it.
+- `input` is `message_start.message.usage.input_tokens`; `output` is the `usage.output_tokens` of the last
+  `message_delta` (Anthropic reports output tokens cumulatively in `message_delta`;
+  [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming)). Content was rephrased for
+  compliance with licensing restrictions.
+- `usage` is returned only when both were seen and are whole numbers (Requirement 7.2).
+- The lines, the endings and the errors are unchanged (Requirement 7.3). `read()` and `npm run read` are untouched
+  except that both now number lines through `numberedPattern` (Requirement 7.4).
+
+### The results page: `src/score/sets.ts` and the build (Requirement 8)
+
+- `src/score/sets.ts` holds what `src/cli/score.ts` does today: read `sets/small`, `sets/garments`, `sets/clean`,
+  check each reading, and return `PatternScore[]`, each now with `title` and `source`. `src/cli/score.ts` becomes
+  `formatScore(scoreSets('sets'))`, and its output does not change.
+- `parseExpected` also reads `source` (a non-empty string; every `expected.json` in `sets/` has one).
+- The build writes `dist/results.json`: for each set in the order small, garments, clean, its patterns in
+  `formatScore`'s order with `title`, `source` and `hit` or `red`. The Results_Page script draws look.md's "The
+  results page" from it, with the set names and words of Requirement 8.2 to 8.6, " · missed" for a miss and
+  " · false red" for a red line in the clean set (Requirement 8.9, 8.10). T is the set's own number of patterns. No
+  number is typed in (Requirement 8.12). The fresh set's part of the title is left out (Requirement 8.11).
+
+### The build: `site/build.ts`
+
+`npm run build` runs `node --import tsx site/build.ts`. It writes into `dist/` (Requirement 10.1):
+
+| File | From |
+|---|---|
+| `index.html`, `patterns/<name>/index.html`, `results/index.html`, `404.html` | `site/page.ts`: one function per kind of page, returning HTML text from plain data |
+| `app.js` | esbuild bundle of `site/src/main.ts`, `format: 'esm'`, minified |
+| `style.css` | `site/style.css` |
+| `fonts/*.woff2` and the three OFL files | `site/fonts/` |
+| `icon.svg`, `frog.svg`, `frog-asleep.svg`, `share.png` | `docs/look/` |
+| `checks/<name>.json` | `site/saved-checks.ts` |
+| `results.json` | `src/score/sets.ts` |
+
+- **Site_Key** (Requirement 10.2, 10.3): `process.env.TURNSTILE_SITE_KEY` when set and non-empty, else the live key
+  `0x4AAAAAAGUd6R2Jr9UgPm2-`, written into each page's `<body data-site-key="…">`.
+- **Head** (Requirement 9): `<title>` and `<meta name="description">` from look.md's "Words", a Pattern_Page's title
+  taking its Check_File's `title`; `og:title`, `og:description`, `og:image`, `og:url`, `twitter:card`
+  (`summary_large_image`) and `twitter:image`, the pictures at `https://frogproof.dev/share.png`;
+  `<link rel="icon" href="/icon.svg" type="image/svg+xml">` and `<link rel="apple-touch-icon" href="/icon.svg">`.
+- **Fonts and outside addresses** (Requirement 9.5, 9.6): `@font-face` rules in `style.css` point at `/fonts/*.woff2`.
+  The only outside address on any page is Turnstile's script,
+  `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`.
+- **The Missing_Page**: look.md's "The page that isn't there", its quiet button linking to `/`. look.md names the
+  Mossbank pictures `gallery-*` and says the frog is "not on the gallery", so the gallery is the Home_Page.
+
+### Commands and settings (Requirement 10)
+
+- `npm run dev`: `TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build && wrangler d1 migrations apply frogproof --local && wrangler dev --ip 127.0.0.1`.
+  `wrangler dev` reads `.dev.vars`, which the person creates with `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`
+  and their own `ANTHROPIC_API_KEY`; `.dev.vars` is added to `.gitignore` (Requirement 10.4, 10.5).
+- `npm run deploy`: `npm run build && wrangler d1 migrations apply frogproof --remote && wrangler deploy`
+  (Requirement 10.6). No task runs it.
+- `npm run ledger`: one `wrangler d1 execute frogproof --remote --command` with the spend query of Data Models
+  (Requirement 6.9).
+- `package.json`: name `frogproof`; dev dependencies gain only `wrangler`, `esbuild`, `@cloudflare/workers-types`
+  (Requirement 10.8). No file holds a value of `ANTHROPIC_API_KEY` or the live `TURNSTILE_SECRET` (Requirement 10.9).
+
+### File layout
+
+```
+src/pattern-lines.ts          patternLines, numberedPattern (core)
+src/number-check/             numberCheck and its parts (core)
+src/messages.ts               + number-not-printed
+src/reader/read.ts            + usage; numbering from src/pattern-lines.ts
+src/score/sets.ts             reads sets/ and scores it, for npm run score and the build
+worker/index.ts               routes
+worker/gate.ts                length, Turnstile, set-aside
+worker/turnstile.ts           siteverify
+worker/ledger.ts              limits, setAside, realCost, SQL
+worker/stream.ts              the Read_Stream and the booking
+worker/db.ts                  the Db interface and its D1 adapter
+migrations/0001_ledger.sql    the ledger table
+site/build.ts                 npm run build
+site/page.ts                  the HTML of each kind of page
+site/saved-checks.ts          reads site/checks/
+site/style.css                the page's styles
+site/src/main.ts              the bundle's entry: which page, which data
+site/src/bands.ts             bands()
+site/src/check-view.ts        drawView and its pure parts
+site/src/paste-box.ts         Box_States, the Turnstile button
+site/src/read-stream.ts       splitItems and the counting loop
+site/src/results.ts           the results page from results.json
+site/src/words.ts             the page's own words
+tsconfig.site.json            DOM types for site/
+tsconfig.worker.json          Workers types for worker/
+wrangler.jsonc                the Worker's settings
+```
 
 ## Data Models
 
 ### The Ledger (Requirement 6)
 
-One D1 table, created by a migration in `migrations/0001_ledger.sql`. All money is **whole micro-dollars** (millionths
-of a dollar), integers only — no rounding of a number shown to a person, no floats.
+`migrations/0001_ledger.sql`:
 
 ```sql
 CREATE TABLE ledger (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  day TEXT NOT NULL,            -- UTC date 'YYYY-MM-DD' at the time of the set-aside
-  started INTEGER NOT NULL,     -- epoch ms
-  booked INTEGER,               -- epoch ms, null until booked
-  cost INTEGER NOT NULL         -- micro-dollars: Set_Aside at insert, Real_Cost (or 0) after booking
+  day TEXT NOT NULL,
+  started INTEGER NOT NULL,
+  booked INTEGER,
+  cost INTEGER NOT NULL,
+  no_credit INTEGER NOT NULL DEFAULT 0 CHECK (no_credit IN (0, 1))
 );
 CREATE INDEX ledger_day ON ledger (day);
 ```
 
-- `cost` holds the Set_Aside on insert and is overwritten with the Real_Cost (or 0, or left as the Set_Aside) when the
-  call ends. A row therefore always represents its current best-known worst cost, so the limit sums are safe at all
-  times.
+- `day` is the UTC date `YYYY-MM-DD` at the Set_Aside (Requirement 6.4); `started` and `booked` are epoch
+  milliseconds; `cost` is whole micro-dollars. The table holds nothing else (Requirement 6.1).
+- `cost` is the Set_Aside on insert and the Real_Cost, or 0 for No_Credit, once booked. A row whose call ends with no
+  Usage is never booked and keeps its Set_Aside (Requirement 6.6).
 
-Costs (requirement, Set_Aside / Real_Cost):
-
-- `Set_Aside = (systemChars + numberedPatternChars) * 4 + 32000 * 20`, in micro-dollars, where `systemChars` is the
-  length of the reader's system text (`instructions`), `numberedPatternChars` is the length of the reader's numbered
-  pattern (the `N| `-prefixed text that `read.ts` builds), both as UTF-16 code units. The numbered pattern is the
-  reader's own numbering (the only one today); Open question 14.
-- `Real_Cost = ceil(input * 4 + output * 20)` micro-dollars (input and output are whole tokens, so the product is
-  already whole; `ceil` guards any future fractional rate).
-- `Day_Limit = 5_000_000`, `Total_Limit = 60_000_000`.
-
-These are plain data constants in `worker/ledger.ts`, exported so the tests use the same numbers.
-
-#### The single conditional INSERT (requirement 6.2–6.4)
-
-Exported as a string constant so the test runs the very same SQL against `node:sqlite`:
+Constants and arithmetic in `worker/ledger.ts`, exported so the tests use the same values:
 
 ```ts
-export const SET_ASIDE_SQL = `
-INSERT INTO ledger (day, started, cost)
-SELECT ?1, ?2, ?3
-WHERE (COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) + ?3) <= ?4
-  AND (COALESCE((SELECT SUM(cost) FROM ledger), 0) + ?3) <= ?5
-RETURNING id;`;
-// params: day, started, setAside, DAY_LIMIT, TOTAL_LIMIT
+export const DAY_LIMIT = 5_000_000;
+export const TOTAL_LIMIT = 60_000_000;
+export const NO_CREDIT_MS = 600_000;
+const bytes = (text: string): number => new TextEncoder().encode(text).length;
+export const setAside = (pattern: string): number =>
+  (bytes(instructions) + bytes(numberedPattern(pattern))) * 4 + 32_000 * 20;
+export const realCost = ({ input, output }: Usage): number => Math.ceil(input * 4 + output * 20);
+export const ROOM = setAside('x');
 ```
 
-- Insert happens only if today's sum + set-aside ≤ Day_Limit **and** the all-rows sum + set-aside ≤ Total_Limit. A
-  returned row id means accepted; no row means refused (requirement 6.2). D1 processes statements one at a time per
-  database (single-threaded, backed by one Durable Object —
-  [D1 concurrency](https://developers.cloudflare.com/d1/best-practices/query-d1/), content rephrased for compliance),
-  so two set-asides asked at once are serialized and the SUM each reads includes any row the other already inserted;
-  exactly one fits when only one fits (requirement 6.3). The same property is tested against `node:sqlite`, which is
-  likewise serial (requirement 11.1).
-- `day` is the UTC date computed at set-aside time (`new Date(started).toISOString().slice(0, 10)`), so the Day_Limit
-  resets at 00:00 UTC (requirement 6.4).
+- `setAside` counts UTF-8 bytes, so "ñ" counts 2 and "🧶" 4, while the 30,000 cap counts `pattern.length`, where "🧶"
+  is 2 (Requirement 5.6, 11.3).
+- The Set_Aside takes each input byte as one token at most. Real_Cost then stays within the Set_Aside, which keeps the
+  limits after booking; the tests generate Usage within that bound.
+- `ROOM` is the proposal of Open question 1.
 
-```ts
-export const BOOK_SQL = `UPDATE ledger SET cost = ?2, booked = ?3 WHERE id = ?1;`;
+`SET_ASIDE_SQL`, one statement (Requirement 6.2):
+
+```sql
+INSERT INTO ledger (day, started, cost, no_credit)
+SELECT ?1, ?2, ?3, 0
+WHERE COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) + ?3 <= ?4
+  AND COALESCE((SELECT SUM(cost) FROM ledger), 0) + ?3 <= ?5
+  AND NOT EXISTS (
+    SELECT 1 FROM (SELECT no_credit, booked FROM ledger ORDER BY id DESC LIMIT 1)
+    WHERE no_credit = 1 AND booked > ?2 - ?6)
+RETURNING id;
+-- ?1 day, ?2 now, ?3 set-aside, ?4 DAY_LIMIT, ?5 TOTAL_LIMIT, ?6 NO_CREDIT_MS
 ```
 
-Booking overwrites `cost` with the Real_Cost or 0; a row whose call ends with Usage unknown is never booked, so its
-`cost` stays the Set_Aside (requirement 6.6).
+- A returned id is a Set_Aside accepted; no row is refused.
+- The third condition keeps the model uncalled during the No_Credit_Pause, in the same statement, and lets the next
+  call through once it has ended (Requirement 6.8). Requirement 6.2 says the row is inserted only if both limits
+  allow it; a third "only if" keeps that true.
+- **Two at once** (Requirement 6.3): D1 runs a database's queries one at a time, so the sums a second INSERT reads
+  include the row the first inserted, and when only one fits exactly one is inserted
+  ([D1: query a database](https://developers.cloudflare.com/d1/best-practices/query-d1/); content rephrased for
+  compliance with licensing restrictions). `node:sqlite` in the tests is serial in the same way.
 
-`npm run ledger` (requirement 6.8) is a small script `src/cli/ledger.ts` that queries the live D1 over Wrangler and
-prints today's spend and the total spend in micro-dollars. It is the one command that reads the live database; it
-reads only sums, never a pattern (the ledger holds none).
+`BOOK_SQL`: `UPDATE ledger SET cost = ?2, booked = ?3, no_credit = ?4 WHERE id = ?1;` (Requirement 6.5, 6.7).
+
+`STATE_SQL`, one query for `GET /api/state` and for a refused Set_Aside:
+
+```sql
+SELECT
+  COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) AS today,
+  COALESCE((SELECT SUM(cost) FROM ledger), 0) AS total,
+  (SELECT no_credit = 1 AND booked > ?2 - ?3 FROM ledger ORDER BY id DESC LIMIT 1) AS no_credit_pause;
+-- ?1 day, ?2 now, ?3 NO_CREDIT_MS
+```
+
+`stateOf({ today, total, noCreditPause }, now)` is pure: `paused` when `total + ROOM > TOTAL_LIMIT` or
+`noCreditPause`; `day` when `today + ROOM > DAY_LIMIT`; else `open`.
+
+`LEDGER_SQL` for `npm run ledger`: `SELECT COALESCE(SUM(CASE WHEN day = date('now') THEN cost END), 0) AS today,
+COALESCE(SUM(cost), 0) AS total FROM ledger;`. SQLite's `date('now')` is the UTC date, matching `day`.
 
 ### Check_File (`site/checks/<name>/check.json`)
 
-As in the existing four files and requirements' Glossary: `title`, `by`, `edition`, `page`, `sizes` (names, empty for
-one size), `found`, and `notes` keyed by a Words_File line number, each a `slip` or `box` (`label`, `words`) plus a
-`chip` (`words`, `red`). The browser takes every chip/slip/box word from the Check_File only and adds none
-(requirement 2.8).
+`title`, `by`, `edition`, `page`, `sizes` (names; empty for one size), `found`, and `notes`, keyed by a Words_File line
+number, each holding a `slip` or a `box` (`label`, `words`) and a `chip` (`words`, `red`). The four files are as the
+repository holds them; the build parses them into this type and fails on a missing field.
 
 ### Built JSON
 
-`npm run build` writes each saved check as one JSON `{ words, reading, info }` and the results-page numbers as one
-JSON from the Score_Code, so a Page loads its data without a model call and the Results_Page shows only computed
-numbers.
+- `dist/checks/<name>.json`: `{ name, words, reading, info }`, `info` being the Check_File.
+- `dist/results.json`: `{ sets: [{ set: 'small' | 'garments' | 'clean', patterns: [{ title, source, hit } |
+  { title, source, red }] }] }`.
+
+### The Read_Stream
+
+One JSON object per line, `\n` after each: `{ "line": string }`, then one of `{ "end": "complete" }`,
+`{ "end": "cut" }`, `{ "end": "stopped" }`. A Gate refusal or a state is a single JSON object answered instead
+(`{ "refused": "length" }`, `{ "refused": "turnstile" }`, `{ "state": "day", "opens": string }`,
+`{ "state": "paused" }`).
 
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system — a formal
-statement about what the system should do. Properties serve as the bridge between human-readable specifications and
-machine-verifiable correctness guarantees.*
+*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-These tests fit the pure logic of this feature: the Number_Check (a pure string→data transform over a
-large input space) and the Ledger arithmetic/SQL (an invariant that must hold over any sequence of operations). It
-does **not** fit the DOM rendering, the Worker's routing and the external services (Turnstile, Anthropic, D1
-wiring): those are covered by example and integration tests in the Testing Strategy. The properties below are drawn
-from the prework analysis.
+These cover the pure logic: the Number_Check, the bands, the counts, the stream's encoding, the endings, the Gate,
+the Ledger's SQL and the reader's Usage. The DOM, the layout, the fixed words and the live services are covered by
+example and smoke tests (Testing Strategy). After the prework, overlapping criteria were merged: the line shape of
+3.1, 3.5 and 3.7 is one property; the two tiers of 3.2 to 3.4 are one model; the limits, the state and the
+No_Credit_Pause of 5.3 to 5.5 and 6.2 to 6.8 are one model over sequences; the stream items of 4.9 and 5.10 are one
+round trip.
 
-### Property 1: An accepted line is unchanged
+### Property 1: The Number_Check gives one line per Reading_Line, unchanged or replaced
 
-For any Reading_Line all of whose Stitch_Numbers appear among the Printed_Numbers of its source lines, the
-Number_Check returns that line's text byte-for-byte unchanged.
+For any reading text and any Pattern_Words, `numberCheck` returns one entry per non-blank trimmed line of the reading,
+in order, so entry *i* lines up with line *i* of `check()` on the entries' texts; an accepted entry's `text` equals its
+`written` exactly; and a replaced entry's `text` parses as `Unclear`, carries the same Source and `only` prefix as
+`written`, and its words are the Pattern_Lines of that Source joined by one space.
 
-**Validates: Requirements 3.2, 3.5**
+**Validates: Requirements 3.1, 3.5, 3.7**
 
-### Property 2: A replaced line is always Unclear with the same source
+### Property 2: Two tiers decide acceptance
 
-For any Reading_Line that writes a Stitch_Number appearing in none of its Printed_Numbers, the Number_Check returns a
-line that parses as `Unclear:` and carries the same Source as the input line.
+For any Reading_Line generated from the notation's AST and printed with `printLine`, and any Pattern_Words, the
+Number_Check accepts the line exactly when every Stated_Number it writes is a Digit_Run of its own Source lines and
+every Worked_Number it writes is a Digit_Run of Pattern_Lines 1 to the last line of its Source, as a reference built
+directly from `/[0-9]+/g` decides. In particular a Stated_Number printed only on an earlier line is replaced and a
+Worked_Number printed only on an earlier line is accepted.
 
-**Validates: Requirements 3.3, 3.6**
+**Validates: Requirements 3.2, 3.3, 3.4**
 
-### Property 3: The number check only ever replaces, never counts
+### Property 3: Exempt numbers never change the verdict
 
-For any reading and any words, the Number_Check returns exactly one entry per non-blank Reading_Line, in order, and
-each entry's text is either the input line's text or an `Unclear:` line; it changes no accepted line and invents no
-line.
+For any Reading_Line and any Pattern_Words, replacing any one Exempt_Number in the line (a number of times, a row or
+round number, `Sizes: N`, an `only` position, the N or M of `Repeat the last N lines M more times`, the sixth number,
+the N or M of `Stitch pattern over`, the size of a cable, a number inside `Note:`, `Work even:`, `Chart:` or
+`Unclear:` words) by any other whole number leaves the Number_Check's verdict on that line unchanged.
 
-**Validates: Requirements 3.1, 3.5**
+**Validates: Requirements 3.6**
 
-### Property 4: Exempt numbers are never a reason to replace
+### Property 4: Every Reading_Line sits in exactly one Band
 
-For any Reading_Line whose only numbers outside its Printed_Numbers are Exempt_Numbers (a number of times, a row or
-round number, the `Sizes:` count, an `only` position, the N/M of `Repeat the last`, a cable size, a
-`Bind off the remaining` count, a `Stitch pattern over` count, or digits inside an op name), the Number_Check accepts
-the line unchanged.
+For any list of checked entries with or without Sources and any line count at least as large as every Source,
+`bands` returns Bands 1 to the line count in order; each entry is in exactly one Band; entries in a Band keep reading
+order; a sourced entry is in the Band of its Source's first line; and an unsourced entry is in the Band of the next
+sourced entry after it.
 
-**Validates: Requirements 3.4**
+**Validates: Requirements 2.2, 2.3**
 
-### Property 5: The ledger never exceeds its limits
+### Property 5: The counts line partitions the coloured lines
 
-For any sequence of set-aside and booking operations applied to the ledger SQL, after every operation the sum of all
-rows' `cost` is at most the Total_Limit and the sum of any one UTC day's rows' `cost` is at most the Day_Limit.
+For any Result, `lineCounts` gives "add up", "can't follow" and "don't add up" counts that sum to the number of lines
+with a colour in some size; "don't add up" counts the lines with a red size; and the view's headline is the no-red one
+exactly when that count is 0.
 
-**Validates: Requirements 6.2, 6.3, 6.4**
+**Validates: Requirements 2.13, 4.10**
 
-### Property 6: A booked row never exceeds what was set aside
+### Property 6: Pattern lines number the same everywhere
 
-For any call, the `cost` booked when Usage is known (Real_Cost) is at most the Set_Aside that was inserted for it, and
-a call whose Usage is unknown leaves `cost` equal to its Set_Aside.
+For any text, `numberedPattern(text)` has `patternLines(text).length` lines, line N being `N| ` followed by Pattern_Line
+N, and removing the prefixes and joining with `\n` gives back the text without its one final newline.
 
-**Validates: Requirements 6.5, 6.6**
+**Validates: Requirements 4.3, 4.12**
 
-### Property 7: The gate stops at the first failing check
+### Property 7: The Read_Stream survives any chunking
 
-For any paste request, if the length check fails then neither Turnstile nor the ledger nor the model is asked; if the
-length passes but Turnstile refuses then neither the ledger nor the model is asked; if both pass but the ledger
-refuses then the model is not asked.
+For any list of Reading_Lines (any text, including quotes, backslashes, `\r` and non-Latin characters) and any
+ending, the bytes `worker/stream.ts` writes for a fake `readLines` that yields those lines and ends that way, cut into
+chunks at any byte positions, give back through `splitItems` the same lines in order followed by the matching `end`.
 
-**Validates: Requirements 5.3, 5.4, 5.5, 5.6, 11.2**
+**Validates: Requirements 4.9, 5.10**
 
-### Property 8: A saved check's reds are exactly its correction's found rows
+### Property 8: The ending decides the box
 
-For each of the four Saved_Checks, after the Number_Check and the Counter, the set of Reading_Lines red in at least
-one size equals the set of Reading_Lines whose Source covers the Pattern_Line of a Note_Entry.
+For any Result, any ending and any last Band, `endState` gives the counted view when the ending is `complete` and some
+line has a colour in some size; `nothing` when it is `complete` and no line has one; and `dropped` with `at` the last
+Band that received a Reading_Line and `of` the pasted pattern's number of Pattern_Lines when it is `cut` or `stopped`.
 
-**Validates: Requirements 2.7, 3.7, 11.6, 11.7**
+**Validates: Requirements 4.10, 4.11, 4.12**
 
-> This property depends on the Saved_Readings surviving the Number_Check unchanged (requirement 3.7, 11.6). As written
-> literally, the Mossbank reading does not survive it (Open question 1). The property as stated is the target; the
-> design does not pick how to reach it.
+### Property 9: The Gate stops at the first check that fails, and leaks nothing
+
+For any request body (patterns of 0, 1, 30,000 and 30,001 JavaScript characters and lengths between, with astral and
+multi-byte characters, a missing or non-string pattern), any Token, any Turnstile verdict and any ledger verdict:
+siteverify is asked only when the length passes; the ledger only when Turnstile accepts; the model only when the
+Set_Aside is accepted; the answer is the refusal or the state of the first failing check; and no answer body contains
+the key, the Token or the pattern.
+
+**Validates: Requirements 5.6, 5.7, 5.8, 5.9, 5.12**
+
+### Property 10: The Ledger agrees with a plain model and never passes a limit
+
+For any sequence of operations at any times across UTC days (a Set_Aside of any size, booking a Real_Cost no larger
+than its Set_Aside, leaving a row unbooked, booking a No_Credit row, asking the state), run with the migration's SQL
+and `SET_ASIDE_SQL`, `BOOK_SQL` and `STATE_SQL` on `node:sqlite`: each Set_Aside is accepted exactly when an
+in-memory model accepts it (today's sum and the total sum leave room, and the newest row is not a No_Credit row booked
+less than 10 minutes ago); each state answer equals the model's; and after every operation today's sum is at most the
+Day_Limit and the total at most the Total_Limit.
+
+**Validates: Requirements 5.3, 5.4, 5.5, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8**
+
+### Property 11: Usage is the stream's own report
+
+For any Anthropic event stream with text deltas, with or without `usage.input_tokens` in `message_start`, and with
+zero or more `message_delta` events carrying `usage.output_tokens`, `readLines` yields the same lines as before and
+returns `usage` equal to `{ input, output of the last message_delta }` when both were reported, and no `usage`
+otherwise.
+
+**Validates: Requirements 7.1, 7.2, 7.3**
 
 ## Error Handling
 
-- **Gate refusals** are not errors: each returns a plain JSON verdict (`refused` or a Box_State), the model is never
-  called, and nothing is logged with the pattern or token.
-- **Anthropic No_Credit before any line**: book the row at 0, answer `{ state: 'paused' }` (requirement 5.8). Any
-  other Anthropic/stream failure after lines have flowed: end the stream with `{ end: 'stopped' }` and leave the row
-  at its Set_Aside unless Usage was already known.
-- **A broken stream** to the browser is treated like `stopped`: the Paste_Box shows "the reading stopped partway"
-  (requirement 4.9).
-- **`GET /api/state` or the network failing before a read**: look.md has no words for this (Open question 7); the
-  design flags it rather than inventing copy.
-- **Scrubbing**: the key, the token and the pattern appear in no answer, no log, no error. `read.ts` already scrubs
-  the key from error messages; the Worker adds none that include the token or pattern (requirement 5.9, 9).
-- **Malformed `POST /api/read` body**: treated as a length failure (no pattern of 1–30,000 characters), answered
-  `{ refused: 'length' }`, nothing else asked.
+| What happens | Where | What the visitor sees |
+|---|---|---|
+| Pattern of 0 or over 30,000 characters, or no string | Gate (a) | `{ refused: 'length' }`; the browser's handling is Open question 3 |
+| Turnstile refuses, the widget fails, or no Token | Gate (b), Paste_Box | look.md's state for the person check |
+| The Ledger refuses | Gate (c) | `{ state: 'day', opens }` or `{ state: 'paused' }`, its Box_State, the Frog asleep |
+| No_Credit before any line | `readResponse` | row booked at 0 with `no_credit` = 1; `{ state: 'paused' }` |
+| Any other Anthropic error before any line | `readResponse` | a Read_Stream of `{ end: 'stopped' }` only; the row keeps its Set_Aside; see Open question 5 |
+| The stream breaks after lines | `readResponse` | `{ end: 'stopped' }`; the row keeps its Set_Aside unless Usage is known |
+| The reading reaches the token limit | `readResponse` | `{ end: 'cut' }`; booked at Real_Cost |
+| The visitor leaves | `readResponse` | the body is cancelled, Anthropic's stream is cancelled, the row keeps its Set_Aside |
+| `GET /api/state` fails, or the POST fails before any line | Browser | look.md's can't-be-reached state, button disabled until the page is opened again |
+| The stream breaks in the browser after a line | Browser | look.md's stopped-partway state with X of Y |
+| A saved check's JSON fails to load | Browser | the bands of that check stay unread; no state of the box changes. A build that cannot read a saved check fails, so this happens only if the file is missing on the server |
+| Unknown address | assets layer, Worker for `/api/*` | the Missing_Page with status 404 |
+
+No error text from the Worker reaches an answer, and the Worker writes no log, so the key, the Token and the pattern
+cannot leak through either.
 
 ## Testing Strategy
 
-`node --test` on TypeScript through `tsx`, `fast-check` for properties, per `tech.md`. `npm test` runs with no network
-call and no secret (requirement 11.8): every external edge is behind an injected `fetch` or an in-memory database.
+`node --test` on TypeScript through `tsx`, `fast-check` for properties (`tech.md`). `npm test` type-checks the four
+configs, then runs every test with no network and no secret (Requirement 11.11): every outside edge is an injected
+`fetch` or an in-memory `node:sqlite` database. One test file per module, named after it (`structure.md`).
 
-Testable seams:
+Property-based tests:
 
-- **Ledger** — the migration's own SQL and the exported `SET_ASIDE_SQL` / `BOOK_SQL` run against `node:sqlite` in
-  memory. Property 5 and 6 (fast-check, ≥100 iterations) drive arbitrary sequences of set-asides and bookings and
-  assert the limit invariants after each. Example tests: the Day_Limit boundary, the Total_Limit boundary, two
-  set-asides where only one fits (serial, asserting exactly one row), booking the Real_Cost, and the Set_Aside left
-  when Usage is unknown (requirement 11.1).
-- **The Gate** — `gate()` with a fake `fetch` and an in-memory ledger. Property 7 (fast-check) over generated
-  request shapes asserts the stop-at-first-failure order; example tests cover a too-long pattern, a refused token and
-  a refused set-aside each meaning no model call (requirement 11.2).
-- **The stream encoder** — `worker/stream.ts` over a fake `readLines` that yields fixed lines and each ending:
-  asserts the newline-delimited JSON for the lines and for `complete`, `cut`, `stopped` (requirement 11.3).
-- **Usage parsing** — `readLines` over a recorded SSE stream fixture that reports `message_start`/`message_delta`
-  usage (asserts `{ input, output }`), and a fixture that omits them (asserts no `usage`) (requirement 11.4). Uses the
-  existing `read.test.ts` fake-fetch pattern.
-- **The Number_Check** — a pure function. Properties 1–4 (fast-check, ≥100 iterations) generate Reading_Lines and
-  word sets. Example tests: lines it accepts, lines it replaces, and one of each kind of Exempt_Number left unchecked
-  (requirement 11.5).
-- **The Number_Check on the Saved_Readings** — for each of the four, assert it changes no Reading_Line (requirement
-  11.6). This encodes Property 8's precondition and will fail on Mossbank as the reading literally stands (Open
-  question 1); it is written so the conflict is visible, not hidden.
-- **Saved reds vs found rows** — for each Saved_Check, after Number_Check + Counter, assert the red Reading_Lines are
-  exactly those whose Source covers a Note_Entry's Pattern_Line (Property 8, requirement 11.7).
+- Each property above is one `fast-check` test with at least 100 runs (`{ numRuns: 100 }` or more), tagged with a
+  comment `Feature: site, Property {n}: {title}`.
+- Generators: Reading_Lines from arbitrary notation ASTs printed with `printLine` (the notation's printer, so every
+  generated line parses), Pattern_Words built from the line's numbers placed on chosen lines, arbitrary Results built
+  from the Counter's own types, event streams for the reader, operation sequences with times for the Ledger.
 
-Each property test is tagged `Feature: site, Property {n}: {text}` and configured for ≥100 iterations. Property-based
-testing is not used for the DOM, the page layout, the results-page rendering or the live-service wiring: those use
-example tests (and, for the Worker end to end, a single smoke run outside `npm test`).
+| File | Covers |
+|---|---|
+| `test/pattern-lines.property.test.ts` | Property 6 |
+| `test/number-check.property.test.ts` | Properties 1, 2, 3 |
+| `test/number-check.test.ts` | an accepted line, a replaced line, a Stated_Number printed only earlier (replaced), a Worked_Number printed only earlier (accepted), one example of each Exempt_Number, a line with no Source, and the four Saved_Readings unchanged (Requirement 11.8, 11.9) |
+| `test/messages.test.ts` | `number-not-printed` (Requirement 3.9) |
+| `test/bands.property.test.ts` | Property 4 |
+| `test/check-view.test.ts`, `test/check-view.property.test.ts` | Property 5; chips, slips, boxes from the Check_File; size names; the `Sizes:` line quiet; a Replaced_Line's reading and sentence |
+| `test/saved-checks.test.ts` | for each Saved_Check after the Number_Check and the Counter: every red Reading_Line's Source covers a Note_Entry's line, and every Note_Entry's line is covered by a red Reading_Line's Source (Requirement 11.10) |
+| `test/read-stream.property.test.ts` | Property 7 |
+| `test/paste-box.test.ts`, `test/paste-box.property.test.ts` | Property 8; each Box_State's button and words from look.md's table; the Frog asleep only when paused; `day`'s HH:MM in a given time zone |
+| `test/gate.property.test.ts`, `test/gate.test.ts` | Property 9; a too-long pattern, a refused Token and a refused Set_Aside each with no call to the model (Requirement 11.4) |
+| `test/stream.test.ts` | the Read_Stream's lines and each ending, No_Credit booked at 0 and answered `paused` (Requirement 11.5) |
+| `test/ledger.property.test.ts`, `test/ledger.test.ts` | Property 10; the Day_Limit and Total_Limit at their boundaries, two Set_Asides where only one fits, booking the Real_Cost, the Set_Aside left when Usage is unknown, a No_Credit row; the states `paused` (total), `paused` (No_Credit), `open` 10 minutes after, `day`; the Set_Aside of a pattern with multi-byte characters and the 30,000 cap in JavaScript characters (Requirement 11.1 to 11.3) |
+| `test/worker.test.ts` | `/api/nope` and a wrong method answered 404 with the Missing_Page through a fake `ASSETS`; `wrangler.jsonc` has `not_found_handling: "404-page"` and `run_worker_first: ["/api/*"]` (Requirement 11.6) |
+| `test/page.test.ts` | the built HTML of each kind of page: titles, description, Open Graph and X tags, icon links, no outside address but Turnstile's, the Frog only in the own-pattern band and the Missing_Page, "PATTERNS WE CHECKED" in order with the own entry unlinked, `404.html` is the Missing_Page, the Site_Key from the environment or the live key |
+| `test/read.test.ts` | Property 11 in `test/read.property.test.ts`; a recorded stream's Usage and one without it (Requirement 11.7); the existing tests unchanged |
+| `test/score.test.ts`, `test/cli.test.ts` | `parseExpected` reads `source`; `npm run score` prints what it printed before |
 
-Not under test by design: deploying, setting secrets, the live `npm run ledger` read, and anything under `sets/`,
-`src/notation/` or `src/counter/`.
-
-## File layout, build and settings
-
-```
-src/number-check/          the Number_Check (core, no platform API)
-src/cli/ledger.ts          npm run ledger: today's and total spend from the live D1
-worker/index.ts            fetch handler: /api/state, /api/read, else assets
-worker/gate.ts             the three-check gate (injected fetch + ledger)
-worker/turnstile.ts        siteverify
-worker/ledger.ts           cost constants, SET_ASIDE_SQL, BOOK_SQL, setAside(), realCost()
-worker/stream.ts           newline-delimited JSON encoder over readLines
-migrations/0001_ledger.sql the ledger table
-site/pages/                page templates for / , /patterns/<name>/ , /results/
-site/src/                  browser code: check-view, bands, paste-box, words, entry
-site/build.ts              npm run build: writes dist/
-site/checks/<name>/        unchanged: words.txt, reading.txt, check.json
-wrangler.jsonc             the Worker's settings
-```
-
-Commands in `package.json` (requirement 10, `tech.md`):
-
-- `npm run build` → `site/build.ts`: writes into `dist/` the three kinds of page, the esbuild-bundled browser code,
-  the fonts, `icon.svg`, `share.png`, each saved check as JSON, and the results-page numbers as JSON from the
-  Score_Code (requirement 8.1, 10.1). The results numbers are produced by importing `score`'s pure functions over
-  `sets/` at build time, so nothing is typed in (requirement 8.9).
-- `npm run dev` → `wrangler dev` on 127.0.0.1 with a local D1 and the Turnstile test keys: site key
-  `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` in `.dev.vars` (requirement 10.2);
-  `.dev.vars` is in `.gitignore` (requirement 10.3). The built Pages take the live site key
-  `0x4AAAAAAGUd6R2Jr9UgPm2-` except under dev, which uses the test site key (requirement 10.6); how the dev build
-  learns the test key is Open question 13.
-- `npm run deploy` → build, apply migrations to the live D1, deploy the Worker (requirement 10.4). No task runs this;
-  a person does.
-
-`wrangler.jsonc` sets the Worker `frogproof`, the custom domain `frogproof.dev` with workers.dev kept on, the assets
-from `dist/` with `run_worker_first` for `/api/*`, and the D1 database `frogproof` (id
-`ce25c82b-a6c3-4dd4-a2e7-de0d86dd6344`, binding `LEDGER`) (requirement 10.5). It holds no secret value
-(requirement 10.8); `ANTHROPIC_API_KEY` and the live `TURNSTILE_SECRET` are set by a person with `wrangler secret`.
-
-`package.json` keeps the name `frogproof` and adds only `wrangler`, `esbuild` and `@cloudflare/workers-types` to dev
-dependencies (requirement 10.7). (The current `package.json` names the package `adds-up`; requirement 10.7 asks for
-`frogproof` — noted, applied in the tasks that touch `package.json`.)
-
-Head and meta (Requirement 9): every Page gets a `<title>`, a `<meta name="description">`, Open Graph and X card tags
-pointing at an absolute `https://frogproof.dev/.../share.png`, and `icon.svg` as favicon and touch icon. Fonts load
-only from `site/fonts/*.woff2` served by the Site; nothing loads from an outside address except Turnstile's script
-(requirement 9.4, 9.5). The `<title>`/description wording is Open question 11.
+Not tested in `npm test`: the layout and motion in a real browser, Turnstile and Anthropic themselves, D1 in
+Cloudflare, `npm run ledger`, `npm run dev` and `npm run deploy`. A person tries them with `npm run dev`.
 
 ## Open questions
 
-The design settles nothing that look.md or the user's request leaves open. Each item below carries options with
-trade-offs; none is chosen here.
+Settled since the last draft and removed: the two tiers of the Number_Check and the Mossbank conflict (the hand check
+found every line of the four Saved_Readings accepted, so no reading changes); which numbers are checked; the sixth
+exempt number; what a Printed_Number is; a Replaced_Line on the page; the `Sizes:` line; the Box_States' words and
+triggers; where the No_Credit pause is kept; the results page's words and " · false red"; titles and description;
+"PATTERNS WE CHECKED"; the site key in `npm run dev`; the Set_Aside's bytes and numbering. Also settled from the
+repository: the Missing_Page's "See a checked pattern" goes to `/`, because look.md names the Mossbank pictures
+`gallery-*` and says the Frog is not "on the gallery", so the gallery is the Home_Page.
 
-1. **The Number_Check against the Mossbank reading (note 1).** Taken literally (Printed_Numbers = the digits of a
-   line's own source lines), the Number_Check would replace three lines of `site/checks/mossbank/reading.txt`,
-   against requirements 3.7 and 11.6 ("change no line of the four Saved_Readings") and Property 8:
-   - `5| Next row x4: k1, k2tog, …` — line 5 of `words.txt` prints "Rep Dec row every 10 rows, 4 more times" and no
-     `1`; the body's `k1`s were carried from the row on line 4.
-   - `10| Next row x2 (4, 9, 11, 15, 16, 22): k1, k2tog, …` — line 10 prints no `1` (its `11` is a different number).
-     This is the Mossbank's main red line, so replacing it would turn the headline red grey — the worst outcome.
-   - `21| Start with 11 stitches` — the `11` is printed on line 14, not on line 21.
+Still open:
 
-   Options, with trade-offs:
-   - **(a) Printed_Numbers from the source lines plus the line a "Rep"/"Start with" refers back to.** Rescues lines 5
-     and 21 (both carry numbers from an earlier row) and line 10's `1` would need line 9 too. Fit to the real
-     readings, but needs a rule for "which earlier line", which is a small new heuristic in a module that is meant to
-     be mechanical, and risks accepting an invented number that happens to appear anywhere earlier.
-   - **(b) Printed_Numbers from the whole piece up to and including the line.** Rescues all three (every `1`, `11`
-     appears somewhere earlier). Simplest rule, but the widest: it accepts almost any small number, weakening the
-     check's whole purpose (a model that invents a `1` in a `k1` is rarely caught).
-   - **(c) Printed_Numbers from the whole Pattern_Words.** As (b) but wider still; essentially only catches numbers
-     that appear nowhere in the pattern.
-   - **(d) Change the saved reading.** The request calls the Saved_Reading "a real reading"; editing it to print the
-     carried numbers, or to write `Unclear:` where the model carried a count, would make (a)'s literal rule pass but
-     contradicts "a real reading" and risks hiding the exact failure the product exists to surface (line 10).
-   - **(e) Treat `k1`/`p1` (count 1) and other counts of 1 as always-exempt.** Rescues lines 5 and 10 (their only
-     missing number is `1`) but not line 21's `11`, and carves a hole for invented 1s.
+1. **Which Set_Aside `GET /api/state` measures when there is no pattern yet** (Requirement 5.4, 5.5, and the
+   Total_Pause). *Proposal:* `ROOM = setAside('x')`, the smallest Set_Aside a call can have. `open` then means some
+   pattern can still be counted, and a larger paste that no longer fits is refused by the Gate with the state
+   (Requirement 4.13). The other choice, the largest Set_Aside of a 30,000-character pattern, would close the day
+   early by up to about a fifth of the Day_Limit while small patterns still fit.
 
-   The trade-off is between a mechanical, narrow check that marks three good Mossbank lines grey, and a wider or
-   heuristic check that lets the readings pass at the cost of catching fewer invented numbers. The user's text asserts
-   both "change no line on the four saved checks" and "a real reading", which cannot both hold under the literal rule;
-   this needs the user's decision.
+2. **How No_Credit is recognised.** Anthropic documents a 402 `billing_error` for billing or payment problems, and a
+   400 `invalid_request_error` when an organisation or workspace spend limit is reached; it documents error codes in
+   `error.details.error_code` and lists none for a low credit balance
+   ([Claude API errors](https://platform.claude.com/docs/en/api/errors)). The words "Your credit balance is too low to
+   access the Anthropic API" are not on that page; they are reported by users as the `message` of a 400
+   ([anthropic-sdk-typescript #618](https://github.com/anthropics/anthropic-sdk-typescript/issues/618)), and Anthropic's
+   page advises against matching messages in code. *Proposal:* No_Credit is an error before the first event whose
+   status is 400 or 402 and whose message contains "credit balance is too low", ignoring case, as the requirements'
+   definition says, with a recorded answer of that shape in the tests. A 402 with other words, or a spend-limit 400,
+   would then end as `stopped`. Content was rephrased for compliance with licensing restrictions.
 
-2. **Which numbers are Stitch_Numbers (note 2).** This design checks element counts, stated counts, the numbers of
-   `Cast on`/`Pick up`/`Start with`/`Count`/`Set aside`, and the `n` of `to last N sts` / `to N sts before marker`; it
-   leaves `Bind off the remaining N`, `Stitch pattern over N`, the cable `cNf`/`cNb` size and `xN` unchecked. Confirm.
-   (The BPT reading relies on `c6b`/`c6f` sizes and `Stitch pattern over 8/15` being unchecked, since words.txt prints
-   `k3, k3` not `6`, and no `8`/`15`.)
+3. **How the browser shows `{ "refused": "length" }`.** look.md's table has no row for it, and the browser never
+   sends an empty pattern or one over 30,000 characters, so it arrives only if the two disagree. *Proposal:* show the
+   over-30,000 state when the text is over 30,000 characters and the empty state otherwise.
 
-3. **The sixth exempt number (note 3).** Code cannot tell whether the pattern printed the N of `to last N sts`. This
-   design exempts it only on a group that stretches and is followed by an ending (`groupTo`), and checks it on a plain
-   `k to last N sts`. Confirm this split.
+4. **The "Your own pattern" band on the Results_Page and the Missing_Page.** Requirement 1.9 puts the Frog on the seam
+   of the "Your own pattern" band "of every Page", and Requirement 2.10 and look.md's "Words" list "PATTERNS WE CHECKED"
+   (which sits in that band) on every page; look.md's "The frog" says the Frog is not on the results page, and "The
+   results page" and "The page that isn't there" each list only "same top and foot" and their own bands. The top
+   button "scrolls to the paste box", which those two pages may not have. *Proposal:* the Results_Page and the
+   Missing_Page have no "Your own pattern" band, so no paste box, no Frog there (the Missing_Page keeps its Frog on its
+   title band) and no list; their top button links to `/#count-it`. That reads "every Page" in 1.9 and 2.10 as the
+   Home_Page and the Pattern_Pages.
 
-4. **What a Printed_Number is (note 4).** Every run of digits, so "Row 1" yields `1` and "12½" yields `12`. Fractions,
-   number words ("twice") and numbers broken across a line break are not considered. Confirm.
+5. **An Anthropic error before any line, other than No_Credit.** The Worker answers a Read_Stream that is only
+   `{ "end": "stopped" }`. Requirement 4.12 makes that "I dropped a stitch at line X of Y" with no Band that received a
+   line, so X has no value; Requirement 4.7 covers failures "before its first Reading_Line" but lists only answers that
+   are not Requirement 5's. *Proposal:* the browser shows the can't-be-reached state when the stream ends `cut` or
+   `stopped` before any line.
 
-5. **A replaced line on the page (note 5).** look.md does not say whether a replaced line's grey sentence is the
-   Counter's "this part could not be read as rows to count" or a sentence of its own, nor whether its reading shows as
-   the reader wrote it or as `Unclear:`. Requirement 3.6 says the page shows the reader's text; the grey sentence
-   source is undecided.
+6. **When the pasted view replaces the saved check, and what stays after "Not a stitch in that" or a stopped
+   reading.** Requirement 4.8 says when the pattern is sent; a refusal or a state then comes back with nothing to
+   show, and look.md's "Nothing was kept" suggests the half-read view goes. *Proposal:* the pasted view replaces the
+   saved check on the first Reading_Line, not on sending; on `nothing` and `dropped` the saved check comes back and only
+   the box shows the state.
 
-6. **The `Sizes:` line in a Band (note 6).** Its Source puts it in a Band (Mossbank line 2, BPT line 24). look.md does
-   not say whether it is drawn on slate.
+7. **A Replaced_Line inside an `only` part.** Requirement 3.5 says the replacement keeps "the same Source" and does not
+   mention a `Size … only:` prefix. Dropping it would make every size grey, including sizes that do not work that row,
+   and carry the doubt into them. *Proposal, used in this design:* keep the `only` prefix too.
 
-7. **States look.md does not have (note 7).** No words for `{ refused: 'turnstile' }`, a failed `GET /api/state`, a
-   network failure before the stream, or a Turnstile widget that fails to run. The "nothing in it reads as rows" state
-   has no defined trigger (one choice: a complete reading in which no Reading_Line has a colour in any size). "The
-   reading stopped at line 10 of 17" does not say whether 10 is the last Band read.
-
-8. **How `GET /api/state` knows of No_Credit (note 8).** The ledger holds only ids, days, times and costs, so a
-   No_Credit answer (booked at 0) leaves nothing that says counting is paused. The design needs a place to keep the
-   paused flag (a second tiny table, a KV value, a Durable Object), or `paused` after No_Credit lasts only for that
-   one answer and `GET /api/state` never reports it.
-
-9. **"A pattern counts as found" (note 9).** The "Small patterns" words say "the first red line in the corrected
-   piece"; `sets/README.md` counts the first red line in `original.txt` (as first published) with no red on the
-   corrected lines of `corrected.txt`. "Corrected piece" vs "the piece as first published" — the words stay as the
-   user wrote them; which piece is meant needs confirming.
-
-10. **The results page's other words (note 10).** look.md asks for "a line on how they were read and frozen" under
-    "Every pattern we tried" and does not give it. For "Patterns with no known error", whether a pattern with a red
-    line is marked " · missed" or by other words.
-
-11. **Head words (note 11).** No `<title>` or `<meta name="description">` text is given for any Page.
-
-12. **"PATTERNS WE CHECKED" (note 12).** Whether the list on a Page includes the Saved_Check that Page itself shows.
-
-13. **The site key in `npm run dev` (note 13).** The request puts the test secret in `.dev.vars`; it does not say how
-    the built Pages receive the test site key instead of the live one (a build flag, an env var read by `build.ts`, a
-    dev-only template).
-
-14. **Set_Aside and the numbered pattern (note 14).** Whether the "numbered pattern" counted for the Set_Aside is the
-    reader's own numbering from `src/reader/read.ts` (today's only one — assumed here), and whether "characters" are
-    UTF-16 code units as JavaScript's `length` counts them (assumed here).
+8. **The touch icon.** Requirement 9.4 and look.md make `icon.svg` the touch icon; iOS's home-screen icon does not use
+   an SVG `apple-touch-icon`, so the link will be ignored there. A PNG would need a picture made by a person (the
+   allowed packages cannot draw one) and is not asked for. Left as written.
