@@ -1,0 +1,41 @@
+Separating zipper Pins Sewing needle Thread to match yarn GAUGE 20 sts/24 rows = 4" in stockinette stitch DIRECTIONS STITCH PATTERNS Cable B [CB] Rows 1, 3, 7:
+P1, k6, p1.
+Row 5:
+P1, sl 3 sts to cn, hold in back, k3, k3 from cn, p1.
+Rows 2, 4, 6, 8:
+K1, p6, k1.
+Cable F [CF] Rows 1, 3, 7:
+P1, k6, p1.
+Row 5:
+P1, sl 3 sts to cn, hold in front, k3, k3 from cn, p1.
+Rows 2, 4, 6, 8:
+K1, p6, k1.
+Double Cable [DC] Rows 1, 3, 7:
+P1, k6, p1, k6, p1 Row 5:
+P1, sl 3 sts to cn, hold in front, k3, k3 from cn, p1, sl 3 sts to cn, hold in back, k3, k3 from cn, p1.
+Rows 2, 4, 6, 8:
+K1, p6, k1, p6, k1.
+Reverse Double Cable [RDC] Rows 1, 3, 7:
+P1, k6, p1, k6, p1.
+Row 5:
+P1, sl 3 sts to cn, hold in back, k3, k3 from cn, p1, sl 3 sts to cn, hold in front, K3, k3 from cn, p1.
+Rows 2, 4, 6, 8:
+K1, p6, k1, p6, k1.
+PATTERN Yoke CO 95[105, 111, 115] sts.
+Do not join.
+Note:
+Do not use a provisional cast on, although you will be picking up these sts to work the hood.
+Sts worked from a provisional cast on will be offset by a half st, and your cables will not align.
+Beginning with row 2 of the cable patterns, work Set Up Row [WS] as follows:
+Sl 1, p1, CB, p4[5, 7, 8], CF, place marker, p4[4, 6, 6], CB, place marker, p6[8, 9, 10], DC, p6[8, 9, 10], CF, place marker, p4[4, 6, 6], CB, place marker, p4[5, 7, 8], CF, p2.
+Inc row [RS]:
+Sl 1, *work in patt to 1 st before first marker, k1 into st below, k1, sl marker, work cable sts in patt, k1, k1 into st below, rep from * 3 times more.
+[inc 8 sts each round.] All following WS rows:
+Sl 1, then work all sts as they appear.
+Work these two rows [the Inc Row and the WS row] 28[30, 33, 36] times more, ending on a WS row, removing the second and fourth markers on the last row -- 327[353, 383, 411] sts.
+If you have just completed row 4, work 2 rounds in patt without increasing.
+Divide sts for body as follows:
+Sl 1, work 46[49, 54, 58] sts in patt, without increasing [you will now be at the center of the second cable].
+*CO 7 sts, then place the next 70[76, 82, 88] sts [to the center of the third cable] on a piece of scrap yarn.
+Work the next 93[101, 109, 117] sts, keeping the cables in patt [you will now be at the center of the sixth cable].
+Rep from * once more [to the center of the seventh cable] then work in patt to end of row -- 201[215, 233, 249] sts.

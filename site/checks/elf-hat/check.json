@@ -1,0 +1,20 @@
+{
+  "title": "Christmas Elf Hat, the folded brim",
+  "by": "Little Red Window",
+  "edition": "as its page reads on 17 November 2026",
+  "page": "https://littleredwindow.com/christmas-elf-hat-knitting-pattern/",
+  "sizes": [],
+  "found": "The last row of each point is still wrong on the pattern’s page",
+  "notes": {
+    "11": {
+      "box": {
+        "label": "Corrected on the errata page only",
+        "words": "The designer’s errata page says this row should read k2tog. The pattern’s own page still prints k3tog."
+      },
+      "chip": {
+        "words": "Still printed on its page",
+        "red": true
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+2| Sizes: 7
+1| Note: BACK
+2| Cast on 66 (72, 80, 86, 92, 98, 106) stitches
+2| Work even: Knit 12 rows in garter st.
+2| Work even: Work 2 rows in St st, ending with WS row.
+3| Note: Shape Waist
+4| Next row: k1, k2tog, k to last 3 sts, ssk, k1 (64 (70, 78, 84, 90, 96, 104) sts)
+5| Next row x4: k1, k2tog, k to last 3 sts, ssk, k1 (56 (62, 70, 76, 82, 88, 96) sts)
+5| Work even: Work even in St st until piece meas 12½” from cast-on edge.
+5| Work even: Work even in garter st until piece meas 17½ ” from cast-on edge, ending with WS row.
+6| Note: Raglan Shaping
+7| Note: Cont in garter st through remainder of Back.
+8| Next row x2: bo3 (4, 4, 5, 5, 6, 6), k to end (50 (54, 62, 66, 72, 76, 84) sts)
+9| Next row: k1, k2tog, k to last 3 sts, ssk, k1 (48 (52, 60, 64, 70, 74, 82) sts)
+9| Next row x5 (5, 3, 3, 2, 2, 0): k1, k2tog, k to last 3 sts, ssk, k1 (38 (42, 54, 58, 66, 70, 72) sts)
+10| Next row x2 (4, 9, 11, 15, 16, 22): k1, k2tog, k to last 3 sts, ssk, k1 (24 (24, 36, 36, 36, 38, 38) sts)
+11| Note: Shape Neck, Continue Raglan Shaping
+12| Note: Place markers on each side of center 10 (10, 12, 12, 12, 14, 14) sts.
+13| Note: Raglan decs will cont to be worked every RS row, while Neck decs will be worked every other RS row.
+14| Row 1: k1, k2tog, k to marker, bo10 (10, 12, 12, 12, 14, 14), k to last 3 sts, ssk, k1
+14| Count: 11 sts each side
+14| Set aside 11 stitches
+15| Work even: WS Rows 2-10: Knit.
+16| Row 3: k1, k2tog, k to last 3 sts, ssk, k1 (9 sts)
+17| Row 5: k to last 3 sts, ssk, k1 (8 sts)
+18| Row 7: k1, k2tog, k to last 3 sts, ssk, k1 (6 sts)
+19| Row 9: k to last 3 sts, ssk, k1 (5 sts)
+20| Row 11: k1, k2tog, k to last 3 sts, ssk, k1 (3 sts)
+21| Row 12: p3tog
+21| Note: fasten off last st.
+21| Start with 11 stitches
+22| Work even: WS Rows 2-10: Knit.
+23| Row 3: k1, k2tog, k to last 3 sts, ssk, k1 (9 sts)
+24| Row 5: k1, k2tog, k to end (8 sts)
+25| Row 7: k1, k2tog, k to last 3 sts, ssk, k1 (6 sts)
+26| Row 9: k1, k2tog, k to end (5 sts)
+27| Row 11: k1, k2tog, k to last 3 sts, ssk, k1 (3 sts)
+28| Row 12: p3tog
+28| Note: fasten off last st.

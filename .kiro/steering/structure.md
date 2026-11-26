@@ -11,6 +11,11 @@ src/reader/           the model's instructions and the call that turns a pattern
 src/score/            runs the counter on sets/ and counts hits and false alarms
 src/cli/              the `check` and `score` commands
 test/                 unit tests, property tests, and the worked example of docs/notation.md
+site/                 the live page: its pages, styles and browser code (site/src/), its fonts with their licences
+site/checks/          the saved checks: a piece's own words, a real reading of them, and what the page says about them
+worker/               the Cloudflare Worker: serves the site, the paste box's gate, the budget ledger and the reader's stream
+migrations/           the database's tables
+wrangler.jsonc        the Worker's settings
 .kiro/                specs, steering and hooks
 ```
 

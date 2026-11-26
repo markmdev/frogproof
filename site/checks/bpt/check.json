@@ -1,0 +1,25 @@
+{
+  "title": "BPT, the yoke",
+  "by": "Knitty, fall 2003",
+  "edition": "as first published, in 4 sizes",
+  "page": "https://knitty.com/ISSUEfall03/PATTbpt.html",
+  "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "found": "The yoke’s set-up row is two stitches short twice in size M",
+  "notes": {
+    "30": {
+      "slip": {
+        "label": "Knitty corrected this later",
+        "words": "Sl 1, p1, CB, p4[5, 7, 8], CF, place marker, p4[6, 6, 6], CB, place marker, p6[8, 9, 10], DC, p6[8, 9, 10], CF, place marker, p4[6, 6, 6], CB, place marker, p4[5, 7, 8], CF, p2."
+      },
+      "chip": {
+        "words": "Corrected later",
+        "red": false
+      }
+    }
+  }
+}
