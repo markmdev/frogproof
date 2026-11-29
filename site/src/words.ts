@@ -97,6 +97,7 @@ export const resultsWords = {
   under:
     'Each pattern was read once, before this counter was written, and the readings were frozen. Every number here is the counter run on them.',
   checkHead: 'Check it yourself',
+  checkWords: 'One command in the repository prints the same numbers.',
   checkCommand: 'npm run score',
   missed: ' · missed',
   falseRed: ' · false red',

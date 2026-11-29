@@ -1006,6 +1006,11 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .title-band:has(> .slate:empty) > .seam,
+  .title-band > .slate:empty {
+    display: none;
+  }
+
   .foot .paper,
   .foot .slate {
     padding-top: 16px;

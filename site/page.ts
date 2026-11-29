@@ -125,7 +125,7 @@ const resultsTitleBand = (): string =>
 const checkItYourself = (): string =>
   row(
     'results-band',
-    `<h2 class="results-set">${escapeHtml(resultsWords.checkHead)}</h2>`,
+    `<h2 class="results-set">${escapeHtml(resultsWords.checkHead)}</h2><p class="results-words">${escapeHtml(resultsWords.checkWords)}</p>`,
     `<code class="results-command">${escapeHtml(resultsWords.checkCommand)}</code>`,
   );
 
