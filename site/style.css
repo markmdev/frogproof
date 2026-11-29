@@ -625,6 +625,13 @@ a {
   border-left: 2px solid var(--thread);
 }
 
+.button-quiet {
+  margin-top: 28px;
+  border: 1.5px solid var(--chalk-soft);
+  background: none;
+  color: var(--chalk);
+}
+
 /* Your own pattern */
 
 .own-band .paper,
@@ -633,7 +640,8 @@ a {
   padding-bottom: 44px;
 }
 
-.own-band .seam .frog {
+.own-band .seam .frog,
+.title-band .seam .frog {
   position: absolute;
   z-index: 1;
   top: 26px;
@@ -814,6 +822,11 @@ a {
     color: var(--dim);
   }
 
+  .button-quiet {
+    background: none;
+    color: var(--chalk);
+  }
+
   .title-band .paper,
   .title-band .slate {
     padding: 16px;
@@ -912,7 +925,8 @@ a {
     padding-bottom: 32px;
   }
 
-  .own-band .seam .frog {
+  .own-band .seam .frog,
+  .title-band .seam .frog {
     top: 50%;
     right: 16px;
     left: auto;

@@ -30,6 +30,17 @@ export const ownBandWords = {
   keeps: "Frogproof doesn't keep your pattern.",
 };
 
+export const siteDescription =
+  'Paste a knitting pattern. Frogproof counts its stitches row by row, in every size, and shows where the numbers stop adding up.';
+
+export const missingWords = {
+  head: 'PAGE NOT FOUND',
+  title: 'This page got frogged.',
+  under: 'Ripped back to nothing, the way knitters undo a mistake.',
+  headline: 'Nothing to count here',
+  button: 'See a checked pattern',
+};
+
 export const checkedHead = 'PATTERNS WE CHECKED';
 
 export const footWords = {

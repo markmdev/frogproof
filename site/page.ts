@@ -1,5 +1,14 @@
 import { savedChecks, type SavedCheck } from './saved-checks.ts';
-import { checkedHead, checkedUnder, footWords, ownBandWords, topWords } from './src/words.ts';
+import {
+  checkedHead,
+  checkedUnder,
+  footWords,
+  missingWords,
+  ownBandWords,
+  siteDescription,
+  slateHeads,
+  topWords,
+} from './src/words.ts';
 
 export type PageInput = { title: string; siteKey: string };
 
@@ -10,14 +19,33 @@ const escapeHtml = (text: string): string =>
 
 const addressOf = (name: string): string => (name === 'mossbank' ? '/' : `/patterns/${name}/`);
 
+const origin = 'https://frogproof.dev';
+
+const head = (title: string, path: string): string => {
+  const words = escapeHtml(title);
+  const description = escapeHtml(siteDescription);
+  const image = `${origin}/share.png`;
+  return `<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${words}</title>
+<meta name="description" content="${description}">
+<meta property="og:title" content="${words}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${image}">
+<meta property="og:url" content="${origin}${path}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${image}">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>`;
+};
+
 const page = ({ title, siteKey }: PageInput): string =>
   `<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-</head>
+${head(title, '/results/')}
 <body data-site-key="${escapeHtml(siteKey)}">
 <h1>${escapeHtml(title)}</h1>
 </body>
@@ -31,11 +59,11 @@ const row = (className: string, paper: string, slate: string, seam = ''): string
 <div class="slate">${slate}</div>
 </div>`;
 
-const top = (): string =>
+const top = (href = '#count-it'): string =>
   row(
     'top',
     `<a class="brand" href="/">${escapeHtml(topWords.brand)}</a><span class="tagline">${escapeHtml(topWords.tagline)}</span>`,
-    `<a class="button" id="top-button" href="#count-it">${escapeHtml(topWords.button)}</a>`,
+    `<a class="button" id="top-button" href="${href}">${escapeHtml(topWords.button)}</a>`,
   );
 
 const frog = `<img class="frog" src="/frog.svg" alt="" width="64" height="46">`;
@@ -74,12 +102,7 @@ export const checkPage = (current: string, siteKey: string, checks: SavedCheck[]
   if (!here) throw new Error(`no saved check named ${current}`);
   return `<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(titleOf(here))}</title>
-<link rel="stylesheet" href="/style.css">
-</head>
+${head(titleOf(here), addressOf(current))}
 <body data-site-key="${escapeHtml(siteKey)}" data-check="${escapeHtml(current)}">
 <header>
 ${top()}
@@ -104,5 +127,31 @@ export const patternPage = (name: string, siteKey: string): string => checkPage(
 export const resultsPage = (siteKey: string): string =>
   page({ title: 'How well it counts · Frogproof', siteKey });
 
+const missingTitleBand = (): string =>
+  `<div class="row title-band">
+<div class="paper"><div class="paper-head">${escapeHtml(missingWords.head)}</div>
+<h1 class="pattern-title">${escapeHtml(missingWords.title)}</h1>
+<div class="pattern-under">${escapeHtml(missingWords.under)}</div></div>
+<div class="seam">${frog}</div>
+<div class="slate"><div class="slate-head">${escapeHtml(slateHeads.count)}</div>
+<div class="headline">${escapeHtml(missingWords.headline)}</div>
+<a class="button button-quiet" href="/">${escapeHtml(missingWords.button)}</a></div>
+</div>`;
+
 export const missingPage = (siteKey: string): string =>
-  page({ title: 'This page got frogged · Frogproof', siteKey });
+  `<!doctype html>
+<html lang="en">
+${head('This page got frogged · Frogproof', '/')}
+<body data-site-key="${escapeHtml(siteKey)}">
+<header>
+${top('/#count-it')}
+</header>
+<main>
+${missingTitleBand()}
+</main>
+<footer>
+${foot()}
+</footer>
+</body>
+</html>
+`;

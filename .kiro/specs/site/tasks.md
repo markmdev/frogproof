@@ -281,14 +281,14 @@ states the decision it follows.
       number typed in
     - No "Your own pattern" band: no paste box, no list, no Frog; the top button links to `/#count-it`
     - _Requirements: 1.3, 1.9, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 10.1_
-  - [ ] 6.3 Write the missing page in `site/page.ts` and `dist/404.html`
+  - [x] 6.3 Write the missing page in `site/page.ts` and `dist/404.html`
     - look.md's "The page that isn't there": same top and foot, "PAGE NOT FOUND", "This page got frogged.", the line
       under it, "THE COUNT SAYS", "Nothing to count here", the quiet button "See a checked pattern" linking to `/`,
       the Frog awake on its title band's seam; written once at `dist/404.html`
     - No "Your own pattern" band: no paste box and no list; the Frog only on its title band's seam; the top button
       links to `/#count-it`
     - _Requirements: 1.4, 1.5, 1.9, 5.2, 10.1_
-  - [ ] 6.4 Add the head to every page in `site/page.ts`
+  - [x] 6.4 Add the head to every page in `site/page.ts`
     - `<title>` and `<meta name="description">` from look.md's "Words" (a Pattern_Page's title from its Check_File's
       `title`); `og:title`, `og:description`, `og:image`, `og:url`, `twitter:card` (`summary_large_image`) and
       `twitter:image` with `https://frogproof.dev/share.png`; `<link rel="icon" href="/icon.svg" type="image/svg+xml">`
