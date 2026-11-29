@@ -374,7 +374,8 @@ read(request, env):
   lines = readLines(pattern, { apiKey: ANTHROPIC_API_KEY })
   first = await lines.next()                                  before any byte is answered
     throws No_Credit  -> book(id, 0, no_credit = 1); answer { state: 'paused' }     (5.11, 6.7)
-    throws otherwise  -> answer a Read_Stream of { end: 'stopped' } only; the row keeps its Set_Aside
+    throws a refusal (status 4xx or 5xx, not No_Credit) -> book(id, 0, no_credit = 0), freeing the Set_Aside; answer a Read_Stream of { end: 'stopped' } only
+    throws otherwise (no status: connection failed, abort)  -> answer a Read_Stream of { end: 'stopped' } only; the row keeps its Set_Aside
   otherwise answer a streamed body:
     write { line } for first and every later line as it arrives
     when the generator returns { complete, usage }:
@@ -392,7 +393,7 @@ needed. The answer is `content-type: application/x-ndjson`, `cache-control: no-s
 status is 400 or 402 and whose message, as `read.ts` builds it from Anthropic's `error.message`, contains "credit
 balance is too low", ignoring case. This was measured on the team's own empty key: Anthropic answered status 400,
 error type `invalid_request_error`, message "Your credit balance is too low to access the Anthropic API. Please go to
-Plans & Billing to upgrade or purchase credits." A 402 with other words, or a spend-limit 400, ends as `stopped`.
+Plans & Billing to upgrade or purchase credits." A 402 with other words, or a spend-limit 400, is a refusal: it books 0 with `no_credit` = 0 and ends as `stopped`.
 
 **Nothing kept** (Requirement 4.15, 5.12): the Worker has no `console` call; no answer carries the key, the Token or the
 pattern; `read.ts` already scrubs the key from its errors and the Worker writes no error text into any answer.
@@ -525,7 +526,7 @@ CREATE INDEX ledger_day ON ledger (day);
 
 - `day` is the UTC date `YYYY-MM-DD` at the Set_Aside (Requirement 6.4); `started` and `booked` are epoch
   milliseconds; `cost` is whole micro-dollars. The table holds nothing else (Requirement 6.1).
-- `cost` is the Set_Aside on insert and the Real_Cost, or 0 for No_Credit, once booked. A row whose call ends with no
+- `cost` is the Set_Aside on insert and the Real_Cost, or 0 for No_Credit or a refusal, once booked. A row whose call ends with no
   Usage is never booked and keeps its Set_Aside (Requirement 6.6).
 
 Constants and arithmetic in `worker/ledger.ts`, exported so the tests use the same values:
@@ -726,7 +727,8 @@ otherwise.
 | Turnstile refuses, the widget fails, or no Token | Gate (b), Paste_Box | look.md's state for the person check |
 | The Ledger refuses | Gate (c) | `{ state: 'day', opens }` or `{ state: 'paused' }`, its Box_State, the Frog asleep |
 | No_Credit before any line | `readResponse` | row booked at 0 with `no_credit` = 1; `{ state: 'paused' }` |
-| Any other Anthropic error before any line | `readResponse` | a Read_Stream of `{ end: 'stopped' }` only; the row keeps its Set_Aside; the browser shows the can't-be-reached state |
+| Anthropic refuses before any line (status 4xx or 5xx, not No_Credit) | `readResponse` | row booked at 0 with `no_credit` = 0, its Set_Aside freed; a Read_Stream of `{ end: 'stopped' }` only; the browser shows the can't-be-reached state |
+| Any other error before any line (no status: connection failed, abort) | `readResponse` | a Read_Stream of `{ end: 'stopped' }` only; the row keeps its Set_Aside; the browser shows the can't-be-reached state |
 | The stream breaks after lines | `readResponse` | `{ end: 'stopped' }`; the row keeps its Set_Aside unless Usage is known |
 | The reading reaches the token limit | `readResponse` | `{ end: 'cut' }`; booked at Real_Cost |
 | The visitor leaves | `readResponse` | the body is cancelled, Anthropic's stream is cancelled, the row keeps its Set_Aside |

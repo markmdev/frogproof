@@ -136,8 +136,8 @@ states the decision it follows.
   - [x] 2.16 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. The saved checks and the number check
-  - [ ] 3.1 Write `src/number-check/` with `numberCheck(reading, words): Checked[]`
+- [x] 3. The saved checks and the number check
+  - [x] 3.1 Write `src/number-check/` with `numberCheck(reading, words): Checked[]`
     - `digitRuns`, `ownPrinted`, `earlierPrinted`, `stitchNumbers` (a walk of the AST of `parseLine`, imported
       read-only from `src/notation`, into `stated` and `worked` as the design's table writes them), `accepts`
       (Stated_Numbers against the line's own Source lines, Worked_Numbers against lines 1 to the end of its
@@ -148,11 +148,11 @@ states the decision it follows.
       `include` of `tsconfig.core.json`
     - The replacement keeps a `Sizes … only:` prefix when the line has one
     - _Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.11_
-  - [ ] 3.2 Add the code `number-not-printed` to `src/messages.ts`
+  - [x] 3.2 Add the code `number-not-printed` to `src/messages.ts`
     - No values; its words are look.md's grey sentence for a line with a number the pattern doesn't print, written
       like the module's other messages
     - _Requirements: 3.8, 3.9_
-  - [ ] 3.3 Test the number check in `test/number-check.test.ts`
+  - [x] 3.3 Test the number check in `test/number-check.test.ts`
     - Invented lines: lines it accepts, lines it replaces with `Unclear:` and the same Source, a Stated_Number printed
       only on an earlier Pattern_Line (replaced), a Worked_Number printed only on an earlier Pattern_Line (accepted),
       and one line for each kind of Exempt_Number left unchecked
@@ -168,26 +168,26 @@ states the decision it follows.
   - [ ]* 3.6 Write the property test for exempt numbers in `test/number-check.property.test.ts`
     - **Property 3: Exempt numbers never change the verdict**
     - **Validates: Requirements 3.6**
-  - [ ] 3.7 Write `site/saved-checks.ts`
+  - [x] 3.7 Write `site/saved-checks.ts`
     - Read `site/checks/<name>/` for `mossbank`, `bpt`, `love-letter`, `elf-hat` in that order as
       `{ name, words, reading, info }`; parse `check.json` into the design's Check_File type and fail on a missing
       field
     - _Requirements: 2.1, 2.6, 2.7, 2.9_
-  - [ ] 3.8 Test each saved check's reds against its notes in `test/saved-checks.test.ts`
+  - [x] 3.8 Test each saved check's reds against its notes in `test/saved-checks.test.ts`
     - For each of the four, after `numberCheck` and `check()`: every Reading_Line red in at least one size has a
       Source covering a Note_Entry's line, and every Note_Entry's line is covered by the Source of such a line
     - _Requirements: 11.10, 11.11, 2.8_
-  - [ ] 3.9 Checkpoint: `npm test` passes
+  - [x] 3.9 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. The page for a saved check
-  - [ ] 4.1 Write `site/src/words.ts`
+- [x] 4. The page for a saved check
+  - [x] 4.1 Write `site/src/words.ts`
     - The page's own words from look.md: the headline in its three forms, the counts line, the no-red line
       "Nothing to frog: no row to rip back.", the sentence leads ("Size 4X:", "Sizes S and M:", "Every size:"), the
       title lines, the column heads (with "…SIZE BY SIZE" when the sizes are numbered); not result codes, so not in
       `src/messages.ts`
     - _Requirements: 1.8, 2.13_
-  - [ ] 4.2 Write `site/src/bands.ts`
+  - [x] 4.2 Write `site/src/bands.ts`
     - `bands(checked, lineCount)`: Bands 1 to `lineCount` in order; an entry goes to its Source's first line, an
       unsourced entry to the Band of the next sourced entry (the last sourced entry's Band when none follows, Band 1
       when there is none); reading order kept inside a Band
@@ -195,7 +195,7 @@ states the decision it follows.
   - [ ]* 4.3 Write the property test for bands in `test/bands.property.test.ts`
     - **Property 4: Every Reading_Line sits in exactly one Band**
     - **Validates: Requirements 2.2, 2.3**
-  - [ ] 4.4 Write `site/src/check-view.ts`
+  - [x] 4.4 Write `site/src/check-view.ts`
     - `drawView(root, view)` for look.md's "The page, top to bottom" items 2 to 4, and its pure parts: `sizeNames`
       (the Check_File's `sizes`, or 1, 2, 3), `lineCounts`, `foundRows`, `chipFor`, `sentences` (each Counter reason
       through `message()`, and `number-not-printed` for a Replaced_Line), `marks`
@@ -208,21 +208,21 @@ states the decision it follows.
   - [ ]* 4.5 Write the property test for the counts line in `test/check-view.property.test.ts`
     - **Property 5: The counts line partitions the coloured lines**
     - **Validates: Requirements 2.13, 4.10**
-  - [ ] 4.6 Write the Home_Page and Pattern_Page HTML in `site/page.ts`, and `site/style.css`
+  - [x] 4.6 Write the Home_Page and Pattern_Page HTML in `site/page.ts`, and `site/style.css`
     - Top, title, sticky column heads, the Bands' place, the "Your own pattern" band with the Frog awake on its seam
       (`alt=""`) and the paste box's place, "PATTERNS WE CHECKED" with all four in listing order, each `title`, `by`
       and `found`, linked, the one on screen unlinked in chalk-soft, and the foot
     - `style.css`: look.md's colours, type, seam, cells, laptop and phone layouts, motion,
       `prefers-reduced-motion`, the 2px thread focus outline, `@font-face` rules pointing at `/fonts/*.woff2` only
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.9, 2.10, 2.11, 9.5_
-  - [ ] 4.7 Write `site/src/main.ts` and extend `site/build.ts`
+  - [x] 4.7 Write `site/src/main.ts` and extend `site/build.ts`
     - Bundle `site/src/main.ts` with esbuild into `dist/app.js` (`format: 'esm'`, minified); copy `site/style.css`;
       write `dist/checks/<name>.json` from `site/saved-checks.ts`; write `/` from `mossbank` and
       `/patterns/<name>/` from the other three through `site/page.ts`
     - `main.ts` fetches its page's JSON, runs `numberCheck`, then `check()`, then `drawView`, with no model call and
       nothing moving on load
     - _Requirements: 1.1, 1.2, 2.1, 3.1, 10.1_
-  - [ ] 4.8 Checkpoint: `npm test` passes
+  - [x] 4.8 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. The paste box

@@ -76,6 +76,16 @@
         "executionId": "d1758673-2fd3-431f-bcd0-b5d6ad9a545c",
         "chatSessionId": "sess_5c375922-e25b-4076-b0db-476458690d28",
         "timestamp": 1795716232575
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789433038
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789522684
       }
     ],
     "2.10 Test the gate's order in `test/gate.test.ts` with a fake `fetch`": [
@@ -125,6 +135,164 @@
         "executionId": "d1758673-2fd3-431f-bcd0-b5d6ad9a545c",
         "chatSessionId": "sess_5c375922-e25b-4076-b0db-476458690d28",
         "timestamp": 1795716582783
+      }
+    ],
+    "3.1 Write `src/number-check/` with `numberCheck(reading, words): Checked[]`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789527842
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789618520
+      }
+    ],
+    "3.2 Add the code `number-not-printed` to `src/messages.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789527847
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789619163
+      }
+    ],
+    "3.7 Write `site/saved-checks.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789527851
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789619223
+      }
+    ],
+    "3.3 Test the number check in `test/number-check.test.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789621204
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789713447
+      }
+    ],
+    "3.8 Test each saved check's reds against its notes in `test/saved-checks.test.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789621461
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789713454
+      }
+    ],
+    "3.9 Checkpoint: `npm test` passes": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789715900
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789742286
+      }
+    ],
+    "3. The saved checks and the number check": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789742289
+      }
+    ],
+    "4.1 Write `site/src/words.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789745408
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789838446
+      }
+    ],
+    "4.2 Write `site/src/bands.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789745411
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789838450
+      }
+    ],
+    "4.4 Write `site/src/check-view.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795789840139
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795790992609
+      }
+    ],
+    "4.6 Write the Home_Page and Pattern_Page HTML in `site/page.ts`, and `site/style.css`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795790994837
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791372486
+      }
+    ],
+    "4.7 Write `site/src/main.ts` and extend `site/build.ts`": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791374470
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791514388
+      }
+    ],
+    "4.8 Checkpoint: `npm test` passes": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791516063
+      },
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791540781
+      }
+    ],
+    "4. The page for a saved check": [
+      {
+        "executionId": "a062f28f-d12a-42be-ae58-f0141b9f6d56",
+        "chatSessionId": "sess_51b3e939-7879-46a3-8a30-fc80638b067e",
+        "timestamp": 1795791540784
       }
     ]
   }

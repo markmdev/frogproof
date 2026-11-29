@@ -1,10 +1,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { readLines, type LinesEnd } from '../src/reader/read.ts';
-import { setAside } from '../worker/ledger.ts';
-import { isNoCredit, readResponse, type Lines, type StreamDeps } from '../worker/stream.ts';
+import type { Db, Param } from '../worker/db.ts';
+import { book, setAside, setAsideRow } from '../worker/ledger.ts';
+import { isNoCredit, isRefusal, readResponse, type Lines, type StreamDeps } from '../worker/stream.ts';
 
 const PATTERN = 'Cast on 24 sts.\nRow 1: k to end.';
+
+const migration = readFileSync(new URL('../migrations/0001_ledger.sql', import.meta.url), 'utf8');
+
+const at = Date.UTC(2025, 5, 10, 12);
+
+const sqliteDb = (): { db: Db; rows: () => Record<string, unknown>[] } => {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(migration);
+  const db: Db = {
+    first: async <T>(sql: string, ...params: Param[]) => (sqlite.prepare(sql).get(...params) ?? null) as T | null,
+    run: async (sql: string, ...params: Param[]) => {
+      sqlite.prepare(sql).run(...params);
+    },
+  };
+  const rows = () =>
+    sqlite
+      .prepare('SELECT * FROM ledger ORDER BY id')
+      .all()
+      .map((row) => ({ ...row }));
+  return { db, rows };
+};
 
 const NO_CREDIT_BODY = {
   type: 'error',
@@ -82,13 +106,61 @@ test('a stream that breaks after lines ends stopped and keeps the Set_Aside', as
   assert.deepEqual(fake.bookings, []);
 });
 
-test('another error before any line answers stopped only and books nothing', async () => {
-  const overloaded = Object.assign(new Error('the Messages API answered 529: Overloaded'), { status: 529 });
-  const fake = deps(fakeLines([], overloaded));
-  const response = await readResponse(PATTERN, 6, fake.deps);
-  assertStreamHeaders(response);
+test('a refusal before any line answers stopped only and books 0 with no_credit false', async () => {
+  const refusals = [
+    Object.assign(new Error('the Messages API answered 500: Internal server error'), { status: 500 }),
+    Object.assign(new Error('the Messages API answered 400: max_tokens is too large'), { status: 400 }),
+    Object.assign(new Error('the Messages API answered 529: Overloaded'), { status: 529 }),
+    Object.assign(new Error('the Messages API answered 401: invalid x-api-key'), { status: 401 }),
+    Object.assign(new Error('the Messages API answered 402: payment required'), { status: 402 }),
+  ];
+  for (const refusal of refusals) {
+    const fake = deps(fakeLines([], refusal));
+    const response = await readResponse(PATTERN, 6, fake.deps);
+    assertStreamHeaders(response);
+    assert.deepEqual(await items(response), [{ end: 'stopped' }]);
+    assert.deepEqual(fake.bookings, [{ id: 6, cost: 0, noCredit: false }]);
+  }
+});
+
+test('an error with no status before any line answers stopped only and books nothing', async () => {
+  const failures = [
+    new Error('the connection failed'),
+    new Error('the stream broke before any event'),
+    Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }),
+    Object.assign(new Error('odd status'), { status: 'x' }),
+    Object.assign(new Error('odd status'), { status: 200 }),
+  ];
+  for (const failure of failures) {
+    const fake = deps(fakeLines([], failure));
+    const response = await readResponse(PATTERN, 8, fake.deps);
+    assertStreamHeaders(response);
+    assert.deepEqual(await items(response), [{ end: 'stopped' }]);
+    assert.deepEqual(fake.bookings, []);
+  }
+});
+
+test('a refused request leaves the day and the total as they were before its Set_Aside', async () => {
+  const { db, rows } = sqliteDb();
+  const sums = async () =>
+    (await db.first<{ today: number; total: number }>(
+      "SELECT COALESCE(SUM(CASE WHEN day = '2025-06-10' THEN cost END), 0) AS today, COALESCE(SUM(cost), 0) AS total FROM ledger",
+    ))!;
+  await setAsideRow(db, 700_000, at);
+  const before = await sums();
+  const id = await setAsideRow(db, setAside(PATTERN), at);
+  assert.notEqual(id, null);
+  assert.equal((await sums()).today, before.today + setAside(PATTERN));
+  const refusal = Object.assign(new Error('the Messages API answered 500: Internal server error'), { status: 500 });
+  const response = await readResponse(PATTERN, id!, {
+    readLines: fakeLines([], refusal),
+    book: (rowId, cost, noCredit) => book(db, rowId, cost, noCredit, at + 1),
+  });
   assert.deepEqual(await items(response), [{ end: 'stopped' }]);
-  assert.deepEqual(fake.bookings, []);
+  assert.deepEqual(await sums(), before);
+  assert.equal(rows().length, 2);
+  assert.equal(rows()[1]!.cost, 0);
+  assert.equal(rows()[1]!.no_credit, 0);
 });
 
 test('No_Credit before any line, as Anthropic answers it, books 0 and answers paused', async () => {
@@ -98,6 +170,16 @@ test('No_Credit before any line, as Anthropic answers it, books 0 and answers pa
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await response.json(), { state: 'paused' });
   assert.deepEqual(fake.bookings, [{ id: 9, cost: 0, noCredit: true }]);
+});
+
+test('isRefusal takes only an error whose status is a number from 400 to 599', () => {
+  const error = (status?: unknown) => Object.assign(new Error('x'), status === undefined ? {} : { status });
+  assert.equal(isRefusal(error(400)), true);
+  assert.equal(isRefusal(error(599)), true);
+  assert.equal(isRefusal(error(399)), false);
+  assert.equal(isRefusal(error(600)), false);
+  assert.equal(isRefusal(error()), false);
+  assert.equal(isRefusal('500'), false);
 });
 
 test('isNoCredit takes only a 400 or 402 whose message says the credit balance is too low', () => {

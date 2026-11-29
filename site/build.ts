@@ -1,34 +1,53 @@
+import { buildSync } from 'esbuild';
 import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { homePage, missingPage, patternPage, resultsPage } from './page.ts';
+import { checkPage, missingPage, resultsPage } from './page.ts';
+import { savedChecks, type SavedCheck } from './saved-checks.ts';
+import type { CheckData } from './src/saved-view.ts';
 
 const liveSiteKey = '0x4AAAAAAGUd6R2Jr9UgPm2-';
-const patternNames = ['bpt', 'love-letter', 'elf-hat'];
 const pictures = ['icon.svg', 'touch-icon.png', 'frog.svg', 'frog-asleep.svg', 'share.png'];
-const dist = 'dist';
 
-const siteKeyFrom = (value: string | undefined): string => (value ? value : liveSiteKey);
+export const siteKeyFrom = (value: string | undefined): string => (value ? value : liveSiteKey);
 
 const isFontFile = (name: string): boolean => name.endsWith('.woff2') || /^OFL-.*\.txt$/.test(name);
 
-const write = (path: string, text: string): void => {
-  mkdirSync(dirname(join(dist, path)), { recursive: true });
-  writeFileSync(join(dist, path), text);
-};
+export const addressOf = (name: string): string => (name === 'mossbank' ? 'index.html' : `patterns/${name}/index.html`);
 
-const copy = (from: string, to: string): void => {
-  mkdirSync(dirname(join(dist, to)), { recursive: true });
-  copyFileSync(from, join(dist, to));
-};
+export const checkData = ({ words, reading, info }: SavedCheck): CheckData => ({
+  words,
+  reading,
+  info: { title: info.title, by: info.by, edition: info.edition, page: info.page, sizes: info.sizes, notes: info.notes },
+});
 
-const build = (siteKey: string): void => {
-  rmSync(dist, { recursive: true, force: true });
-  write('index.html', homePage(siteKey));
-  patternNames.forEach((name) => write(`patterns/${name}/index.html`, patternPage(name, siteKey)));
+export const build = (siteKey: string, out = 'dist'): void => {
+  const write = (path: string, text: string): void => {
+    mkdirSync(dirname(join(out, path)), { recursive: true });
+    writeFileSync(join(out, path), text);
+  };
+  const copy = (from: string, to: string): void => {
+    mkdirSync(dirname(join(out, to)), { recursive: true });
+    copyFileSync(from, join(out, to));
+  };
+  const checks = savedChecks();
+  rmSync(out, { recursive: true, force: true });
+  checks.forEach((saved) => {
+    write(addressOf(saved.name), checkPage(saved.name, siteKey, checks));
+    write(`checks/${saved.name}.json`, JSON.stringify(checkData(saved)));
+  });
   write('results/index.html', resultsPage(siteKey));
   write('404.html', missingPage(siteKey));
+  buildSync({
+    entryPoints: ['site/src/main.ts'],
+    outfile: join(out, 'app.js'),
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    platform: 'browser',
+  });
+  copy('site/style.css', 'style.css');
   readdirSync('site/fonts').filter(isFontFile).forEach((name) => copy(join('site/fonts', name), join('fonts', name)));
   pictures.forEach((name) => copy(join('docs/look', name), name));
 };
 
-build(siteKeyFrom(process.env.TURNSTILE_SITE_KEY));
+if (import.meta.main) build(siteKeyFrom(process.env.TURNSTILE_SITE_KEY));

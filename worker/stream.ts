@@ -18,6 +18,12 @@ export const isNoCredit = (error: unknown): boolean => {
   return (status === 400 || status === 402) && NO_CREDIT.test(error.message);
 };
 
+export const isRefusal = (error: unknown): boolean => {
+  if (!(error instanceof Error)) return false;
+  const status = (error as { status?: unknown }).status;
+  return typeof status === 'number' && status >= 400 && status <= 599;
+};
+
 const encoder = new TextEncoder();
 
 const itemText = (item: Item): string => JSON.stringify(item) + '\n';
@@ -75,9 +81,12 @@ export const readResponse = async (pattern: string, id: number, deps: StreamDeps
   try {
     first = await lines.next();
   } catch (error) {
-    if (!isNoCredit(error)) return stoppedOnly();
-    await deps.book(id, 0, true);
-    return paused();
+    if (isNoCredit(error)) {
+      await deps.book(id, 0, true);
+      return paused();
+    }
+    if (isRefusal(error)) await deps.book(id, 0, false);
+    return stoppedOnly();
   }
   const settle = (end: LinesEnd): Promise<void> =>
     deps.book(id, end.usage === undefined ? setAside(pattern) : realCost(end.usage), false);

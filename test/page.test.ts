@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { checkPage, homePage, patternPage } from '../site/page.ts';
+import { savedChecks, type SavedCheck } from '../site/saved-checks.ts';
+
+const listing = (html: string): string => html.slice(html.indexOf('<ul class="checked-list">'), html.indexOf('</ul>'));
+
+const items = (html: string): string[] => listing(html).split('<li ').slice(1);
+
+test('home page: all four checks in listing order, the one on screen unlinked, the others linked', () => {
+  const rows = items(homePage('KEY'));
+  const checks = savedChecks();
+  assert.equal(rows.length, 4);
+  rows.forEach((row, i) => {
+    const { info } = checks[i]!;
+    assert.ok(row.includes(`<span class="checked-title">${info.title.replace(/&/g, '&amp;')}</span>`));
+    assert.ok(row.includes(info.by.replace(/&/g, '&amp;')));
+    assert.ok(row.includes(info.found.replace(/&/g, '&amp;')));
+  });
+  assert.ok(rows[0]!.startsWith('class="checked-item checked-here"'));
+  assert.ok(!rows[0]!.includes('<a '));
+  assert.ok(rows[1]!.includes('href="/patterns/bpt/"'));
+  assert.ok(rows[2]!.includes('href="/patterns/love-letter/"'));
+  assert.ok(rows[3]!.includes('href="/patterns/elf-hat/"'));
+});
+
+test('pattern page for bpt: bpt unlinked, mossbank linked to the home page, the shell in place', () => {
+  const html = patternPage('bpt', 'KEY');
+  const rows = items(html);
+  assert.ok(rows[1]!.startsWith('class="checked-item checked-here"'));
+  assert.ok(!rows[1]!.includes('<a '));
+  assert.ok(rows[0]!.includes('href="/"'));
+  assert.ok(rows[2]!.includes('href="/patterns/love-letter/"'));
+  assert.ok(rows[3]!.includes('href="/patterns/elf-hat/"'));
+  assert.ok(html.includes('<title>BPT, the yoke · Frogproof</title>'));
+  assert.ok(html.includes('<body data-site-key="KEY" data-check="bpt">'));
+  assert.ok(html.includes('<div id="check"></div>'));
+  assert.ok(html.includes('<img class="frog" src="/frog.svg" alt="" width="64" height="46">'));
+  assert.ok(html.includes('<link rel="stylesheet" href="/style.css">'));
+  assert.ok(html.includes('<script type="module" src="/app.js"></script>'));
+  assert.ok(html.includes('<h2 class="own-question">Does yours add up?</h2>'));
+  assert.ok(html.includes('<h2 class="own-answer">Count it.</h2>'));
+  assert.ok(html.includes('id="count-it"'));
+  assert.ok(!html.includes('http'));
+});
+
+test('every dynamic string is escaped', () => {
+  const [first] = savedChecks();
+  const hostile = '<script>alert("x")</script> & "q"';
+  const checks: SavedCheck[] = [
+    { ...first!, info: { ...first!.info, title: hostile, by: hostile, found: hostile } },
+    { ...first!, name: 'other', info: { ...first!.info, title: 'Other', by: hostile, found: hostile } },
+  ];
+  const html = checkPage('other', '"><script>', checks);
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!html.includes('alert("x")'));
+  assert.ok(html.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;q&quot;'));
+  assert.ok(html.includes('<body data-site-key="&quot;&gt;&lt;script&gt;" data-check="other">'));
+  assert.throws(() => checkPage('missing', 'KEY', checks));
+});
+
+test('style.css loads only its own fonts and draws nothing with gradients, shadows or glow', () => {
+  const css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
+  const urls = [...css.matchAll(/url\(\s*"?([^")]*)"?\s*\)/g)].map((match) => match[1]!);
+  const fonts = urls.filter((url) => !url.startsWith('data:image/svg+xml,'));
+  assert.deepEqual(fonts.sort(), [
+    '/fonts/dm-mono-400.woff2',
+    '/fonts/dm-mono-500.woff2',
+    '/fonts/hanken-grotesk.woff2',
+    '/fonts/newsreader.woff2',
+  ]);
+  assert.ok(!/gradient|box-shadow|text-shadow|drop-shadow|blur\(/.test(css));
+  assert.ok(css.includes('prefers-reduced-motion: reduce'));
+  assert.ok(css.includes('outline: 2px solid var(--thread)'));
+});
