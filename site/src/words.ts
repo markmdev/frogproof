@@ -90,3 +90,31 @@ export function savedTitleLine(by: string, edition: string): string {
 export function pastedTitleLine(lines: number, sizes: number): string {
   return `Pasted just now · ${lines} ${plural(lines, 'line', 'lines')}, ${sizes} ${plural(sizes, 'size', 'sizes')}`;
 }
+
+export const resultsWords = {
+  head: 'HOW WELL IT COUNTS',
+  title: 'Every pattern we tried',
+  under:
+    'Each pattern was read once, before this counter was written, and the readings were frozen. Every number here is the counter run on them.',
+  checkHead: 'Check it yourself',
+  checkCommand: 'npm run score',
+  missed: ' · missed',
+  falseRed: ' · false red',
+};
+
+export const resultSets = {
+  small: {
+    name: 'Small patterns',
+    words:
+      'Fifteen hats, cowls, toys and dishcloths, each with a correction its designer published. A pattern counts as found when the first red line in the piece as first published is the row its correction changed, and the corrected version has no red there.',
+  },
+  garments: {
+    name: 'Garments in several sizes',
+    words:
+      "Nine garments from Knitty's issues of 2003 and 2004, chosen by a rule written before any was read: every pattern of those issues whose correction changes a count in the written directions.",
+  },
+  clean: {
+    name: 'Patterns with no known error',
+    words: 'Five patterns that thousands of people have knitted. Any red line here is a false alarm.',
+  },
+};

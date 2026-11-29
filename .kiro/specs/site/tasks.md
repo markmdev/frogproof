@@ -268,12 +268,12 @@ states the decision it follows.
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. The results page, the head and the missing page
-  - [ ] 6.1 Write `src/score/sets.ts` and share it with `npm run score`
+  - [x] 6.1 Write `src/score/sets.ts` and share it with `npm run score`
     - Move the reading and scoring of `sets/small`, `sets/garments` and `sets/clean` out of `src/cli/score.ts` into
       `scoreSets`, each `PatternScore` with `title` and `source`; `parseExpected` reads `source`; `src/cli/score.ts`
       becomes `formatScore(scoreSets('sets'))` and prints what it printed before; the existing tests keep passing
     - _Requirements: 8.1, 8.8, 8.12_
-  - [ ] 6.2 Write the results page: `dist/results.json`, `site/src/results.ts` and its HTML in `site/page.ts`
+  - [x] 6.2 Write the results page: `dist/results.json`, `site/src/results.ts` and its HTML in `site/page.ts`
     - The build writes `dist/results.json` from `scoreSets`, sets in the order small, garments, clean
     - The title words of 8.2, the three sets' names and words of 8.3 to 8.6 in `site/src/words.ts`; "of T found" and
       "N of T with a false red" in good while 0 and bad above; every pattern by its title, linked to its source, a

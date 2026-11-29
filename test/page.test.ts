@@ -106,3 +106,17 @@ test('missing page: title band with the frog, no own-pattern band, top button to
   assert.equal(html.split('class="frog"').length - 1, 1);
   assert.ok(!html.includes('id="count-it"') && !html.includes('paste-box') && !html.includes('checked-list'));
 });
+
+test('results page: its title words, no own-pattern band and no fresh set, the top button to /#count-it', () => {
+  const html = resultsPage('KEY');
+  assert.ok(html.includes('HOW WELL IT COUNTS'));
+  assert.ok(html.includes('Every pattern we tried'));
+  assert.ok(html.includes('Each pattern was read once, before this counter was written, and the readings were frozen. Every number here is the counter run on them.'));
+  assert.ok(html.includes('Check it yourself'));
+  assert.ok(html.includes('npm run score'));
+  assert.ok(html.includes('id="results"'));
+  assert.ok(html.includes('id="top-button" href="/#count-it"'));
+  assert.ok(!html.includes('paste-box'));
+  assert.ok(!html.includes('class="frog"'));
+  assert.ok(!html.includes('NEVER SEEN'));
+});

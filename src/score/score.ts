@@ -1,10 +1,11 @@
 import type { Result } from '../counter/result.ts';
 
 export type Hit = { part: [number, number]; lines: number[]; sizes: 'all' | number[]; corrected: number[] };
-export type Expected = { title: string; sizes: number; hits?: Hit[] };
-export type PatternScore =
+export type Expected = { title: string; source: string; sizes: number; hits?: Hit[] };
+export type Outcome =
   | { set: 'small' | 'garments'; name: string; hit: boolean }
   | { set: 'clean'; name: string; red: boolean };
+export type PatternScore = Outcome & { title: string; source: string };
 
 type Json = Record<string, unknown>;
 
@@ -29,14 +30,15 @@ export function parseExpected(json: unknown, file: string): Expected {
     throw new Error(`${file}: ${what}`);
   };
   if (!isObject(json)) fail('not an object');
-  const { title, sizes, hits } = json as Json;
+  const { title, source, sizes, hits } = json as Json;
   if (typeof title !== 'string' || title === '') fail('title is missing');
+  if (typeof source !== 'string' || source === '') fail('source is missing');
   if (!isWhole(sizes)) fail('sizes is missing or not a number of sizes');
   const set = setOf(file);
-  if (set !== 'small' && set !== 'garments') return { title: title as string, sizes: sizes as number };
+  if (set !== 'small' && set !== 'garments') return { title: title as string, source: source as string, sizes: sizes as number };
   if (!Array.isArray(hits)) fail('hits is missing or not a list');
   const parsed = (hits as unknown[]).map((h, i) => parseHit(h, `hits[${i}]`, fail));
-  return { title: title as string, sizes: sizes as number, hits: parsed };
+  return { title: title as string, source: source as string, sizes: sizes as number, hits: parsed };
 }
 
 const isRed = (result: Result, line: number, size: number): boolean => {
@@ -69,11 +71,11 @@ export function hasRed(result: Result): boolean {
 
 const sets = ['small', 'garments', 'clean'] as const;
 
-const outcome = (s: PatternScore): string => (s.set === 'clean' ? (s.red ? 'red' : 'no red') : s.hit ? 'hit' : 'miss');
+const outcome = (s: Outcome): string => (s.set === 'clean' ? (s.red ? 'red' : 'no red') : s.hit ? 'hit' : 'miss');
 
-const counted = (s: PatternScore): boolean => (s.set === 'clean' ? s.red : s.hit);
+const counted = (s: Outcome): boolean => (s.set === 'clean' ? s.red : s.hit);
 
-export function formatScore(scores: PatternScore[]): string {
+export function formatScore(scores: Outcome[]): string {
   const ordered = sets.flatMap((set) =>
     scores.filter((s) => s.set === set).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
   );

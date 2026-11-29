@@ -29,7 +29,7 @@ const hit = (part: [number, number], lines: number[], sizes: Hit['sizes'], corre
   corrected,
 });
 
-const expected = (sizes: number, hits: Hit[]): Expected => ({ title: 'A made-up pattern', sizes, hits });
+const expected = (sizes: number, hits: Hit[]): Expected => ({ title: 'A made-up pattern', source: 'https://example.com/made-up', sizes, hits });
 
 test('isHit: the first red inside part is one of lines and the corrected lines are not red', () => {
   const e = expected(1, [hit([2, 8], [4, 5], 'all', [4, 5])]);
@@ -95,7 +95,7 @@ test('isHit: two entries where only the second hits', () => {
 });
 
 test('isHit: no hits is a miss', () => {
-  assert.equal(isHit({ title: 'A made-up pattern', sizes: 1 }, result(1, 3, { 1: [1] }), result(1, 3)), false);
+  assert.equal(isHit({ title: 'A made-up pattern', source: 'https://example.com/made-up', sizes: 1 }, result(1, 3, { 1: [1] }), result(1, 3)), false);
 });
 
 test('hasRed: any line red in any size', () => {
@@ -135,6 +135,7 @@ const garmentJson = () => ({
 test('parseExpected: the shape of small/', () => {
   assert.deepEqual(parseExpected(smallJson(), smallFile), {
     title: 'Made-up Dishcloth',
+    source: 'https://example.com/made-up',
     sizes: 1,
     hits: [{ part: [2, 12], lines: [2, 3, 4], sizes: 'all', corrected: [2, 3, 4] }],
   });
@@ -143,6 +144,7 @@ test('parseExpected: the shape of small/', () => {
 test('parseExpected: the shape of garments/, sizes as a list and as "all"', () => {
   assert.deepEqual(parseExpected(garmentJson(), garmentFile), {
     title: 'Made-up Pullover',
+    source: 'https://example.com/made-up',
     sizes: 5,
     hits: [
       { part: [10, 30], lines: [14], sizes: [1, 2, 3, 5], corrected: [14] },
@@ -153,7 +155,13 @@ test('parseExpected: the shape of garments/, sizes as a list and as "all"', () =
 
 test('parseExpected: the shape of clean/, with no hits', () => {
   const json = { title: 'Made-up Hat', by: 'Someone', source: 'https://example.com/made-up', sizes: 7 };
-  assert.deepEqual(parseExpected(json, cleanFile), { title: 'Made-up Hat', sizes: 7 });
+  assert.deepEqual(parseExpected(json, cleanFile), {
+    title: 'Made-up Hat',
+    source: 'https://example.com/made-up',
+    sizes: 7,
+  });
+  const { source: _, ...noSource } = json;
+  assert.throws(() => parseExpected(noSource, cleanFile), /source/);
 });
 
 test('parseExpected: the set is the folder two levels above the file, with either separator', () => {
@@ -162,6 +170,7 @@ test('parseExpected: the set is the folder two levels above the file, with eithe
   assert.throws(() => parseExpected(noHits, '/repo/sets/garments/made-up/expected.json'), /hits/);
   assert.deepEqual(parseExpected(noHits, '/repo/sets/clean/made-up/expected.json'), {
     title: 'Made-up Dishcloth',
+    source: 'https://example.com/made-up',
     sizes: 1,
   });
 });
@@ -172,7 +181,8 @@ test('parseExpected: a broken shape throws with the file and what is wrong', () 
     ['null', null, cleanFile, /not an object/],
     ['no title', { ...smallJson(), title: undefined }, smallFile, /title/],
     ['empty title', { ...smallJson(), title: '' }, cleanFile, /title/],
-    ['no sizes', { title: 'X' }, cleanFile, /sizes/],
+    ['no source', { title: 'X', sizes: 1 }, cleanFile, /source/],
+    ['no sizes', { title: 'X', source: 'https://example.com/x' }, cleanFile, /sizes/],
     ['sizes 0', { ...smallJson(), sizes: 0 }, smallFile, /sizes/],
     ['sizes as text', { ...smallJson(), sizes: '1' }, smallFile, /sizes/],
     ['no hits', { ...smallJson(), hits: undefined }, smallFile, /hits is missing/],

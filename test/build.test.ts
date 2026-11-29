@@ -38,6 +38,7 @@ test('the build writes every page, the bundle, the style sheet, the fonts and th
     'patterns/love-letter/index.html',
     'patterns/elf-hat/index.html',
     'results/index.html',
+    'results.json',
     '404.html',
     'app.js',
     'style.css',

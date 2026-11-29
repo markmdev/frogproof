@@ -5,12 +5,11 @@ import {
   footWords,
   missingWords,
   ownBandWords,
+  resultsWords,
   siteDescription,
   slateHeads,
   topWords,
 } from './src/words.ts';
-
-export type PageInput = { title: string; siteKey: string };
 
 const homeTitle = 'Frogproof: does your knitting pattern add up?';
 
@@ -41,16 +40,6 @@ const head = (title: string, path: string): string => {
 <link rel="stylesheet" href="/style.css">
 </head>`;
 };
-
-const page = ({ title, siteKey }: PageInput): string =>
-  `<!doctype html>
-<html lang="en">
-${head(title, '/results/')}
-<body data-site-key="${escapeHtml(siteKey)}">
-<h1>${escapeHtml(title)}</h1>
-</body>
-</html>
-`;
 
 const row = (className: string, paper: string, slate: string, seam = ''): string =>
   `<div class="row ${className}">
@@ -124,8 +113,42 @@ export const homePage = (siteKey: string): string => checkPage('mossbank', siteK
 
 export const patternPage = (name: string, siteKey: string): string => checkPage(name, siteKey, savedChecks());
 
+const resultsTitleBand = (): string =>
+  `<div class="row title-band">
+<div class="paper"><div class="paper-head">${escapeHtml(resultsWords.head)}</div>
+<h1 class="pattern-title">${escapeHtml(resultsWords.title)}</h1>
+<div class="pattern-under">${escapeHtml(resultsWords.under)}</div></div>
+<div class="seam"></div>
+<div class="slate"></div>
+</div>`;
+
+const checkItYourself = (): string =>
+  row(
+    'results-band',
+    `<h2 class="results-set">${escapeHtml(resultsWords.checkHead)}</h2>`,
+    `<code class="results-command">${escapeHtml(resultsWords.checkCommand)}</code>`,
+  );
+
 export const resultsPage = (siteKey: string): string =>
-  page({ title: 'How well it counts · Frogproof', siteKey });
+  `<!doctype html>
+<html lang="en">
+${head('How well it counts · Frogproof', '/results/')}
+<body data-site-key="${escapeHtml(siteKey)}">
+<header>
+${top('/#count-it')}
+</header>
+<main>
+${resultsTitleBand()}
+<div id="results"></div>
+${checkItYourself()}
+</main>
+<footer>
+${foot()}
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
+`;
 
 const missingTitleBand = (): string =>
   `<div class="row title-band">
