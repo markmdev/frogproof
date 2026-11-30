@@ -22,6 +22,8 @@ Kiro wrote the code under `src/`, `worker/`, `site/` and `test/`, through its co
 | Hook: score on save | [`.kiro/hooks/score-on-save.json`](.kiro/hooks/score-on-save.json) | When a file of the notation or the counter is saved, Kiro scores the frozen test sets and compares the result with [`docs/score.txt`](docs/score.txt). If a pattern got worse, it fixes or undoes the change first. |
 | Property tests | [`test/notation.property.test.ts`](test/notation.property.test.ts), [`test/counter.property.test.ts`](test/counter.property.test.ts), [`test/messages.test.ts`](test/messages.test.ts), [`test/read.test.ts`](test/read.test.ts) | 20 [fast-check](https://fast-check.dev) properties from the specs' correctness properties; Kiro's own record lists 17 property-test tasks, all passed. One found a real bug in the parser while Kiro wrote it. |
 
+**Not used:** no custom agents, no MCP servers, no powers, and not the Kiro IDE or Kiro on the web. Everything ran through Kiro's command line.
+
 **The hook at work.** On 19 November we asked Kiro to try a simpler rule for rows that run to a marker. It saved the file, the hook ran the score, one pattern lost its hit (the Double Basketweave Cowl, small set 11 of 15 instead of 12), and Kiro undid its own change. The session, as recorded: [`docs/kiro-sessions/`](docs/kiro-sessions/).
 
 **Kiro's own record.** The specs' `tasks.meta.json` files list 141 task runs in 11 Kiro sessions, from 18 to 27 November 2026: 75 for the counter, 20 for the reader, 46 for the site.
