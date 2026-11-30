@@ -267,7 +267,7 @@ states the decision it follows.
   - [ ] 5.6 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. The results page, the head and the missing page
+- [x] 6. The results page, the head and the missing page
   - [x] 6.1 Write `src/score/sets.ts` and share it with `npm run score`
     - Move the reading and scoring of `sets/small`, `sets/garments` and `sets/clean` out of `src/cli/score.ts` into
       `scoreSets`, each `PatternScore` with `title` and `source`; `parseExpected` reads `source`; `src/cli/score.ts`
@@ -294,7 +294,7 @@ states the decision it follows.
       `twitter:image` with `https://frogproof.dev/share.png`; `<link rel="icon" href="/icon.svg" type="image/svg+xml">`
       and `<link rel="apple-touch-icon" href="/touch-icon.png">`; nothing loaded from outside but Turnstile's script
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.6_
-  - [ ] 6.5 Checkpoint: `npm test` passes
+  - [x] 6.5 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
