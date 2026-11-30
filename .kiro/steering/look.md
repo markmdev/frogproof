@@ -229,8 +229,11 @@ ink dot and the other sewn shut with a gold X. The paste box's states are its wo
 have a speaker ("I'll count it", "I dropped a stitch").
 
 - **Where:** on the seam of the "Your own pattern" band, 64×46, centred on the seam's middle, 26px from the band's
-  top, beside "Count it.", over the stitches; and on the seam of the missing page's title band. Nowhere else: not
-  on the gallery, a saved check, the results page or the share picture.
+  top, beside "Count it.", over the stitches; on the seam of the missing page's title band; and perched on top of
+  the first red seam of a check, 44×32, centred on the seam, its top 14px above the band's, as if it had just ripped
+  the seam open (only the first: a check with four red lines has one frog). Nowhere else: not on the results page or
+  the share picture.
+- **Phone, on the red seam:** 40×29 on the sideways seam, 12px from the right, centred on the seam's height.
 - **Asleep:** while counting is paused, for the day or with no time to start again, it is `frog-asleep.svg`, its dot
   eye closed.
 - **Phone:** 56×40 on the sideways seam, 16px from the right, centred on the seam's height.

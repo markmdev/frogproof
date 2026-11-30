@@ -572,7 +572,14 @@ function buildBand(doc: Document, view: View, band: Band, bandOf: number[]): HTM
     if (note) part.append(note);
     paper.append(part);
   }
-  row.append(paper, el(doc, 'div', 'seam'));
+  const seam = el(doc, 'div', 'seam');
+  if (red) {
+    const frog = el(doc, 'img', 'frog frog-peek');
+    frog.setAttribute('src', '/frog.svg');
+    frog.setAttribute('alt', '');
+    seam.append(frog);
+  }
+  row.append(paper, seam);
 
   const slate = el(doc, 'div', 'slate');
   if (view.reading && band.entries.length === 0 && view.reading.at >= band.line && view.reading.at <= band.last) {

@@ -718,6 +718,20 @@ a {
   margin-left: -32px;
 }
 
+.frog-peek {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  left: 50%;
+  width: 44px;
+  height: 32px;
+  margin-left: -22px;
+}
+
+.band-red ~ .band-red .frog-peek {
+  display: none;
+}
+
 .own-question {
   font: 500 30px/1.1 var(--serif);
 }
@@ -1077,6 +1091,15 @@ a {
   .own-band .slate {
     padding-top: 28px;
     padding-bottom: 32px;
+  }
+
+  .frog-peek {
+    top: 50%;
+    right: 12px;
+    left: auto;
+    width: 40px;
+    height: 29px;
+    margin: -15px 0 0;
   }
 
   .own-band .seam .frog,
