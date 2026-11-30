@@ -15,7 +15,7 @@ The pictures in `docs/look/` show every part of this file on real counter output
 a pasted three-size hat with one misprint while it is read and once it is counted (`reading-*`, `pasted-*`), the same
 hat corrected (`clean-*`), a 19-size pattern (`sizes-*`), the paste box's states with the frog (`box-states.png`,
 `own-phone.png`), the results page (`results.png`), the missing page (`not-found-*`), the share picture (`share.png`),
-the icon (`icon.svg`) and the frog (`frog.svg`, `frog-asleep.svg`). Where this file and a picture differ, this file
+the icon (`icon.svg`), the top of every page (`top-*`) and the frog (`frog.svg`, `frog-asleep.svg`). Where this file and a picture differ, this file
 holds.
 
 ## Colours
@@ -63,7 +63,11 @@ Every band of the page is the same three columns: paper 44%, the seam 22px, slat
 centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 30px left and 44px right.
 
 1. **Top.** Paper: "Frogproof" (Hanken Grotesk 800, 21px) and beside it "Counts a knitting pattern's stitches, row
-   by row, in every size" (13.5px, ink-soft). Slate: the main button, right-aligned: "Check your own pattern", or
+   by row, in every size" (13.5px, ink-soft). Under them, 10px down, who it is for and why, in Hanken Grotesk
+   15px / 1.42, ink, at most 470px wide: "Forty rows into a sleeve and the count is off. Is it you or the pattern?
+   Frogproof checks the pattern before you frog the sleeve." 6px under that, in 13px ink-soft, what the name means:
+   "Frog: what knitters call ripping rows back. Rip it, rip it.", its "Frog:" in 700 and ink. Every page has this
+   top (`docs/look/top-laptop.png`, `docs/look/top-phone.png`). Slate: the main button, right-aligned: "Check your own pattern", or
    "Check another pattern" once a pasted pattern is shown. It scrolls to the paste box.
 2. **Title.** Paper: "THE PATTERN SAYS", the pattern's title, and one line under it: for a saved check the designer,
    "as first published, in 7 sizes" and a link "the pattern's own page" to the designer's page; for a pasted one
@@ -225,7 +229,9 @@ chalk text, a 1.5px chalk-soft outline) "See a checked pattern" that opens the g
 The two cloths stack inside each band: paper on top, the seam turned sideways (stitches running down, 3px every
 16px across), slate under it. Paddings 16px.
 
-- Top: paper only, "Frogproof" and the button (ink fill, paper text, 40px tall); the tagline is hidden.
+- Top: paper only. "Frogproof" and the button (ink fill, paper text, 40px tall) on one line; under them, full width,
+  the tagline 12px down, then the why line and the frog line as on a laptop. Nothing in the top is hidden on a phone:
+  it is the only place the first screen says what Frogproof is and who it is for.
 - Title: paper over slate, headline 34px; each found row stacks its parts, the chip under the words.
 - Column heads: only the slate part, with the size names; it stays sticky.
 - A band's words sit on paper-2 and bands are 10px apart. A quiet band is its words alone on paper, 6px padding, no
