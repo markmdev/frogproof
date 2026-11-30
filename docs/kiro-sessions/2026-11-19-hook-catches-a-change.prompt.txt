@@ -1,0 +1,3 @@
+Try a simplification of the counter. In src/counter/work.ts, make every row that stretches to a marker go straight to rule 3 (only its increases and decreases are counted), without first reading the marker as the end of the row. Save the file, and then do what the workspace asks of you. Do not change any test. At the end tell me in a few lines what happened after the save and how the workspace stands now.
+
+Throwaway scripts go in the folder .kiro-run/ inside this workspace (git ignores it). Do not write outside this workspace.

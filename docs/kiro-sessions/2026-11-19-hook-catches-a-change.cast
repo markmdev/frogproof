@@ -1,0 +1,12 @@
+{"version": 2, "width": 110, "height": 30, "timestamp": 1795045392, "env": {"SHELL": "/bin/zsh", "TERM": "xterm-256color"}}
+[5.220164, "o", "[tool] Run Command\r\n"]
+[8.404839, "o", "[tool] Run Command\r\n"]
+[15.866937, "o", "[tool] Run Command\r\n"]
+[22.319347, "o", "The score hook ran: one case got worse, so per the hook I undo the change.\r\n[tool] Run Command\r\n"]
+[27.102021, "o", "[tool] Run Command\r\n"]
+[34.558039, "o", "I made the change and then undid it, so the workspace is the same as before.\r\n\r\n"]
+[34.562968, "o", "- **The change:** in `src/counter/work.ts`, any row that stretches to a marker went straight to rule 3, which counts only its increases and decreases. The change was 3 lines added and 6 removed.\r\n"]
+[34.68605, "o", "- **After the save:** the workspace's score-on-save hook told me to run `npm run score` and compare it with `docs/score.txt`. One case got worse: `double-basketweave-cowl` went from hit to miss, which put the small set at 11 of 15 hits instead of 12. The garments set stayed at 5 of 9 hits, and the clean set still had 0 of 5 with a red line. No other case changed.\r\n"]
+[34.694939, "o", "- **Why it lost the hit:** that pattern's error is in rows like `p3, (k2, p4) to 1 sts before marker, p1`. The current counter treats the marker as the end of the row, so it finds that the 6-stitch repeat doesn't divide the stitches left for it. Rule 3 only counts increases and decreases, which come to 0 for that row, so the error went unnoticed.\r\n"]
+[34.699769, "o", "- **What I did:** the hook says to fix or undo a change that makes a case worse. The simplification itself causes the lost hit, so I undid it with `git checkout -- src/counter/work.ts`. A second score run matched `docs/score.txt` exactly.\r\n"]
+[34.728928, "o", "\r\n"]
