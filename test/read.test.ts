@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import fc from 'fast-check';
-import { read, readLines, type ReadOptions } from '../src/reader/read.ts';
+import { read, readLines, type LinesEnd, type ReadOptions } from '../src/reader/read.ts';
 import { instructions } from '../src/reader/instructions.ts';
 
 const KEY = 'sk-test-KEY-4d1c9';
@@ -444,6 +444,69 @@ test('a stream that stops with refusal, or with no stop reason, ends with an err
   }
 });
 
+const recordedStream = [
+  'event: message_start',
+  'data: {"type":"message_start","message":{"id":"msg_01XFDUDYJgAACzvnptvVoYEL","type":"message","role":"assistant","content":[],"model":"claude-opus-5-5","stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":4721,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":3}}}',
+  '',
+  'event: content_block_start',
+  'data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}',
+  '',
+  'event: ping',
+  'data: {"type": "ping"}',
+  '',
+  'event: content_block_delta',
+  'data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"1| Sizes: 1\\n3| Cast on 20 stitches\\n"}}',
+  '',
+  'event: content_block_stop',
+  'data: {"type":"content_block_stop","index":0}',
+  '',
+  'event: message_delta',
+  'data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null},"usage":{"output_tokens":38}}',
+  '',
+  'event: message_stop',
+  'data: {"type":"message_stop"}',
+  '',
+  '',
+].join('\n');
+
+const reportedTokens = (text: string, eventType: string, field: string): number => {
+  const line = text.split('\n').find((l) => l.startsWith(`data: {"type":"${eventType}"`))!;
+  return Number(line.match(new RegExp(`"${field}":(\\d+)`))![1]);
+};
+
+const linesEnd = async (fn: typeof fetch): Promise<{ lines: string[]; end: LinesEnd }> => {
+  const lines: string[] = [];
+  const generator = readLines('x', { apiKey: KEY, fetch: fn });
+  for (let step = await generator.next(); ; step = await generator.next()) {
+    if (step.done) return { lines, end: step.value };
+    lines.push(step.value);
+  }
+};
+
+test('a recorded stream that reports usage ends with its input and output tokens', async () => {
+  const fake = fakeFetch(streamed([new TextEncoder().encode(recordedStream)]).answer);
+  const { lines, end } = await linesEnd(fake.fn);
+  assert.deepEqual(lines, ['1| Sizes: 1', '3| Cast on 20 stitches']);
+  assert.deepEqual(end, {
+    complete: true,
+    usage: {
+      input: reportedTokens(recordedStream, 'message_start', 'input_tokens'),
+      output: reportedTokens(recordedStream, 'message_delta', 'output_tokens'),
+    },
+  });
+  assert.equal(fake.calls.length, 1);
+});
+
+test('a stream that reports no usage ends with no usage', async () => {
+  const text = eventText(textAnswer('end_turn', '1| Sizes: 1\n'));
+  assert.ok(!text.includes('usage'));
+  const fake = fakeFetch(streamed([new TextEncoder().encode(text)]).answer);
+  const { lines, end } = await linesEnd(fake.fn);
+  assert.deepEqual(lines, ['1| Sizes: 1']);
+  assert.deepEqual(end, { complete: true });
+  assert.ok(!('usage' in end));
+});
+
 const piecesAt = (text: string, cuts: number[]): string[] => {
   const chars = Array.from(text);
   const ends = [...new Set(cuts.map((cut) => cut % (chars.length + 1)))].sort((a, b) => a - b);
@@ -527,12 +590,13 @@ const sourceFiles = (folder: string): Array<{ path: string; text: string }> => {
 const specifiers = (text: string): string[] =>
   [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm)].map((m) => m[1]!);
 
-test('src/reader imports only itself and src/notation, and uses no Node API', () => {
+test('src/reader imports only itself, src/notation and src/pattern-lines.ts, and uses no Node API', () => {
   const files = sourceFiles('reader');
   assert.ok(files.length > 0);
   for (const { path, text } of files) {
     for (const spec of specifiers(text)) {
-      assert.ok(spec.startsWith('./') || spec.startsWith('../notation/'), `${path} imports ${spec}`);
+      const allowed = spec.startsWith('./') || spec.startsWith('../notation/') || spec === '../pattern-lines.ts';
+      assert.ok(allowed, `${path} imports ${spec}`);
     }
     for (const word of [/node:/, /\bprocess\b/, /\bBuffer\b/, /\brequire\(/, /\b__dirname\b/, /\bconsole\b/]) {
       assert.ok(!word.test(text), `${path} contains ${word}`);

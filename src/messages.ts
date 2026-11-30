@@ -78,6 +78,8 @@ function words(code: string, values: Values): string {
       return 'it repeats a line that could not be followed';
     case 'not-notation':
       return 'this line could not be read';
+    case 'number-not-printed':
+      return "the reading has a number the pattern doesn't print, so this line isn't counted";
     default:
       throw new Error(`unknown message code: ${code}`);
   }

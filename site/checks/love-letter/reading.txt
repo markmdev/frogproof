@@ -1,0 +1,19 @@
+1| Sizes: 1
+1| Note: To knit the Heart Shape:
+2| Cast on 9 stitches
+3| Row 1: kfb, k1, p1, k1, sl1, k1, p1, k1, kfb (11 sts)
+4| Row 2: kfb, p1, k1, p1, k1, sl1, k1, p1, k1, p1, kfb (13 sts)
+5| Row 3: kfb, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, kfb (15 sts)
+6| Rows 4-7: k1, p1, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, p1, k1, kfb
+7| Row 8: ssk, k1, p1, k1, p1, k1, sl1, k1, p1, k1, p1, k1, k2tog (13 sts)
+8| Row 9: (p1, k1) to last st, p1
+9| Row 10: ssk, (p1, k1) to last 3 sts, p1, k2tog (11 sts)
+10| Row 11: (k1, p1) to last st, k1
+11| Row 12: ssk, (k1, p1) to last 3 sts, k1, k2tog (9 sts)
+12| Row 13: (p1, k1) to last st, p1
+13| Row 14: ssk, p1, k1, p1, k1, p1, k2tog (7 sts)
+14| Row 15: k1, p1, k1, p1, k1, p1, k1
+15| Row 16: ssk, k1, p1, k1, k2tog (5 sts)
+16| Row 17: p1, k1, p1, k1, p1
+17| Row 18: ssk, p1, k2tog (3 sts)
+18| Row 19: p3tog

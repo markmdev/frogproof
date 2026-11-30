@@ -4,5 +4,5 @@
     "types": [],
     "lib": ["ES2023"]
   },
-  "include": ["src/notation", "src/counter"]
+  "include": ["src/notation", "src/counter", "src/number-check", "src/pattern-lines.ts"]
 }

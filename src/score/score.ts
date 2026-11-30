@@ -1,10 +1,12 @@
 import type { Result } from '../counter/result.ts';
 
 export type Hit = { part: [number, number]; lines: number[]; sizes: 'all' | number[]; corrected: number[] };
-export type Expected = { title: string; sizes: number; hits?: Hit[] };
-export type PatternScore =
-  | { set: 'small' | 'garments'; name: string; hit: boolean }
+export type Expected = { title: string; source: string; sizes: number; hits?: Hit[] };
+export type Miss = 'corrected-red' | 'earlier-red' | 'grey' | 'nothing-red';
+export type Outcome =
+  | { set: 'small' | 'garments'; name: string; hit: boolean; miss?: Miss }
   | { set: 'clean'; name: string; red: boolean };
+export type PatternScore = Outcome & { title: string; source: string };
 
 type Json = Record<string, unknown>;
 
@@ -29,14 +31,15 @@ export function parseExpected(json: unknown, file: string): Expected {
     throw new Error(`${file}: ${what}`);
   };
   if (!isObject(json)) fail('not an object');
-  const { title, sizes, hits } = json as Json;
+  const { title, source, sizes, hits } = json as Json;
   if (typeof title !== 'string' || title === '') fail('title is missing');
+  if (typeof source !== 'string' || source === '') fail('source is missing');
   if (!isWhole(sizes)) fail('sizes is missing or not a number of sizes');
   const set = setOf(file);
-  if (set !== 'small' && set !== 'garments') return { title: title as string, sizes: sizes as number };
+  if (set !== 'small' && set !== 'garments') return { title: title as string, source: source as string, sizes: sizes as number };
   if (!Array.isArray(hits)) fail('hits is missing or not a list');
   const parsed = (hits as unknown[]).map((h, i) => parseHit(h, `hits[${i}]`, fail));
-  return { title: title as string, sizes: sizes as number, hits: parsed };
+  return { title: title as string, source: source as string, sizes: sizes as number, hits: parsed };
 }
 
 const isRed = (result: Result, line: number, size: number): boolean => {
@@ -63,17 +66,40 @@ export function isHit(expected: Expected, original: Result, corrected: Result): 
   );
 }
 
+const isGrey = (result: Result, line: number, size: number): boolean => {
+  const at = result.lines.find((l) => l.line === line)?.sizes[size - 1];
+  return at?.worked === true && at.colour === 'grey';
+};
+
+const missOrder: Miss[] = ['corrected-red', 'earlier-red', 'grey', 'nothing-red'];
+
+function missIn(hit: Hit, size: number, original: Result, corrected: Result): Miss {
+  const [first, last] = hit.part;
+  const firstRed = original.lines.find((l) => first <= l.line && l.line <= last && isRed(original, l.line, size));
+  if (firstRed !== undefined && hit.lines.includes(firstRed.line)) return 'corrected-red';
+  if (firstRed !== undefined) return 'earlier-red';
+  if (hit.lines.some((line) => isGrey(original, line, size))) return 'grey';
+  return 'nothing-red';
+}
+
+export function missOf(expected: Expected, original: Result, corrected: Result): Miss {
+  const found = (expected.hits ?? []).flatMap((hit) =>
+    sizesOf(hit, expected).map((size) => missIn(hit, size, original, corrected)),
+  );
+  return missOrder.find((miss) => found.includes(miss)) ?? 'nothing-red';
+}
+
 export function hasRed(result: Result): boolean {
   return result.lines.some((l) => l.sizes.some((s) => s.worked && s.colour === 'red'));
 }
 
 const sets = ['small', 'garments', 'clean'] as const;
 
-const outcome = (s: PatternScore): string => (s.set === 'clean' ? (s.red ? 'red' : 'no red') : s.hit ? 'hit' : 'miss');
+const outcome = (s: Outcome): string => (s.set === 'clean' ? (s.red ? 'red' : 'no red') : s.hit ? 'hit' : 'miss');
 
-const counted = (s: PatternScore): boolean => (s.set === 'clean' ? s.red : s.hit);
+const counted = (s: Outcome): boolean => (s.set === 'clean' ? s.red : s.hit);
 
-export function formatScore(scores: PatternScore[]): string {
+export function formatScore(scores: Outcome[]): string {
   const ordered = sets.flatMap((set) =>
     scores.filter((s) => s.set === set).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
   );

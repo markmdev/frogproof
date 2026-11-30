@@ -15,7 +15,7 @@ The pictures in `docs/look/` show every part of this file on real counter output
 a pasted three-size hat with one misprint while it is read and once it is counted (`reading-*`, `pasted-*`), the same
 hat corrected (`clean-*`), a 19-size pattern (`sizes-*`), the paste box's states with the frog (`box-states.png`,
 `own-phone.png`), the results page (`results.png`), the missing page (`not-found-*`), the share picture (`share.png`),
-the icon (`icon.svg`) and the frog (`frog.svg`, `frog-asleep.svg`). Where this file and a picture differ, this file
+the icon (`icon.svg`), the top of every page (`top-*`) and the frog (`frog.svg`, `frog-asleep.svg`). Where this file and a picture differ, this file
 holds.
 
 ## Colours
@@ -63,7 +63,11 @@ Every band of the page is the same three columns: paper 44%, the seam 22px, slat
 centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 30px left and 44px right.
 
 1. **Top.** Paper: "Frogproof" (Hanken Grotesk 800, 21px) and beside it "Counts a knitting pattern's stitches, row
-   by row, in every size" (13.5px, ink-soft). Slate: the main button, right-aligned: "Check your own pattern", or
+   by row, in every size" (13.5px, ink-soft). Under them, 10px down, who it is for and why, in Hanken Grotesk
+   15px / 1.42, ink, at most 470px wide: "Forty rows into a sleeve and the count is off. Is it you or the pattern?
+   Frogproof checks the pattern before you frog the sleeve." 6px under that, in 13px ink-soft, what the name means:
+   "Frog: what knitters call ripping rows back. Rip it, rip it.", its "Frog:" in 700 and ink. Every page has this
+   top (`docs/look/top-laptop.png`, `docs/look/top-phone.png`). Slate: the main button, right-aligned: "Check your own pattern", or
    "Check another pattern" once a pasted pattern is shown. It scrolls to the paste box.
 2. **Title.** Paper: "THE PATTERN SAYS", the pattern's title, and one line under it: for a saved check the designer,
    "as first published, in 7 sizes" and a link "the pattern's own page" to the designer's page; for a pasted one
@@ -84,8 +88,11 @@ centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 3
 
 ## A band
 
-A band is one line of the pattern's text and everything read from it: every reading line whose `source` starts on
-that line. Reading lines that share a source line sit in one band, one under the other, 14px apart.
+A band is one instruction of the pattern's text and everything read from it. It runs from a line to the last line
+its reading lines' `source` reaches: a reading line sourced `29-30` makes one band over lines 29 and 30, and sources
+that overlap join one band. Reading lines in one band sit one under the other, 14px apart. On paper each of the
+band's lines sits under the one before, 8px apart, with its own number in the gutter and its own correction under
+it; the seam runs the band's full height. A found row names its band: "line 9", or "lines 29–30".
 
 - **Paper:** in a 32px gutter, the pattern's line number (DM Mono 12px, ink-soft; bad and weight 500 when the band
   holds a red), then the words. A correction slip or a "nobody has corrected this" box sits under the words (below).
@@ -141,8 +148,9 @@ Every line a sentence names is the pattern's line number from the left gutter, n
 
 When a red count disagrees with a count the pattern prints, and the reading's stated count appears in the line's
 words as written, that size's number in it is marked: a bad band 9px high under the number at 45% opacity, like a
-highlighter. "24 (24, 36…)" marks both 24s when S and M are red. When a red line has no printed count to mark, the
-row's instruction is marked instead.
+highlighter. "24 (24, 36…)" marks both 24s when S and M are red. When a red line has no printed count to mark and a
+correction on one of its band's lines changes numbers, the numbers that correction changes are marked on that line
+("p4[4, 6, 6]" corrected to "p4[6, 6, 6]" marks the 4); otherwise the instruction's last line is marked whole.
 
 ## The headline and the found list
 
@@ -154,8 +162,13 @@ row's instruction is marked instead.
   with any grey and no red is one it can't follow, the rest add up.
 - **The found list:** one row per reading line with a red, on slate-2, 10px corners, 10px 14px padding: "line 9" in
   DM Mono chalk-soft, then the sizes and the message in Hanken Grotesk 600 with its numbers in bad. A saved check's
-  row ends with a chip: "Nobody has corrected this" filled bad, or "Corrected 7 Aug 2023" outlined in dim. A row
-  scrolls its band to just under the sticky heads.
+  row ends with a chip: "Nobody has corrected this" filled bad, or "Corrected 7 Aug 2023" outlined in dim.
+- **A found row is a link to its band** (`docs/look/jump-row.png`, `jump-laptop.png`, `jump-phone.png`). Each band's
+  id is `line-` and its first line's number, and a row's address is `#line-9`. After "line 9", an arrow "↓" (Hanken
+  Grotesk 700, 13px, chalk). On hover a 1.5px chalk-soft outline inside the row's corners and "line 9" in chalk.
+  Following it scrolls the band to just under the sticky heads, and the band shows where you landed for as long as
+  the address names it: its paper turns paper-2 with a 4px bad rule down its left edge, and its seam opens again
+  once, 240ms after a 200ms wait. The browser's Back returns to the list.
 
 ## Corrections, on saved checks
 
@@ -163,6 +176,16 @@ Under the words of a line the designer later corrected: a slip of paper-2 with a
 "UNIVERSAL YARN CORRECTED THIS ON 7 AUGUST 2023" (10.5px capitals, ink-soft) and the corrected words in Newsreader
 15px. A red no correction mentions gets instead a box with a 2px ink border, "NOBODY HAS CORRECTED THIS" and "In no
 correction. Still printed in the publisher's file today. Check it with a pencil."
+
+## Folds, on saved checks
+
+A saved check may fold a run of lines with no red in it, so its red line is on the first or second screen: `fold` in
+its `check.json`, with the first and last line and its words. BPT folds its 23 lines of cable definitions. The fold
+is one band in place of the bands it holds. Paper: "Lines 1–23" (DM Mono 12px, ink-soft), " · How the four cables are
+worked" (Hanken Grotesk 14px, ink), then a button "Show these 23 lines" (Hanken Grotesk 700, 13px, ink, underlined),
+which shows the bands under it and becomes "Hide these 23 lines". Slate: the counts line for the folded lines alone
+("32 add up · 0 it can't follow"). A run with a red line in it is never folded, and nothing folds while a pasted
+pattern is read.
 
 ## While a pasted pattern is read
 
@@ -206,8 +229,11 @@ ink dot and the other sewn shut with a gold X. The paste box's states are its wo
 have a speaker ("I'll count it", "I dropped a stitch").
 
 - **Where:** on the seam of the "Your own pattern" band, 64×46, centred on the seam's middle, 26px from the band's
-  top, beside "Count it.", over the stitches; and on the seam of the missing page's title band. Nowhere else: not
-  on the gallery, a saved check, the results page or the share picture.
+  top, beside "Count it.", over the stitches; on the seam of the missing page's title band; and perched on top of
+  the first red seam of a check, 44×32, centred on the seam, its top 14px above the band's, as if it had just ripped
+  the seam open (only the first: a check with four red lines has one frog). Nowhere else: not on the results page or
+  the share picture.
+- **Phone, on the red seam:** 40×29 on the sideways seam, 12px from the right, centred on the seam's height.
 - **Asleep:** while counting is paused, for the day or with no time to start again, it is `frog-asleep.svg`, its dot
   eye closed.
 - **Phone:** 56×40 on the sideways seam, 16px from the right, centred on the seam's height.
@@ -219,13 +245,17 @@ Any address the site doesn't have. Same top and foot, and one title band. Paper:
 frogged." as the pattern's title is set, and under it "Ripped back to nothing, the way knitters undo a mistake." in
 ink-soft. Slate: "THE COUNT SAYS", "Nothing to count here" as the headline in chalk, and a quiet button (no fill,
 chalk text, a 1.5px chalk-soft outline) "See a checked pattern" that opens the gallery. The frog sits on its seam.
+The title band fills the window down to the foot, so both cloths and the seam run the full height; on a phone the
+slate under the seam grows.
 
 ## The phone (under 700px wide)
 
 The two cloths stack inside each band: paper on top, the seam turned sideways (stitches running down, 3px every
 16px across), slate under it. Paddings 16px.
 
-- Top: paper only, "Frogproof" and the button (ink fill, paper text, 40px tall); the tagline is hidden.
+- Top: paper only. "Frogproof" and the button (ink fill, paper text, 40px tall) on one line; under them, full width,
+  the tagline 12px down, then the why line and the frog line as on a laptop. Nothing in the top is hidden on a phone:
+  it is the only place the first screen says what Frogproof is and who it is for.
 - Title: paper over slate, headline 34px; each found row stacks its parts, the chip under the words.
 - Column heads: only the slate part, with the size names; it stays sticky.
 - A band's words sit on paper-2 and bands are 10px apart. A quiet band is its words alone on paper, 6px padding, no
@@ -242,8 +272,13 @@ run prints in `npm run score`, never typed in; until that run exists, this part 
 per set: paper, the set's name in Newsreader 24px and what is in it in two or three sentences; slate, the set's number
 large in good (Hanken Grotesk 800, 44px) with "of T found" beside it, T being that set's own number of patterns ("of 15
 found", "of 9 found"); the set of patterns with no known error has nothing to find, so it shows its false reds instead,
-"0 of 5 with a false red", in good while it is 0, in bad above 0. Every number comes from `npm run score`. Then every
-pattern by its title, three columns, each linked to its designer's page, a miss in bad followed by " · missed". A
+"0 of 5 with a false red", in good while it is 0, in bad above 0. Every number comes from `npm run score`. Then every pattern it found by its title, three columns. A pattern with a saved check opens that
+check on Frogproof, where the designer's page is linked; every other title opens its designer's page and ends with
+" ↗" in chalk-soft. Under them, after a 1px slate-2 rule, one line per miss: its title in bad followed by
+" · missed", and under it, in 13px chalk-soft, why it missed, from `npm run score`: "It turned the right row red, but
+the corrected pattern turned red too.", "An earlier row turned red first, before the misprinted one.", "It couldn't
+follow the misprinted row, so that row stayed grey." or "No row turned red: the misprinted rows still add up as
+read." A false red in the set with no known error is listed the same way. A
 last band: "Check it yourself", and `npm run score` in DM Mono.
 
 ## Motion

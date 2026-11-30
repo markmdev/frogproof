@@ -1,0 +1,58 @@
+{
+  "title": "Mossbank Cardigan, the back",
+  "by": "Universal Yarn Design Team",
+  "edition": "as first published, in 7 sizes",
+  "page": "https://universalyarn.com/products/mossbank-cardigan",
+  "sizes": [
+    "S",
+    "M",
+    "L",
+    "1X",
+    "2X",
+    "3X",
+    "4X"
+  ],
+  "found": "Four lines don’t add up, and one was never corrected",
+  "notes": {
+    "9": {
+      "box": {
+        "label": "Nobody has corrected this",
+        "words": "In no correction. Still printed in the publisher’s file as of 30 November 2026. Check it with a pencil."
+      },
+      "chip": {
+        "words": "Nobody has corrected this",
+        "red": true
+      }
+    },
+    "10": {
+      "slip": {
+        "label": "Universal Yarn corrected this on 7 August 2023",
+        "words": "Rep Dec row every RS row, 2 (4, 9, 11, 15, 16, 22) times – 34 (34, 36, 36, 36, 38, 38) sts rem."
+      },
+      "chip": {
+        "words": "Corrected 7 Aug 2023",
+        "red": false
+      }
+    },
+    "20": {
+      "slip": {
+        "label": "Universal Yarn corrected this on 15 May 2023",
+        "words": "Row 11: K1, k2tog, ssk – 3 sts rem."
+      },
+      "chip": {
+        "words": "Corrected 15 May 2023",
+        "red": false
+      }
+    },
+    "27": {
+      "slip": {
+        "label": "Universal Yarn corrected this on 15 May 2023",
+        "words": "Row 11: K1, k2tog, ssk – 3 sts rem."
+      },
+      "chip": {
+        "words": "Corrected 15 May 2023",
+        "red": false
+      }
+    }
+  }
+}

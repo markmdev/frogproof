@@ -44,6 +44,11 @@ const wordings: [string, Record<string, number | string>, string][] = [
   ['range-backwards', { from: 7, to: 4 }, 'rows 7 to 4 run backwards, so this line was not counted'],
   ['repeat-reaches', {}, 'it repeats a line that could not be followed'],
   ['not-notation', {}, 'this line could not be read'],
+  [
+    'number-not-printed',
+    {},
+    "the reading has a number the pattern doesn't print, so this line isn't counted",
+  ],
 ];
 
 test('each code has its exact wording', () => {

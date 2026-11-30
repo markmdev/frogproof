@@ -3,3 +3,6 @@ dist/
 .kiro-run/
 *.cast
 .env
+.dev.vars
+.wrangler/
+!docs/kiro-sessions/*.cast

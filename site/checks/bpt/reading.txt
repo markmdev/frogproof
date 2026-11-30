@@ -1,0 +1,54 @@
+24| Sizes: 4
+1| Note: Cable B [CB]
+1| Stitch pattern over 8 stitches
+1-2| Row 1: p1, k6, p1
+1-2| Row 3: p1, k6, p1
+1-2| Row 7: p1, k6, p1
+3-4| Row 5: p1, c6b, p1
+5-6| Row 2: k1, p6, k1
+5-6| Row 4: k1, p6, k1
+5-6| Row 6: k1, p6, k1
+5-6| Row 8: k1, p6, k1
+7| Note: Cable F [CF]
+7| Stitch pattern over 8 stitches
+7-8| Row 1: p1, k6, p1
+7-8| Row 3: p1, k6, p1
+7-8| Row 7: p1, k6, p1
+9-10| Row 5: p1, c6f, p1
+11-12| Row 2: k1, p6, k1
+11-12| Row 4: k1, p6, k1
+11-12| Row 6: k1, p6, k1
+11-12| Row 8: k1, p6, k1
+13| Note: Double Cable [DC]
+13| Stitch pattern over 15 stitches
+13-14| Row 1: p1, k6, p1, k6, p1
+13-14| Row 3: p1, k6, p1, k6, p1
+13-14| Row 7: p1, k6, p1, k6, p1
+14-15| Row 5: p1, c6f, p1, c6b, p1
+16-17| Row 2: k1, p6, k1, p6, k1
+16-17| Row 4: k1, p6, k1, p6, k1
+16-17| Row 6: k1, p6, k1, p6, k1
+16-17| Row 8: k1, p6, k1, p6, k1
+18| Note: Reverse Double Cable [RDC]
+18| Stitch pattern over 15 stitches
+18-19| Row 1: p1, k6, p1, k6, p1
+18-19| Row 3: p1, k6, p1, k6, p1
+18-19| Row 7: p1, k6, p1, k6, p1
+20-21| Row 5: p1, c6b, p1, c6f, p1
+22-23| Row 2: k1, p6, k1, p6, k1
+22-23| Row 4: k1, p6, k1, p6, k1
+22-23| Row 6: k1, p6, k1, p6, k1
+22-23| Row 8: k1, p6, k1, p6, k1
+24| Note: Yoke
+24| Cast on 95 (105, 111, 115) stitches
+25| Note: Do not join.
+26-28| Note: Do not use a provisional cast on, although you will be picking up these sts to work the hood. Sts worked from a provisional cast on will be offset by a half st, and your cables will not align.
+29-30| Next row: sl1, p1, k1, p6, k1, p4 (5, 7, 8), k1, p6, k1, p4 (4, 6, 6), k1, p6, k1, p6 (8, 9, 10), k1, p6, k1, p6, k1, p6 (8, 9, 10), k1, p6, k1, p4 (4, 6, 6), k1, p6, k1, p4 (5, 7, 8), k1, p6, k1, p2
+31-32| Unclear: Inc row [RS]: Sl 1, *work in patt to 1 st before first marker, k1 into st below, k1, sl marker, work cable sts in patt, k1, k1 into st below, rep from * 3 times more.
+33| Note: [inc 8 sts each round.]
+33-34| Next row: sl1, k to end
+35| Unclear: Work these two rows [the Inc Row and the WS row] 28[30, 33, 36] times more, ending on a WS row, removing the second and fourth markers on the last row
+35| Count: 327 (353, 383, 411) sts
+36| Work even: If you have just completed row 4, work 2 rounds in patt without increasing.
+37| Note: Divide sts for body as follows:
+38-41| Next row: sl1, k46 (49, 54, 58), (co7, hold70 (76, 82, 88), k93 (101, 109, 117)) x2, k to end (201 (215, 233, 249) sts)

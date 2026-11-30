@@ -25,6 +25,8 @@ stop adding up.
 - The counter never guesses and never repairs. When it cannot follow, the line is grey with the reason.
 - A false red is worse than a grey. A pattern with no error must come out with no red line.
 - Every number shown to a person is a number the pattern printed or a count the code made. No rounding, no estimates.
-- Patterns are their designers' copyrighted work. No pattern text is added to this repository. `sets/` holds
-  transcriptions in the notation, each with the address of the designer's own page.
+- Patterns are their designers' copyrighted work. No whole pattern is added to this repository. `sets/` holds
+  transcriptions in the notation, each with the address of the designer's own page. A saved check in `site/checks/`
+  holds only the lines of one piece that its check needs, with the address of the designer's own page.
+- A pattern pasted on the live page is never kept: not in the database, not in a log.
 - Messages are for knitters: plain words, no jargon from the code ("the row works 16 stitches, and there are 15").

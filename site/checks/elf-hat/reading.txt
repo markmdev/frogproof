@@ -1,0 +1,15 @@
+1| Sizes: 1
+1| Note: To knit the folded brim:
+2| Pick up 72 stitches
+3| Round 1: k to end
+3| Round 2: p to end
+3| Rounds 3-8: repeat rounds 1-2
+4| Note: Next, to make the pointed peaks, we will work with only 8 stitches at a time. The following rows are knit flat, turning the work after each row. It helps to put the 8 live stitches on double pointed or straight needles.
+4| Start with 8 stitches
+5| Rows 1-2: k8
+6| Row 3: k2tog, k4, ssk
+7| Row 4: k6
+8| Row 5: k2tog, k2, ssk
+9| Row 6: k4
+10| Row 7: k2tog, ssk
+11| Row 8: k3tog
