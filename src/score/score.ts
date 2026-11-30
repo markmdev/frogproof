@@ -2,8 +2,9 @@ import type { Result } from '../counter/result.ts';
 
 export type Hit = { part: [number, number]; lines: number[]; sizes: 'all' | number[]; corrected: number[] };
 export type Expected = { title: string; source: string; sizes: number; hits?: Hit[] };
+export type Miss = 'corrected-red' | 'earlier-red' | 'grey' | 'nothing-red';
 export type Outcome =
-  | { set: 'small' | 'garments'; name: string; hit: boolean }
+  | { set: 'small' | 'garments'; name: string; hit: boolean; miss?: Miss }
   | { set: 'clean'; name: string; red: boolean };
 export type PatternScore = Outcome & { title: string; source: string };
 
@@ -63,6 +64,29 @@ export function isHit(expected: Expected, original: Result, corrected: Result): 
   return (expected.hits ?? []).some((hit) =>
     sizesOf(hit, expected).some((size) => hitsIn(hit, size, original, corrected)),
   );
+}
+
+const isGrey = (result: Result, line: number, size: number): boolean => {
+  const at = result.lines.find((l) => l.line === line)?.sizes[size - 1];
+  return at?.worked === true && at.colour === 'grey';
+};
+
+const missOrder: Miss[] = ['corrected-red', 'earlier-red', 'grey', 'nothing-red'];
+
+function missIn(hit: Hit, size: number, original: Result, corrected: Result): Miss {
+  const [first, last] = hit.part;
+  const firstRed = original.lines.find((l) => first <= l.line && l.line <= last && isRed(original, l.line, size));
+  if (firstRed !== undefined && hit.lines.includes(firstRed.line)) return 'corrected-red';
+  if (firstRed !== undefined) return 'earlier-red';
+  if (hit.lines.some((line) => isGrey(original, line, size))) return 'grey';
+  return 'nothing-red';
+}
+
+export function missOf(expected: Expected, original: Result, corrected: Result): Miss {
+  const found = (expected.hits ?? []).flatMap((hit) =>
+    sizesOf(hit, expected).map((size) => missIn(hit, size, original, corrected)),
+  );
+  return missOrder.find((miss) => found.includes(miss)) ?? 'nothing-red';
 }
 
 export function hasRed(result: Result): boolean {

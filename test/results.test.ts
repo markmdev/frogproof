@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { resultsData } from '../site/build.ts';
 import { setView, type ResultSet } from '../site/src/results.ts';
 import type { PatternScore } from '../src/score/score.ts';
+import { scoreSets } from '../src/score/sets.ts';
+import { savedChecks } from '../site/saved-checks.ts';
 
 const small: ResultSet = {
   set: 'small',
@@ -17,7 +19,7 @@ test('setView: the found number is the set\'s own, a miss is in bad and followed
   const view = setView(small);
   assert.deepEqual([view.name, view.number, view.rest, view.tone], ['Small patterns', '2', 'of 3 found', 'good']);
   assert.deepEqual(
-    view.patterns.map((p) => [p.title, p.source, p.note, p.bad]),
+    view.patterns.map((p) => [p.title, p.href, p.note, p.bad]),
     [
       ['A', 'https://example.com/a', '', false],
       ['B', 'https://example.com/b', ' · missed', true],
@@ -53,4 +55,27 @@ test('resultsData: the sets in the order small, garments, clean, each pattern wi
       { set: 'clean', patterns: [{ title: 'X', source: 'https://example.com/x', red: false }] },
     ],
   });
+});
+
+test('resultsData: a pattern with a saved check opens it on Frogproof, and a miss says why it missed', () => {
+  const scores: PatternScore[] = [
+    { set: 'garments', name: 'bpt', title: 'BPT', source: 'https://knitty.com/ISSUEfall03/PATTbpt.html', hit: true },
+    { set: 'garments', name: 'm', title: 'M', source: 'https://example.com/m', hit: false, miss: 'grey' },
+  ];
+  const data = resultsData(scores, savedChecks());
+  const garments = setView(data.sets[1]!);
+  assert.deepEqual(
+    garments.patterns.map((p) => [p.href, p.away, p.why]),
+    [
+      ['/patterns/bpt/', false, ''],
+      ['https://example.com/m', true, "It couldn't follow the misprinted row, so that row stayed grey."],
+    ],
+  );
+});
+
+test('the scored sets: every miss has a reason, every hit none', () => {
+  for (const score of scoreSets('sets')) {
+    if (score.set === 'clean') continue;
+    assert.equal(score.miss === undefined, score.hit, score.name);
+  }
 });

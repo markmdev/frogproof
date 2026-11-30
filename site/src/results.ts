@@ -1,10 +1,14 @@
-import { resultSets, resultsWords } from './words.ts';
+import type { Miss } from '../../src/score/score.ts';
+import { missWords, resultSets, resultsWords } from './words.ts';
 
-export type ResultPattern = { title: string; source: string } & ({ hit: boolean } | { red: boolean });
+export type ResultPattern = { title: string; source: string; check?: string } & (
+  | { hit: boolean; miss?: Miss }
+  | { red: boolean }
+);
 export type ResultSet = { set: 'small' | 'garments' | 'clean'; patterns: ResultPattern[] };
 export type ResultsData = { sets: ResultSet[] };
 
-export type PatternView = { title: string; source: string; note: string; bad: boolean };
+export type PatternView = { title: string; href: string; away: boolean; note: string; why: string; bad: boolean };
 export type SetView = {
   name: string;
   words: string;
@@ -18,8 +22,10 @@ const isBad = (pattern: ResultPattern): boolean => ('hit' in pattern ? !pattern.
 
 const patternView = (set: ResultSet['set'], pattern: ResultPattern): PatternView => ({
   title: pattern.title,
-  source: pattern.source,
+  href: pattern.check ?? pattern.source,
+  away: pattern.check === undefined,
   note: isBad(pattern) ? (set === 'clean' ? resultsWords.falseRed : resultsWords.missed) : '',
+  why: 'miss' in pattern && pattern.miss ? missWords[pattern.miss] : '',
   bad: isBad(pattern),
 });
 
@@ -52,15 +58,19 @@ function band(view: SetView): HTMLElement {
   const figure = element('div', `results-figure ${view.tone}`);
   figure.append(element('span', 'results-number', view.number), element('span', 'results-rest', ` ${view.rest}`));
   const list = element('ul', 'results-list');
+  const misses = element('ul', 'results-misses');
   view.patterns.forEach((pattern) => {
     const item = element('li', 'results-item');
     const link = element('a', pattern.bad ? 'results-link bad' : 'results-link', pattern.title);
-    link.setAttribute('href', pattern.source);
+    link.setAttribute('href', pattern.href);
+    if (pattern.away) link.append(element('span', 'results-away', ' ↗'));
     item.append(link);
     if (pattern.note) item.append(element('span', 'results-note bad', pattern.note));
-    list.append(item);
+    if (pattern.why) item.append(element('span', 'results-why', pattern.why));
+    (pattern.bad ? misses : list).append(item);
   });
   slate.append(figure, list);
+  if (misses.childElementCount > 0) slate.append(misses);
   row.append(paper, element('div', 'seam'), slate);
   return row;
 }

@@ -107,6 +107,13 @@ export const resultsWords = {
   falseRed: ' · false red',
 };
 
+export const missWords = {
+  'corrected-red': 'It turned the right row red, but the corrected pattern turned red too.',
+  'earlier-red': 'An earlier row turned red first, before the misprinted one.',
+  grey: "It couldn't follow the misprinted row, so that row stayed grey.",
+  'nothing-red': 'No row turned red: the misprinted rows still add up as read.',
+};
+
 export const resultSets = {
   small: {
     name: 'Small patterns',

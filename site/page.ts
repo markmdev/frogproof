@@ -16,7 +16,7 @@ const homeTitle = 'Frogproof: does your knitting pattern add up?';
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const addressOf = (name: string): string => (name === 'mossbank' ? '/' : `/patterns/${name}/`);
+export const addressOf = (name: string): string => (name === 'mossbank' ? '/' : `/patterns/${name}/`);
 
 const origin = 'https://frogproof.dev';
 

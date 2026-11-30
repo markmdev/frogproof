@@ -821,6 +821,28 @@ a {
   color: var(--chalk);
 }
 
+.results-away {
+  color: var(--chalk-soft);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.results-misses {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--slate-2);
+  font: 400 13.5px/1.35 var(--sans);
+}
+
+.results-why {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--chalk-soft);
+}
+
 .results-link.bad,
 .results-note.bad {
   color: var(--bad);

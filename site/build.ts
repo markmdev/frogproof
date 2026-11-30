@@ -1,7 +1,7 @@
 import { buildSync } from 'esbuild';
 import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { checkPage, missingPage, resultsPage } from './page.ts';
+import { addressOf as pageAddress, checkPage, missingPage, resultsPage } from './page.ts';
 import { scoreSets } from '../src/score/sets.ts';
 import type { PatternScore } from '../src/score/score.ts';
 import { savedChecks, type SavedCheck } from './saved-checks.ts';
@@ -33,16 +33,17 @@ export const checkData = ({ words, reading, info }: SavedCheck): CheckData => ({
 
 const resultSetOrder = ['small', 'garments', 'clean'] as const;
 
-export const resultsData = (scores: PatternScore[]): ResultsData => ({
+export const resultsData = (scores: PatternScore[], checks: SavedCheck[] = []): ResultsData => ({
   sets: resultSetOrder.map((set) => ({
     set,
     patterns: scores
       .filter((score) => score.set === set)
-      .map((score) =>
-        score.set === 'clean'
-          ? { title: score.title, source: score.source, red: score.red }
-          : { title: score.title, source: score.source, hit: score.hit },
-      ),
+      .map((score) => {
+        const saved = checks.find((check) => check.info.page === score.source);
+        const base = { title: score.title, source: score.source, ...(saved && { check: pageAddress(saved.name) }) };
+        if (score.set === 'clean') return { ...base, red: score.red };
+        return { ...base, hit: score.hit, ...(score.miss && { miss: score.miss }) };
+      }),
   })),
 });
 
@@ -62,7 +63,7 @@ export const build = (siteKey: string, out = 'dist'): void => {
     write(`checks/${saved.name}.json`, JSON.stringify(checkData(saved)));
   });
   write('results/index.html', resultsPage(siteKey));
-  write('results.json', JSON.stringify(resultsData(scoreSets('sets'))));
+  write('results.json', JSON.stringify(resultsData(scoreSets('sets'), checks)));
   write('404.html', missingPage(siteKey));
   buildSync({
     entryPoints: ['site/src/main.ts'],
