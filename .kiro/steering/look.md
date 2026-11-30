@@ -158,8 +158,13 @@ row's instruction is marked instead.
   with any grey and no red is one it can't follow, the rest add up.
 - **The found list:** one row per reading line with a red, on slate-2, 10px corners, 10px 14px padding: "line 9" in
   DM Mono chalk-soft, then the sizes and the message in Hanken Grotesk 600 with its numbers in bad. A saved check's
-  row ends with a chip: "Nobody has corrected this" filled bad, or "Corrected 7 Aug 2023" outlined in dim. A row
-  scrolls its band to just under the sticky heads.
+  row ends with a chip: "Nobody has corrected this" filled bad, or "Corrected 7 Aug 2023" outlined in dim.
+- **A found row is a link to its band** (`docs/look/jump-row.png`, `jump-laptop.png`, `jump-phone.png`). Each band's
+  id is `line-` and its first line's number, and a row's address is `#line-9`. After "line 9", an arrow "↓" (Hanken
+  Grotesk 700, 13px, chalk). On hover a 1.5px chalk-soft outline inside the row's corners and "line 9" in chalk.
+  Following it scrolls the band to just under the sticky heads, and the band shows where you landed for as long as
+  the address names it: its paper turns paper-2 with a 4px bad rule down its left edge, and its seam opens again
+  once, 240ms after a 200ms wait. The browser's Back returns to the list.
 
 ## Corrections, on saved checks
 
