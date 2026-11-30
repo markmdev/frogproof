@@ -10,6 +10,11 @@
     "XL"
   ],
   "found": "The yoke’s set-up row works 101 of its 105 stitches in size M",
+  "fold": {
+    "from": 1,
+    "to": 23,
+    "words": "How the four cables are worked"
+  },
   "notes": {
     "30": {
       "slip": {

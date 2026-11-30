@@ -4,6 +4,7 @@ import { join } from 'node:path';
 export type NoteWords = { label: string; words: string };
 export type Chip = { words: string; red: boolean };
 export type Note = ({ slip: NoteWords; box?: undefined } | { box: NoteWords; slip?: undefined }) & { chip: Chip };
+export type Fold = { from: number; to: number; words: string };
 export type CheckInfo = {
   title: string;
   by: string;
@@ -12,6 +13,7 @@ export type CheckInfo = {
   sizes: string[];
   found: string;
   notes: Record<string, Note>;
+  fold?: Fold;
 };
 export type SavedCheck = { name: string; words: string; reading: string; info: CheckInfo };
 
@@ -75,6 +77,17 @@ const notesOf = (value: unknown, where: string): Record<string, Note> => {
   );
 };
 
+const lineAt = (from: Record<string, unknown>, key: string, where: string): number => {
+  const value = from[key];
+  return Number.isInteger(value) && (value as number) >= 1 ? (value as number) : fail(`${where}.${key}`, 'is not a line number');
+};
+
+const foldOf = (value: unknown, where: string): Fold => {
+  const from = objectAt(value, where);
+  const fold = { from: lineAt(from, 'from', where), to: lineAt(from, 'to', where), words: stringAt(from, 'words', where) };
+  return fold.to > fold.from ? fold : fail(where, 'must end after it starts');
+};
+
 export const parseCheckFile = (json: string, where = 'check.json'): CheckInfo => {
   const from = objectAt(JSON.parse(json), where);
   return {
@@ -85,6 +98,7 @@ export const parseCheckFile = (json: string, where = 'check.json'): CheckInfo =>
     sizes: stringListAt(from, 'sizes', where),
     found: stringAt(from, 'found', where),
     notes: notesOf(from.notes, `${where}.notes`),
+    ...(from.fold !== undefined && { fold: foldOf(from.fold, `${where}.fold`) }),
   };
 };
 

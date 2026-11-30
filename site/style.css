@@ -443,10 +443,57 @@ a {
   border-top: 1px solid var(--slate-2);
 }
 
-.band .paper {
+/* A fold of lines that change no count */
+
+.fold + .band .paper,
+.fold-lines > .band:first-child .paper {
+  border-top: 1px solid var(--paper-2);
+}
+
+.fold + .band .slate,
+.fold-lines > .band:first-child .slate {
+  border-top: 1px solid var(--slate-2);
+}
+
+.band-fold .gutter {
+  padding-top: 3px;
+}
+
+.fold-lines-named {
+  font: 400 12px/1.4 var(--mono);
+  color: var(--ink-soft);
+}
+
+.fold-words {
+  font: 400 14px/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.fold-button {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 13px/1.4 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fold-counts {
+  margin-top: 0;
+  padding-top: 2px;
+}
+
+.band-line {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   align-content: start;
+}
+
+.band-line + .band-line {
+  margin-top: 8px;
 }
 
 .gutter {

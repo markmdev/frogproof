@@ -3,10 +3,11 @@ import type { Reason } from '../../src/counter/reasons.ts';
 import type { Colour, LineResult, Result, Settlement, SizeResult } from '../../src/counter/result.ts';
 import type { Checked } from '../../src/number-check/index.ts';
 import type { LineKind, Source } from '../../src/notation/types.ts';
-import { bandLines, bands, type Band } from './bands.ts';
+import { bandLines, bands, entryBands, type Band } from './bands.ts';
 import {
   columnHead,
   countsLine,
+  foldButton,
   headline,
   noRedLine,
   ownPageLink,
@@ -21,6 +22,7 @@ export type NoteWords = { label: string; words: string };
 export type Chip = { words: string; red: boolean };
 export type Note = ({ slip: NoteWords; box?: undefined } | { box: NoteWords; slip?: undefined }) & { chip: Chip };
 export type Notes = Record<string, Note>;
+export type Fold = { from: number; to: number; words: string };
 
 export type View = {
   title: string;
@@ -30,6 +32,7 @@ export type View = {
   checked: Checked[];
   result: Result;
   notes: Notes;
+  fold?: Fold;
   reading?: { at: number };
 };
 
@@ -58,17 +61,23 @@ export function lineCounts(result: Result): LineCounts {
   return { addUp, cantFollow, dontAddUp };
 }
 
-export type FoundRow = { index: number; band: number; source?: Source };
+export type FoundRow = { index: number; band: number; last: number; source?: Source };
 
 export function foundRows(checked: Checked[], result: Result): FoundRow[] {
-  const bandOf = bandLines(checked);
+  const of = entryBands(checked);
   return result.lines
     .map((line, index) => ({ line, index }))
     .filter(({ line }) => workedColours(line).includes('red'))
     .map(({ index }) => {
+      const band = of[index]!;
       const source = checked[index]?.source;
-      return source === undefined ? { index, band: bandOf[index] ?? 1 } : { index, band: bandOf[index] ?? 1, source };
+      const row = { index, band: band.line, last: band.last };
+      return source === undefined ? row : { ...row, source };
     });
+}
+
+export function bandName(band: { line: number; last: number }): string {
+  return band.last > band.line ? `lines ${band.line}–${band.last}` : `line ${band.line}`;
 }
 
 export function chipFor(row: FoundRow, notes: Notes): Chip | undefined {
@@ -146,20 +155,35 @@ function printedNumbers(reason: Reason): number[] {
   return [];
 }
 
-export function marks(words: string, line: LineResult): Mark[] {
+const numbersIn = (text: string): RegExpMatchArray[] => [...text.matchAll(/[0-9]+/g)];
+
+export function changedNumbers(words: string, corrected: string): Mark[] {
+  const printed = numbersIn(words);
+  const fixed = numbersIn(corrected);
+  if (printed.length !== fixed.length) return [];
+  return printed
+    .filter((match, i) => match[0] !== fixed[i]![0])
+    .map((match) => ({ from: match.index ?? 0, to: (match.index ?? 0) + match[0].length }));
+}
+
+export function hasPrintedCount(line: LineResult): boolean {
+  return line.sizes.some(
+    (size) => isWorked(size) && size.colour === 'red' && size.reason !== undefined && printedNumbers(size.reason).length > 0,
+  );
+}
+
+export function marks(words: string, line: LineResult, corrected?: string): Mark[] {
   const reds = line.sizes.filter((size): size is Worked => isWorked(size) && size.colour === 'red');
   if (reds.length === 0) return [];
   const printed = reds.flatMap((size) => (size.reason ? printedNumbers(size.reason) : []));
-  if (printed.length === 0) return [{ from: 0, to: words.length }];
-  const target = new Set(printed);
-  const found: Mark[] = [];
-  for (const match of words.matchAll(/[0-9]+/g)) {
-    if (target.has(Number(match[0]))) {
-      const from = match.index ?? 0;
-      found.push({ from, to: from + match[0].length });
-    }
+  if (printed.length === 0) {
+    const changed = corrected === undefined ? [] : changedNumbers(words, corrected);
+    return changed.length > 0 ? changed : [{ from: 0, to: words.length }];
   }
-  return found;
+  const target = new Set(printed);
+  return numbersIn(words)
+    .filter((match) => target.has(Number(match[0])))
+    .map((match) => ({ from: match.index ?? 0, to: (match.index ?? 0) + match[0].length }));
 }
 
 const quietKinds: LineKind[] = ['Note', 'WorkEven', 'Sizes'];
@@ -433,7 +457,7 @@ function buildFoundList(doc: Document, view: View, rows: FoundRow[], bandOf: num
     const line = view.result.lines[row.index];
     if (!checked || !line) continue;
     const found = el(doc, 'div', 'found-row');
-    found.append(el(doc, 'span', 'found-line', `line ${row.band}`));
+    found.append(el(doc, 'span', 'found-line', bandName({ line: row.band, last: row.last })));
     const text = el(doc, 'span', 'found-text');
     sentences(checked, line, view.sizeNames, bandOf)
       .filter((sentence) => sentence.tone === 'red')
@@ -494,7 +518,33 @@ function bandAccessibleName(view: View, band: Band, bandOf: number[]): string {
     if (!checked || !line) return [];
     return sentences(checked, line, view.sizeNames, bandOf).map((s) => (s.lead === '' ? s.text : `${s.lead} ${s.text}`));
   });
-  return [`Line ${band.line}.`, ...sentenceTexts].join(' ');
+  return [`${capitalize(bandName(band))}.`, ...sentenceTexts].join(' ');
+}
+
+function bandMarks(view: View, band: Band): Map<number, Mark[]> {
+  const found = new Map<number, Mark[]>();
+  const add = (n: number, more: Mark[]): void => {
+    if (more.length > 0) found.set(n, [...(found.get(n) ?? []), ...more]);
+  };
+  const wordsOf = (n: number): string => view.words[n - 1] ?? '';
+  const slipOf = (n: number): string | undefined => view.notes[String(n)]?.slip?.words;
+  for (const i of band.entries) {
+    const line = view.result.lines[i];
+    if (!line) continue;
+    const from = Math.max(band.line, view.checked[i]?.source?.from ?? band.line);
+    const to = Math.min(band.last, view.checked[i]?.source?.to ?? view.checked[i]?.source?.from ?? band.last);
+    if (hasPrintedCount(line)) {
+      for (let n = from; n <= to; n++) add(n, marks(wordsOf(n), line));
+      continue;
+    }
+    let target = to;
+    for (let n = from; n <= to; n++) {
+      const slip = slipOf(n);
+      if (slip !== undefined && changedNumbers(wordsOf(n), slip).length > 0) target = n;
+    }
+    add(target, marks(wordsOf(target), line, slipOf(target)));
+  }
+  return found;
 }
 
 function buildBand(doc: Document, view: View, band: Band, bandOf: number[]): HTMLElement {
@@ -504,29 +554,28 @@ function buildBand(doc: Document, view: View, band: Band, bandOf: number[]): HTM
   if (quiet) classes.push('band-quiet');
   if (red) classes.push('band-red');
   else if (isGreyBand(band.entries, view.result)) classes.push('band-grey');
-  if (view.reading && view.reading.at === band.line) classes.push('band-reading');
+  if (view.reading && view.reading.at >= band.line && view.reading.at <= band.last) classes.push('band-reading');
   const row = el(doc, 'div', classes.join(' '));
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', bandAccessibleName(view, band, bandOf));
 
   const paper = el(doc, 'div', 'paper');
-  const gutter = el(doc, 'div', 'gutter');
-  gutter.append(el(doc, 'span', red ? 'line-number bad' : 'line-number', String(band.line)));
-  paper.append(gutter);
-  const wordsText = view.words[band.line - 1] ?? '';
-  const markList = band.entries.flatMap((i) => {
-    const line = view.result.lines[i];
-    return line ? marks(wordsText, line) : [];
-  });
-  const words = el(doc, 'div', 'band-words');
-  words.append(markedText(doc, wordsText, markList));
-  paper.append(words);
-  const note = bandNotePlace(doc, view.notes[String(band.line)]);
-  if (note) paper.append(note);
+  const lineMarks = bandMarks(view, band);
+  for (let n = band.line; n <= band.last; n++) {
+    const part = el(doc, 'div', 'band-line');
+    const gutter = el(doc, 'div', 'gutter');
+    gutter.append(el(doc, 'span', red ? 'line-number bad' : 'line-number', String(n)));
+    const words = el(doc, 'div', 'band-words');
+    words.append(markedText(doc, view.words[n - 1] ?? '', lineMarks.get(n) ?? []));
+    part.append(gutter, words);
+    const note = bandNotePlace(doc, view.notes[String(n)]);
+    if (note) part.append(note);
+    paper.append(part);
+  }
   row.append(paper, el(doc, 'div', 'seam'));
 
   const slate = el(doc, 'div', 'slate');
-  if (view.reading && band.entries.length === 0 && view.reading.at === band.line) {
+  if (view.reading && band.entries.length === 0 && view.reading.at >= band.line && view.reading.at <= band.last) {
     slate.append(el(doc, 'div', 'reading-indicator', 'reading…'));
   }
   for (const index of band.entries) {
@@ -538,6 +587,59 @@ function buildBand(doc: Document, view: View, band: Band, bandOf: number[]): HTM
   return row;
 }
 
+function foldable(view: View, all: Band[]): Band[] {
+  const fold = view.fold;
+  if (!fold || view.reading) return [];
+  const inside = all.filter((band) => band.line >= fold.from && band.last <= fold.to);
+  const covers = inside.length > 0 && inside[0]!.line === fold.from && inside.at(-1)!.last === fold.to;
+  return covers && !inside.some((band) => bandHasRed(band.entries, view.result)) ? inside : [];
+}
+
+function buildFold(doc: Document, view: View, folded: Band[], bandOf: number[]): HTMLElement {
+  const fold = view.fold!;
+  const lines = fold.to - fold.from + 1;
+  const wrap = el(doc, 'div', 'fold');
+  const entries = folded.flatMap((band) => band.entries);
+  const colours = entries.map((i) => workedColours(view.result.lines[i]!));
+  const addUp = colours.filter((c) => !c.includes('grey') && c.includes('green')).length;
+  const cantFollow = colours.filter((c) => c.includes('grey')).length;
+
+  const row = el(doc, 'div', cantFollow > 0 ? 'row band band-fold band-grey' : 'row band band-fold');
+  const paper = el(doc, 'div', 'paper');
+  const part = el(doc, 'div', 'band-line');
+  const gutter = el(doc, 'div', 'gutter');
+  const words = el(doc, 'div', 'band-words');
+  words.append(el(doc, 'span', 'fold-lines-named', `Lines ${fold.from}–${fold.to}`));
+  words.append(el(doc, 'span', 'fold-words', ` · ${fold.words}`));
+  const button = el(doc, 'button', 'fold-button', foldButton(lines, false));
+  button.setAttribute('type', 'button');
+  button.setAttribute('aria-expanded', 'false');
+  words.append(button);
+  part.append(gutter, words);
+  paper.append(part);
+
+  const slate = el(doc, 'div', 'slate');
+  const counts = el(doc, 'div', 'counts-line fold-counts');
+  for (const piece of countsLine(addUp, cantFollow, false)) {
+    counts.append(el(doc, 'span', piece.number ? 'count-number' : 'count-words', piece.text));
+  }
+  slate.append(counts);
+  row.append(paper, el(doc, 'div', 'seam'), slate);
+
+  const inner = el(doc, 'div', 'fold-lines');
+  inner.id = `lines-${fold.from}-${fold.to}`;
+  inner.hidden = true;
+  button.setAttribute('aria-controls', inner.id);
+  for (const band of folded) inner.append(buildBand(doc, view, band, bandOf));
+  button.addEventListener('click', () => {
+    inner.hidden = !inner.hidden;
+    button.setAttribute('aria-expanded', String(!inner.hidden));
+    button.textContent = foldButton(lines, !inner.hidden);
+  });
+  wrap.append(row, inner);
+  return wrap;
+}
+
 export function drawView(root: HTMLElement, view: View): void {
   const doc = root.ownerDocument;
   while (root.firstChild) root.firstChild.remove();
@@ -547,6 +649,11 @@ export function drawView(root: HTMLElement, view: View): void {
   const rows = counts.dontAddUp > 0 ? foundRows(view.checked, view.result) : [];
   wrap.append(buildTitleBand(doc, view, counts, rows, bandOf));
   wrap.append(buildColumnHeads(doc, view));
-  for (const band of bands(view.checked, view.words.length)) wrap.append(buildBand(doc, view, band, bandOf));
+  const all = bands(view.checked, view.words.length);
+  const folded = foldable(view, all);
+  for (const band of all) {
+    if (folded[0] === band) wrap.append(buildFold(doc, view, folded, bandOf));
+    else if (!folded.includes(band)) wrap.append(buildBand(doc, view, band, bandOf));
+  }
   root.append(wrap);
 }

@@ -76,7 +76,8 @@ test('checks JSON holds words, reading and the info the page draws, nothing else
   for (const saved of savedChecks()) {
     const data = JSON.parse(read(`checks/${saved.name}.json`)) as Record<string, unknown>;
     assert.deepEqual(Object.keys(data).sort(), ['info', 'reading', 'words']);
-    assert.deepEqual(Object.keys(data.info as object).sort(), ['by', 'edition', 'notes', 'page', 'sizes', 'title']);
+    const keys = ['by', 'edition', ...(saved.info.fold ? ['fold'] : []), 'notes', 'page', 'sizes', 'title'];
+    assert.deepEqual(Object.keys(data.info as object).sort(), keys);
     assert.deepEqual(data, checkData(saved));
     assert.equal(data.words, saved.words);
     assert.equal(data.reading, saved.reading);

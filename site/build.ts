@@ -20,7 +20,15 @@ export const addressOf = (name: string): string => (name === 'mossbank' ? 'index
 export const checkData = ({ words, reading, info }: SavedCheck): CheckData => ({
   words,
   reading,
-  info: { title: info.title, by: info.by, edition: info.edition, page: info.page, sizes: info.sizes, notes: info.notes },
+  info: {
+    title: info.title,
+    by: info.by,
+    edition: info.edition,
+    page: info.page,
+    sizes: info.sizes,
+    notes: info.notes,
+    ...(info.fold && { fold: info.fold }),
+  },
 });
 
 const resultSetOrder = ['small', 'garments', 'clean'] as const;

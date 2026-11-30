@@ -43,6 +43,10 @@ export const missingWords = {
 
 export const checkedHead = 'PATTERNS WE CHECKED';
 
+export function foldButton(lines: number, open: boolean): string {
+  return open ? `Hide these ${lines} lines` : `Show these ${lines} lines`;
+}
+
 export const footWords = {
   paper: 'Only the lines a check needs are shown. Each pattern belongs to its designer.',
   slate: 'A model reads each line and changes no number. Plain code counts every size.',

@@ -1,12 +1,12 @@
 import { check } from '../../src/counter/check.ts';
 import { numberCheck } from '../../src/number-check/index.ts';
 import { patternLines } from '../../src/pattern-lines.ts';
-import { sizeNames, type Notes, type View } from './check-view.ts';
+import { sizeNames, type Fold, type Notes, type View } from './check-view.ts';
 
 export type CheckData = {
   words: string;
   reading: string;
-  info: { title: string; by: string; edition: string; page: string; sizes: string[]; notes: Notes };
+  info: { title: string; by: string; edition: string; page: string; sizes: string[]; notes: Notes; fold?: Fold };
 };
 
 export function savedView({ words, reading, info }: CheckData): View {
@@ -20,5 +20,6 @@ export function savedView({ words, reading, info }: CheckData): View {
     checked,
     result,
     notes: info.notes,
+    ...(info.fold && { fold: info.fold }),
   };
 }

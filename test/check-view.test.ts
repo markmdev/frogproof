@@ -4,6 +4,7 @@ import { bandLines } from '../site/src/bands.ts';
 import {
   cellContent,
   chipFor,
+  changedNumbers,
   foundRows,
   lineCounts,
   marks,
@@ -142,4 +143,19 @@ test('a check with no red line: lineCounts has nothing that does not add up', ()
   assert.deepEqual(lineCounts(result), { addUp: 1, cantFollow: 0, dontAddUp: 0 });
   assert.deepEqual(foundRows(checked, result), []);
   assert.deepEqual(headline({ reading: false, redLines: 0 }), { text: 'It adds up', tone: 'good' });
+});
+
+test('bpt: the set-up row is one band over lines 29 and 30, and the numbers Knitty changed on line 30 are marked', () => {
+  const saved = readSavedCheck('bpt');
+  const checked = numberCheck(saved.reading, saved.words);
+  const result = check(checked.map((c) => c.text).join('\n'));
+  const [row] = foundRows(checked, result);
+  assert.ok(row);
+  assert.deepEqual([row.band, row.last], [29, 30]);
+  const line30 = saved.words.split('\n')[29]!;
+  const changed = changedNumbers(line30, saved.info.notes['30']!.slip!.words);
+  assert.deepEqual(
+    changed.map((mark) => line30.slice(mark.from - 3, mark.to)),
+    ['p4[4', 'p4[4'],
+  );
 });

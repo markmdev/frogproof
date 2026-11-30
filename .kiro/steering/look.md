@@ -88,8 +88,11 @@ centred, slate beyond it. Paper's padding is 44px left and 30px right; slate's 3
 
 ## A band
 
-A band is one line of the pattern's text and everything read from it: every reading line whose `source` starts on
-that line. Reading lines that share a source line sit in one band, one under the other, 14px apart.
+A band is one instruction of the pattern's text and everything read from it. It runs from a line to the last line
+its reading lines' `source` reaches: a reading line sourced `29-30` makes one band over lines 29 and 30, and sources
+that overlap join one band. Reading lines in one band sit one under the other, 14px apart. On paper each of the
+band's lines sits under the one before, 8px apart, with its own number in the gutter and its own correction under
+it; the seam runs the band's full height. A found row names its band: "line 9", or "lines 29–30".
 
 - **Paper:** in a 32px gutter, the pattern's line number (DM Mono 12px, ink-soft; bad and weight 500 when the band
   holds a red), then the words. A correction slip or a "nobody has corrected this" box sits under the words (below).
@@ -145,8 +148,9 @@ Every line a sentence names is the pattern's line number from the left gutter, n
 
 When a red count disagrees with a count the pattern prints, and the reading's stated count appears in the line's
 words as written, that size's number in it is marked: a bad band 9px high under the number at 45% opacity, like a
-highlighter. "24 (24, 36…)" marks both 24s when S and M are red. When a red line has no printed count to mark, the
-row's instruction is marked instead.
+highlighter. "24 (24, 36…)" marks both 24s when S and M are red. When a red line has no printed count to mark and a
+correction on one of its band's lines changes numbers, the numbers that correction changes are marked on that line
+("p4[4, 6, 6]" corrected to "p4[6, 6, 6]" marks the 4); otherwise the instruction's last line is marked whole.
 
 ## The headline and the found list
 
@@ -172,6 +176,16 @@ Under the words of a line the designer later corrected: a slip of paper-2 with a
 "UNIVERSAL YARN CORRECTED THIS ON 7 AUGUST 2023" (10.5px capitals, ink-soft) and the corrected words in Newsreader
 15px. A red no correction mentions gets instead a box with a 2px ink border, "NOBODY HAS CORRECTED THIS" and "In no
 correction. Still printed in the publisher's file today. Check it with a pencil."
+
+## Folds, on saved checks
+
+A saved check may fold a run of lines with no red in it, so its red line is on the first or second screen: `fold` in
+its `check.json`, with the first and last line and its words. BPT folds its 23 lines of cable definitions. The fold
+is one band in place of the bands it holds. Paper: "Lines 1–23" (DM Mono 12px, ink-soft), " · How the four cables are
+worked" (Hanken Grotesk 14px, ink), then a button "Show these 23 lines" (Hanken Grotesk 700, 13px, ink, underlined),
+which shows the bands under it and becomes "Hide these 23 lines". Slate: the counts line for the folded lines alone
+("32 add up · 0 it can't follow"). A run with a red line in it is never folded, and nothing folds while a pasted
+pattern is read.
 
 ## While a pasted pattern is read
 
