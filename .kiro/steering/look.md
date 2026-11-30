@@ -228,6 +228,8 @@ Any address the site doesn't have. Same top and foot, and one title band. Paper:
 frogged." as the pattern's title is set, and under it "Ripped back to nothing, the way knitters undo a mistake." in
 ink-soft. Slate: "THE COUNT SAYS", "Nothing to count here" as the headline in chalk, and a quiet button (no fill,
 chalk text, a 1.5px chalk-soft outline) "See a checked pattern" that opens the gallery. The frog sits on its seam.
+The title band fills the window down to the foot, so both cloths and the seam run the full height; on a phone the
+slate under the seam grows.
 
 ## The phone (under 700px wide)
 

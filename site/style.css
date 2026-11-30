@@ -196,6 +196,26 @@ a {
   }
 }
 
+/* The missing page fills the window */
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.missing main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.missing main > .title-band {
+  flex: 1;
+  width: 100%;
+}
+
 /* Top */
 
 .top .paper {
@@ -795,6 +815,10 @@ a {
 
   .row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .missing main > .title-band {
+    grid-template-rows: auto auto 1fr;
   }
 
   .paper {

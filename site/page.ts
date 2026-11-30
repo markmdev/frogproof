@@ -165,7 +165,7 @@ export const missingPage = (siteKey: string): string =>
   `<!doctype html>
 <html lang="en">
 ${head('This page got frogged · Frogproof', '/')}
-<body data-site-key="${escapeHtml(siteKey)}">
+<body class="missing" data-site-key="${escapeHtml(siteKey)}">
 <header>
 ${top('/#count-it')}
 </header>
