@@ -269,8 +269,13 @@ run prints in `npm run score`, never typed in; until that run exists, this part 
 per set: paper, the set's name in Newsreader 24px and what is in it in two or three sentences; slate, the set's number
 large in good (Hanken Grotesk 800, 44px) with "of T found" beside it, T being that set's own number of patterns ("of 15
 found", "of 9 found"); the set of patterns with no known error has nothing to find, so it shows its false reds instead,
-"0 of 5 with a false red", in good while it is 0, in bad above 0. Every number comes from `npm run score`. Then every
-pattern by its title, three columns, each linked to its designer's page, a miss in bad followed by " · missed". A
+"0 of 5 with a false red", in good while it is 0, in bad above 0. Every number comes from `npm run score`. Then every pattern it found by its title, three columns. A pattern with a saved check opens that
+check on Frogproof, where the designer's page is linked; every other title opens its designer's page and ends with
+" ↗" in chalk-soft. Under them, after a 1px slate-2 rule, one line per miss: its title in bad followed by
+" · missed", and under it, in 13px chalk-soft, why it missed, from `npm run score`: "It turned the right row red, but
+the corrected pattern turned red too.", "An earlier row turned red first, before the misprinted one.", "It couldn't
+follow the misprinted row, so that row stayed grey." or "No row turned red: the misprinted rows still add up as
+read." A false red in the set with no known error is listed the same way. A
 last band: "Check it yourself", and `npm run score` in DM Mono.
 
 ## Motion
