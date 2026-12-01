@@ -12,4 +12,13 @@ entry shows large.
 - **The seal:** the SHA-256 of the set's manifest (a list of every file's own SHA-256) is
   `f2c620d0462a321cfd25fd84c551f8f5a06c527a57966a899addc3cbc0d46e09`.
 
-The set itself is added to this repository after its one run, with its manifest, so the seal can be checked.
+## The one run
+
+On 1 December 2026 the set was unsealed and each pattern, as first published and as corrected, was read once into
+the notation. Where each correction sits in those readings was written down without running the counter. Then the
+counter was run on them once: **4 of 15 hits.** Nothing in the counter or the notation was changed for this set,
+before or after.
+
+The readings and the hits are in [`fresh/`](fresh/), scored by `npm run score` like the other sets. The manifest is
+[`fresh/MANIFEST.sha256`](fresh/MANIFEST.sha256); its SHA-256 is the seal above. The manifest lists the patterns' own
+text, which stays with Knitty and is not in this repository.

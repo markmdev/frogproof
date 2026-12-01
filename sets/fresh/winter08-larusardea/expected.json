@@ -1,0 +1,52 @@
+{
+  "title": "Larus & Ardea",
+  "by": "spinnity, Knitty",
+  "source": "https://knitty.com/ISSUEwinter08/PATTlarusardea.php",
+  "correction": "Round 20 changes one size S knit count on each hand from 26 to 25, and left-hand Round 26 changes the opening knit counts and adds a knit segment before the hand chart.",
+  "hits": [
+    {
+      "part": [
+        2,
+        38
+      ],
+      "lines": [
+        22
+      ],
+      "sizes": [
+        1
+      ],
+      "corrected": [
+        23
+      ]
+    },
+    {
+      "part": [
+        47,
+        64
+      ],
+      "lines": [
+        59
+      ],
+      "sizes": [
+        1
+      ],
+      "corrected": [
+        60
+      ]
+    },
+    {
+      "part": [
+        47,
+        64
+      ],
+      "lines": [
+        62
+      ],
+      "sizes": "all",
+      "corrected": [
+        63
+      ]
+    }
+  ],
+  "sizes": 3
+}

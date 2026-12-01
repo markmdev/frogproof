@@ -1,0 +1,22 @@
+{
+  "title": "Halfdome",
+  "by": "Jesse Loesberg, Knitty",
+  "source": "https://knitty.com/ISSUEsummer06/PATThalfdome.html",
+  "correction": "The crown decrease row replaces k2 within the repeat with k1, slip the marker, then k1.",
+  "hits": [
+    {
+      "part": [
+        2,
+        12
+      ],
+      "lines": [
+        6
+      ],
+      "sizes": "all",
+      "corrected": [
+        6
+      ]
+    }
+  ],
+  "sizes": 3
+}

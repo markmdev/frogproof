@@ -1,0 +1,24 @@
+{
+  "title": "Mr. Greenjeans",
+  "by": "Amy Swenson, Knitty",
+  "source": "https://knitty.com/ISSUEfall07/PATTgreenjeans.html",
+  "correction": "The yoke setup row changes both edge knit counts from two stitches to three for size 3X.",
+  "hits": [
+    {
+      "part": [
+        17,
+        30
+      ],
+      "lines": [
+        19
+      ],
+      "sizes": [
+        7
+      ],
+      "corrected": [
+        22
+      ]
+    }
+  ],
+  "sizes": 7
+}

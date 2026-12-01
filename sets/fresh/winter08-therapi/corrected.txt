@@ -1,0 +1,84 @@
+Sizes: 7
+Stitch pattern over a multiple of 6 + 3 stitches
+Row 1: (k3, p1, sl1, p1) to last 3 sts, k3
+Row 2: (p3, k3) to last 3 sts, p3
+Row 3: repeat row 1
+Row 4: repeat row 2
+Row 5: repeat row 1
+Row 6: k to end
+Row 7: p4, sl1, (p5, sl1) to last 4 sts, p4
+Row 8: repeat row 2
+Work even: Repeat Rows 1-8 for Yoke Pattern.
+Stitch pattern over a multiple of 6 + 3 stitches
+Row 1: (k3, p3) to last 3 sts, k3
+Row 2: (p3, k3) to last 3 sts, p3
+Rows 3-4: repeat rows 1-2
+Row 5: repeat row 2
+Row 6: repeat row 1
+Rows 7-8: repeat rows 5-6
+Work even: Repeat Rows 1-8 for Body Pattern.
+Stitch pattern over a multiple of 6 stitches
+Rounds 1-4: (k3, p3) to end
+Rounds 5-8: (p3, k3) to end
+Work even: Repeat Rounds 1-8 for Sleeve Pattern.
+Note: Sleeve pattern is the same as …
+Note: Stockinette Stitch: K all RS rows, …
+Note: DIRECTIONS
+Cast on 71 (77, 77, 77, 107, 107, 107) stitches
+Next row: p1, p15 (15, 15, 15, 21, 21, 21), p39 (45, 45, 45, 63, 63, 63), p15 (15, 15, 15, 21, 21, 21), p1
+Note: Yoke is worked in Yoke Pattern. …
+Next row: kfb, (m1, k to marker, m1) x3, kfb (79 (85, 85, 85, 115, 115, 115) sts)
+Note: In the directions that follow, increases …
+Sizes 1-4 only: Work even: Work 1 row in pattern.
+Sizes 1-4 only: Next row: (k to marker, m1, m1) x4, k to end
+Sizes 1-4 only: Repeat the last 2 lines 21 (23, 28, 31, -, -, -) more times (255 (277, 317, 341, -, -, -) sts)
+Sizes 5-7 only: Work even: Work 1 row in pattern.
+Sizes 5-7 only: Next row: kfb, (k to marker, m1, m1) x4, k to last st, kfb
+Sizes 5-7 only: Work even: Work 1 row in pattern.
+Sizes 5-7 only: Next row: (k to marker, m1, m1) x4, k to end
+Sizes 5-7 only: Repeat the last 4 lines 15 more times (403 sts)
+Note: Each front has 24[26, 31, 34, …
+Note: Divide Sleeves From Body: Remove markers …
+Next row: k to marker, hold61 (65, 75, 81, 87, 87, 87), co0 (0, 0, 4, 0, 10, 20), k to marker, hold61 (65, 75, 81, 87, 87, 87), co0 (0, 0, 4, 0, 10, 20), k to end (133 (147, 167, 187, 229, 249, 269) sts)
+Note: LOWER BODY
+Next row: (m1) x2 (0, 4, 2, 2, 0, 4), k to end (135 (147, 171, 189, 231, 249, 273) sts)
+Work even: Work in Body Pattern until work …
+Note: BO all sts.
+Note: SLEEVES
+Note: When picking up sts at underarm, …
+Start with 1 (1, 1, 3, 1, 6, 11) + 61 (65, 75, 81, 87, 87, 87) + 1 (1, 1, 3, 1, 6, 11) stitches (63 (67, 77, 87, 89, 99, 109) sts)
+Sizes 1, 3-6 only: Next round: (m1) x3 (-, 1, 3, 1, 3, -), k to end (66 (-, 78, 90, 90, 102, -) sts)
+Sizes 2 and 7 only: Next round: dec, k to end (- (66, -, -, -, -, 108) sts)
+Work even: Work in Sleeve Pattern until sleeve …
+Note: BO all sts.
+Note: Work other sleeve in the same …
+Note: COLLAR (Make 2)
+Note: Collar is reversible. Even-numbered rows are …
+Cast on 60 (60, 60, 70, 70, 70, 70) stitches
+Rows 1-6: k to end
+Row 7: k to end
+Row 8: p to end
+Row 9: (k2tog, yo) to last 2 sts, k2tog
+Row 10: p to end
+Row 11: k to end
+Rows 12-16: k to end
+Rows 17-21: p to end
+Rows 22-26: k to end
+Rows 27-31: p to end
+Row 32: k to end
+Row 33: p to end
+Row 34: (k2tog, yo) to last 3 sts, k3tog
+Row 35: p to end
+Row 36: k to end
+Rows 37-41: p to end
+Rows 42-46: k to end
+Rows 47-51: p to end
+Rows 52-56: k to end
+Row 57: k to end
+Row 58: p to end
+Row 59: (k2tog, yo) to last 2 sts, k2tog
+Row 60: p to end
+Row 61: k to end
+Work even: Repeat Rows 12-61 for front band …
+Note: BO all sts.
+Note: Make another panel in the same …

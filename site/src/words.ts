@@ -178,6 +178,11 @@ export const resultSets = {
     words:
       "Nine garments from Knitty's issues of 2003 and 2004, chosen by a rule written before any was read: every pattern of those issues whose correction changes a count in the written directions.",
   },
+  fresh: {
+    name: 'A fresh set, counted once',
+    words:
+      "Fifteen garments in several sizes from Knitty's issues of 2005 to 2009, chosen by the same rule and sealed on 18 November under the seal f2c620d0…, before the counter was built. Nobody who worked on the counter read them. They were counted once, on 1 December, and this is that count.",
+  },
   clean: {
     name: 'Patterns with no known error',
     words: 'Five patterns that thousands of people have knitted. Any red line here is a false alarm.',

@@ -1,0 +1,48 @@
+{
+  "title": "Bristow",
+  "by": "Melanie Gibbons, Knitty",
+  "source": "https://knitty.com/ISSUEwinter05/PATTbristow.html",
+  "correction": "The back body, back armhole and sleeve-cap decrease rows each change their final k1 to k2.",
+  "hits": [
+    {
+      "part": [
+        6,
+        43
+      ],
+      "lines": [
+        10
+      ],
+      "sizes": "all",
+      "corrected": [
+        10
+      ]
+    },
+    {
+      "part": [
+        6,
+        43
+      ],
+      "lines": [
+        21
+      ],
+      "sizes": "all",
+      "corrected": [
+        21
+      ]
+    },
+    {
+      "part": [
+        99,
+        121
+      ],
+      "lines": [
+        112
+      ],
+      "sizes": "all",
+      "corrected": [
+        131
+      ]
+    }
+  ],
+  "sizes": 5
+}
