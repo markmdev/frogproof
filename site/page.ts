@@ -51,7 +51,7 @@ const row = (className: string, paper: string, slate: string, seam = ''): string
 const top = (href = '#count-it'): string =>
   row(
     'top',
-    `<a class="brand" href="/">${escapeHtml(topWords.brand)}</a><span class="tagline">${escapeHtml(topWords.tagline)}</span>
+    `<div class="top-line"><a class="brand" href="/">${escapeHtml(topWords.brand)}</a><span class="tagline">${escapeHtml(topWords.tagline)}</span></div>
 <div class="top-why">${escapeHtml(topWords.why)}</div>
 <div class="top-frog"><span class="top-frog-label">Frog:</span> ${escapeHtml(topWords.frog.replace('Frog: ', ''))}</div>`,
     `<a class="button" id="top-button" href="${href}">${escapeHtml(topWords.button)}</a>`,

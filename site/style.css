@@ -227,10 +227,13 @@ a {
   padding-bottom: 16px;
 }
 
-.top .paper > :first-child {
+.top-line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 14px;
+  min-height: 46px;
+  align-content: center;
+  flex-wrap: wrap;
 }
 
 .top-why {
@@ -817,8 +820,31 @@ a {
   outline-offset: 2px;
 }
 
+#box-state {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+}
+
 #count-button {
-  width: 100%;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+#box-state .box-keeps {
+  grid-row: 1;
+  grid-column: 2;
+  margin-top: 0;
+}
+
+#box-state .box-state {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.box-state:has(.box-problem) {
+  border-left: 3px solid var(--bad);
 }
 
 .box-state {
@@ -837,9 +863,6 @@ a {
   color: var(--chalk-soft);
 }
 
-.box-problem {
-  border-left: 3px solid var(--bad);
-}
 
 .box-bold {
   font-weight: 700;
@@ -882,10 +905,12 @@ a {
 }
 
 .own-question {
+  margin-bottom: 20px;
   font: 500 30px/1.1 var(--serif);
 }
 
 .own-answer {
+  margin-bottom: 20px;
   font: 800 30px/1.1 var(--sans);
   letter-spacing: -1px;
 }
@@ -1108,7 +1133,10 @@ a {
   }
 
   .top {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     padding: 16px;
     background: var(--paper);
   }
@@ -1120,15 +1148,28 @@ a {
     background: none;
   }
 
-  .top .paper > :first-child {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 14px;
+  .top .paper,
+  .top-line {
+    display: contents;
+  }
+
+  .top .slate {
+    order: 1;
+  }
+
+  .tagline,
+  .top-why,
+  .top-frog {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .tagline {
+    margin-top: 12px;
   }
 
   .top-why {
-    margin-top: 12px;
+    margin-top: 8px;
     max-width: none;
   }
 
@@ -1136,7 +1177,7 @@ a {
     display: none;
   }
 
-  .button {
+  .top .button {
     height: 40px;
     background: var(--ink);
     color: var(--paper);
@@ -1153,11 +1194,16 @@ a {
     color: var(--chalk);
   }
 
+  #box-state {
+    display: block;
+  }
+
   #count-button {
+    width: 100%;
     height: 50px;
   }
 
-  .box-keeps {
+  #box-state .box-keeps {
     margin-top: 10px;
   }
 

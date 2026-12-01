@@ -77,6 +77,7 @@ if (pasteBoxElem && boxStateElem) {
     updateBoxState(null);
     textarea.focus();
     document.getElementById('count-button')?.focus();
+    textarea.scrollTop = 0;
   });
 
   const updateCountLine = () => {
