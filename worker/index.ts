@@ -1,7 +1,7 @@
 import { readLines } from '../src/reader/read.ts';
 import { d1Db } from './db.ts';
 import { gate } from './gate.ts';
-import { book, setAsideRow, stateNow } from './ledger.ts';
+import { book, capInForce, setAsideRow, stateNow } from './ledger.ts';
 import { readResponse } from './stream.ts';
 import { verify } from './turnstile.ts';
 
@@ -24,21 +24,21 @@ async function missingPage(request: Request, env: Env): Promise<Response> {
 }
 
 async function state(env: Env): Promise<Response> {
-  const totalLimit = Number(new Date(env.EARLY_UNTIL) > new Date() ? env.EARLY_LIMIT : env.TOTAL_LIMIT);
+  const totalLimit = capInForce(env, Date.now());
   return json(await stateNow(d1Db(env.LEDGER), Date.now(), totalLimit));
 }
 
 async function read(request: Request, env: Env): Promise<Response> {
   const db = d1Db(env.LEDGER);
   const ip = request.headers.get('CF-Connecting-IP');
+  const now = Date.now();
+  const totalLimit = capInForce(env, now);
   const passed = await gate(await request.text(), ip, {
     verify: (token, from) => verify(token, from, env.TURNSTILE_SECRET, (input, init) => fetch(input, init)),
     setAsideRow: (cost, now, totalLimit) => setAsideRow(db, cost, now, totalLimit),
     stateNow: (now, totalLimit) => stateNow(db, now, totalLimit),
-    now: Date.now(),
-    totalLimit: env.TOTAL_LIMIT,
-    earlyLimit: env.EARLY_LIMIT,
-    earlyUntil: env.EARLY_UNTIL,
+    now,
+    totalLimit,
   });
   if (!('id' in passed)) return json(passed);
   return readResponse(passed.pattern, passed.id, {

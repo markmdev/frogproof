@@ -225,8 +225,8 @@ states the decision it follows.
   - [x] 4.8 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. The paste box
-  - [ ] 5.1 Write `site/src/paste-box.ts` and its words in `site/src/words.ts`
+- [x] 5. The paste box
+  - [x] 5.1 Write `site/src/paste-box.ts` and its words in `site/src/words.ts`
     - The design's `BoxState`, `boxState` and `endState`; each state's button and words exactly as look.md's
       paste-box table writes them
     - On load `GET /api/state`: `open` as empty or ready, `day` with HH:MM from `opens` in the visitor's own time,
@@ -241,7 +241,7 @@ states the decision it follows.
   - [ ]* 5.2 Write the property test for the ending in `test/paste-box.property.test.ts`
     - **Property 8: The ending decides the box**
     - **Validates: Requirements 4.7, 4.10, 4.11, 4.12**
-  - [ ] 5.3 Write `site/src/read-stream.ts`
+  - [x] 5.3 Write `site/src/read-stream.ts`
     - `splitItems` for newline-delimited JSON across chunk borders; `POST /api/read` with `{ pattern, token }`
     - Answers that are not a stream: `refused: 'turnstile'` is the robot state, `refused: 'length'` the over-30,000
       state, a state is its Box_State, anything else or a broken connection is can't-be-reached; the saved check stays
@@ -259,12 +259,12 @@ states the decision it follows.
   - [ ]* 5.4 Write the property test for the stream's round trip in `test/read-stream.property.test.ts`
     - **Property 7: The Read_Stream survives any chunking**
     - **Validates: Requirements 4.9, 5.10**
-  - [ ] 5.5 Wire the paste box into `site/src/main.ts` and `site/page.ts`
+  - [x] 5.5 Wire the paste box into `site/src/main.ts` and `site/page.ts`
     - The paste box in the "Your own pattern" band; Turnstile's script
       `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`, the only outside address; the
       Site_Key from `data-site-key`; the top button scrolls to the paste box
     - _Requirements: 4.5, 9.6, 10.2, 10.3_
-  - [ ] 5.6 Checkpoint: `npm test` passes
+  - [x] 5.6 Checkpoint: `npm test` passes
     - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 6. The results page, the head and the missing page

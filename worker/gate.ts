@@ -10,9 +10,7 @@ export type GateDeps = {
   setAsideRow: (cost: number, now: number, totalLimit: number) => Promise<number | null>;
   stateNow: (now: number, totalLimit: number) => Promise<State>;
   now: number;
-  totalLimit: string;
-  earlyLimit: string;
-  earlyUntil: string;
+  totalLimit: number;
 };
 
 type Fields = { pattern?: unknown; token?: unknown };
@@ -36,8 +34,7 @@ export const gate = async (body: string, ip: string | null, deps: GateDeps): Pro
   const { pattern, token } = fieldsOf(body);
   if (!fitsLength(pattern)) return { refused: 'length' };
   if (typeof token !== 'string' || token === '' || !(await deps.verify(token, ip))) return { refused: 'turnstile' };
-  const totalLimit = Number(new Date(deps.earlyUntil) > new Date() ? deps.earlyLimit : deps.totalLimit);
-  const id = await deps.setAsideRow(setAside(pattern), deps.now, totalLimit);
-  if (id === null) return refusedState(await deps.stateNow(deps.now, totalLimit), deps.now);
+  const id = await deps.setAsideRow(setAside(pattern), deps.now, deps.totalLimit);
+  if (id === null) return refusedState(await deps.stateNow(deps.now, deps.totalLimit), deps.now);
   return { id, pattern };
 };

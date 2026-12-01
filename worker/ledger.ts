@@ -15,6 +15,9 @@ export const realCost = ({ input, output }: { input: number; output: number }): 
 
 export const ROOM = setAside('');
 
+export const capInForce = (vars: { TOTAL_LIMIT: string; EARLY_LIMIT: string; EARLY_UNTIL: string }, now: number): number =>
+  new Date(vars.EARLY_UNTIL) > new Date(now) ? Number(vars.EARLY_LIMIT) : Number(vars.TOTAL_LIMIT);
+
 export const SET_ASIDE_SQL = `INSERT INTO ledger (day, started, cost, no_credit)
 SELECT ?1, ?2, ?3, 0
 WHERE COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) + ?3 <= ?4
