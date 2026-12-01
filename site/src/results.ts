@@ -1,11 +1,11 @@
-import type { Miss } from '../../src/score/score.ts';
+import type { CorrectedSet, Miss } from '../../src/score/score.ts';
 import { missWords, resultSets, resultsWords } from './words.ts';
 
 export type ResultPattern = { title: string; source: string; check?: string } & (
   | { hit: boolean; miss?: Miss }
   | { red: boolean }
 );
-export type ResultSet = { set: 'small' | 'garments' | 'clean'; patterns: ResultPattern[] };
+export type ResultSet = { set: CorrectedSet | 'clean'; patterns: ResultPattern[] };
 export type ResultsData = { sets: ResultSet[] };
 
 export type PatternView = { title: string; href: string; away: boolean; note: string; why: string; bad: boolean };

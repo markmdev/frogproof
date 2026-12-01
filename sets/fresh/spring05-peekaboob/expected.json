@@ -1,0 +1,35 @@
+{
+  "title": "Peek-a-Boob",
+  "by": "Josie Mercier, Knitty",
+  "source": "https://knitty.com/ISSUEspring05/PATTpeekaboob.html",
+  "correction": "The left inner cup reverses the placement of its increases and decreases in the two sections and adds a right-side shaping row before joining them.",
+  "hits": [
+    {
+      "part": [
+        60,
+        72
+      ],
+      "lines": [
+        66
+      ],
+      "sizes": "all",
+      "corrected": [
+        71
+      ]
+    },
+    {
+      "part": [
+        60,
+        72
+      ],
+      "lines": [
+        69
+      ],
+      "sizes": "all",
+      "corrected": [
+        74
+      ]
+    }
+  ],
+  "sizes": 5
+}

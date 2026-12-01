@@ -1,0 +1,141 @@
+Sizes: 5
+Stitch pattern over a multiple of 2 stitches
+Row 1: (k1, p1) to end
+Row 2: (p1, k1) to end
+Work even: Repeat these 2 rows for Seed …
+Note: Back
+Cast on 86 (96, 106, 114, 124) stitches
+Work even: Work 7 rows in Seed Stitch, …
+Work even: Using larger needles, work in stockinette …
+Next row: k2, ssk, k to last 4 sts, k2tog, k2
+Work even: Work 3 rows in stockinette st.
+Repeat the last 2 lines 4 more times (76 (86, 96, 104, 114) sts)
+Work even: Work 12 more rows in stockinette …
+Next row: k2, m1, k to last 2 sts, m1, k2
+Work even: Work 5 rows in stockinette st.
+Repeat the last 2 lines 4 more times (86 (96, 106, 114, 124) sts)
+Work even: Cont in stockinette st until work …
+Note: Shape Armholes:
+Next row x2: bo6 (7, 7, 8, 9), k to end
+Next row x2: bo2, k to end (70 (78, 88, 94, 102) sts)
+Next row: k2, ssk, k to last 4 sts, k2tog, k2
+Next row: p to end
+Repeat the last 2 lines 4 (4, 5, 5, 6) more times (60 (68, 76, 82, 88) sts)
+Work even: Cont in stockinette st until work …
+Unclear: Next Row [RS]: K 18[22, 24, …
+Start with unknown stitches
+Next row: p to end
+Next row: k1, ssk, k to end
+Repeat the last 2 lines 2 more times (15 (19, 21, 22, 24) sts)
+Next row: bo5 (7, 7, 8, 8), p to end
+Next row: k to end
+Next row: bo5 (6, 7, 7, 8), p to end
+Next row: k to end
+Bind off the remaining 5 (6, 7, 7, 8) stitches
+Start with unknown stitches
+Next row: k to last 3 sts, k2tog, k1
+Next row: p to end
+Repeat the last 2 lines 2 more times (15 (19, 21, 22, 24) sts)
+Next row: bo5 (7, 7, 8, 8), k to end
+Next row: p to end
+Next row: bo5 (6, 7, 7, 8), p to end
+Next row: p to end
+Bind off the remaining 5 (6, 7, 7, 8) stitches
+Note: Left Front
+Cast on 48 (54, 58, 62, 68) stitches
+Work even: Work 7 rows of Seed Stitch, …
+Next row: p4, p7, k1, p6, k1, p7, p22 (28, 32, 36, 42)
+Chart: Next Row [RS]: K to marker, …
+Chart: Cont in patt as set, working …
+Next row: k2, ssk, k to end
+Work even: Work 3 rows in patt.
+Repeat the last 2 lines 4 more times (43 (49, 53, 57, 63) sts)
+Work even: Work 12 more rows in patt: …
+Next row: k2, m1, k to end
+Work even: Work 5 rows in patt.
+Repeat the last 2 lines 4 more times (48 (54, 58, 62, 68) sts)
+Work even: Cont in patt until work measures …
+Note: Shape Armhole:
+Next row: bo6 (7, 7, 8, 9), k to end
+Work even: Work 1 row in patt.
+Next row: bo2, k to end (40 (45, 49, 52, 57) sts)
+Work even: Work 1 row in patt.
+Next row: k2, ssk, k to end
+Work even: Work 1 row in patt.
+Repeat the last 2 lines 4 (4, 5, 5, 6) more times (35 (40, 43, 46, 50) sts)
+Work even: Cont in patt until work measures …
+Note: Read ahead. Neckline shaping and shoulder …
+Note: Shape Neckline:
+Unclear: Next Row [WS]: BO 8[9, 8, …
+Unclear: Work 1 row in patt.
+Unclear: Next Row [WS]: BO 4 sts, …
+Unclear: Next Row [RS]: Work in patt …
+Unclear: Work 1 row in patt.
+Unclear: Repeat these 2 rows 7[7, 9, …
+Unclear: AT THE SAME TIME: When work …
+Unclear: Next Row [RS]: BO 5[7, 7, …
+Unclear: Work 1 row in patt.
+Unclear: Next Row [RS]: BO 5[6, 7, …
+Unclear: Work 1 row in patt.
+Bind off the remaining 5 (6, 7, 7, 8) stitches
+Note: Right Front
+Cast on 48 (54, 58, 62, 68) stitches
+Work even: Work 7 rows of Seed Stitch, …
+Next row: p22 (28, 32, 36, 42), p7, k1, p6, k1, p7, p4
+Chart: Next Row [RS]: K to marker, …
+Chart: Cont in patt as set, working …
+Next row: k to last 4 sts, k2tog, k1
+Work even: Work 3 rows in patt.
+Repeat the last 2 lines 4 more times (43 (49, 53, 57, 63) sts)
+Work even: Work 12 more rows in patt: …
+Next row: k to last 2 sts, m1, k2
+Work even: Work 5 rows in patt.
+Repeat the last 2 lines 4 more times (48 (54, 58, 62, 68) sts)
+Work even: Cont in patt until work measures …
+Note: Shape Armhole:
+Next row: bo6 (7, 7, 8, 9), k to end
+Work even: Work 1 row in patt.
+Next row: bo2, k to end (40 (45, 49, 52, 57) sts)
+Next row: k to last 4 sts, k2tog, k1
+Work even: Work 1 row in patt.
+Repeat the last 2 lines 4 (4, 5, 5, 6) more times (35 (40, 43, 46, 50) sts)
+Work even: Cont in patt until work measures …
+Note: Read ahead. Neckline shaping and shoulder …
+Note: Shape Neckline:
+Unclear: Next Row [RS]: BO 8[9, 8, …
+Unclear: Work 1 row in patt.
+Unclear: Next Row [RS]: BO 4 sts, …
+Unclear: Work 1 row in patt.
+Unclear: Next Row [RS]: K1, ssk, work …
+Unclear: Work 1 row in patt.
+Unclear: Repeat these 2 rows 7[7, 9, …
+Unclear: AT THE SAME TIME: When work …
+Unclear: Next Row [WS]: BO 5[7, 7, …
+Unclear: Work 1 row in patt.
+Unclear: Next Row [WS]: BO 5[6, 7, …
+Unclear: Work 1 row in patt.
+Bind off the remaining 5 (6, 7, 7, 8) stitches
+Note: Left Sleeve
+Cast on 46 (52, 52, 58, 60) stitches
+Work even: Work 7 rows of Seed Stitch, …
+Next row: p12 (15, 15, 18, 19), p7, k1, p6, k1, p7, p12 (15, 15, 18, 19)
+Chart: Next Row [RS]: K to marker, …
+Chart: Work 5 rows in patt as …
+Next row: k2, m1, k to last 2 sts, m1, k2
+Work even: Work 5 rows in patt as …
+Repeat the last 2 lines 16 (17, 19, 19, 20) more times (80 (88, 92, 98, 102) sts)
+Work even: Cont in patt until work measures …
+Note: Shape Sleeve Cap:
+Next row x2: bo6 (7, 7, 8, 9), k to end
+Next row x2: bo2, k to end (64 (70, 74, 78, 80) sts)
+Next row: k2, ssk, k to last 4 sts, k2tog, k2
+Work even: Work 1 row in patt.
+Repeat the last 2 lines 12 (15, 14, 16, 19) more times (38 (38, 42, 42, 40) sts)
+Sizes 1-4 only: Next row: k1, ssk, k to last 3 sts, k2tog, k1
+Sizes 1-4 only: Next row: p1, p2tog, p to last 3 sts, p2tog, p1
+Sizes 1-4 only: Repeat the last 2 lines 1 (0, 1, 1, -) more times (30 (34, 34, 34, -) sts)
+Note: All Sizes:
+Next row x2: bo2, k to end
+Next row x2: bo4, k to end
+Bind off the remaining 18 (22, 24, 24, 28) stitches
+Note: Work Right Sleeve in the same …

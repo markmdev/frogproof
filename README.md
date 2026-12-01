@@ -30,7 +30,7 @@ Kiro wrote the code under `src/`, `worker/`, `site/` and `test/`, through its co
 
 **The first commit holds no code.** [`cfd61bd`](https://github.com/markmdev/frogproof/commit/cfd61bd) is the notation, the steering and the frozen test sets. The test sets came first, so the counter was never tuned on patterns it would be scored on.
 
-**Done by hand.** The notation in `docs/notation.md`, the steering, the test sets and the four saved checks' data in `site/checks/`. In the last days before the deadline, our designer also changed some code directly: the page's styles and words (the layout of the top of each page and of the paste box among them), one band across an instruction that spans two lines, the reason shown under each miss on the results page (`missOf` in `src/score/score.ts`), and links from the results page to the saved checks. Each is its own commit marked with the designer's name.
+**Done by hand.** The notation in `docs/notation.md`, the steering, the test sets and the four saved checks' data in `site/checks/`. In the last days before the deadline, our designer also changed some code directly: the page's styles and words (the layout of the top of each page and of the paste box among them), one band across an instruction that spans two lines, the reason shown under each miss on the results page (`missOf` in `src/score/score.ts`), and links from the results page to the saved checks. Each is its own commit marked with the designer's name. After the fresh set's one run, adding `sets/fresh/` and wiring `'fresh'` into `src/score/score.ts` and the results page was also done by hand.
 
 ## Run it
 
@@ -46,9 +46,10 @@ npm ci && npm test && npm run score
 |---|---|
 | 15 small patterns, each with a correction its designer published | 12 found |
 | 9 garments in several sizes from Knitty, 2003 and 2004 | 5 found |
+| 15 fresh multi-size garments from Knitty (2005–2009), sealed 18 Nov, run once 1 Dec | 4 found |
 | 5 patterns with no known error | 0 with a false red |
 
-A sealed fresh set of 15 more patterns, collected by a rule written before the counter existed, is run once before the entry closes.
+The fresh set was collected by a rule written before the counter existed, sealed, and run once, on 1 December; [`sets/FRESH.md`](sets/FRESH.md) has the seal. Of its 11 misses, 3 stayed grey because the counter couldn't follow the misprinted row, 2 turned an earlier row red first, 1 stayed red after the correction too, and in 5 nothing turned red.
 
 ## The patterns are their designers'
 

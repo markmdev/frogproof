@@ -42,16 +42,18 @@ test('setView: a clean set is good while no pattern has a red, bad above, with "
   assert.deepEqual(some.patterns.map((p) => p.note), [' · false red', '']);
 });
 
-test('resultsData: the sets in the order small, garments, clean, each pattern with its title and source', () => {
+test('resultsData: the sets in the order small, garments, fresh, clean, each pattern with its title and source', () => {
   const scores: PatternScore[] = [
     { set: 'clean', name: 'x', title: 'X', source: 'https://example.com/x', red: false },
     { set: 'garments', name: 'g', title: 'G', source: 'https://example.com/g', hit: false },
+    { set: 'fresh', name: 'f', title: 'F', source: 'https://example.com/f', hit: true },
     { set: 'small', name: 's', title: 'S', source: 'https://example.com/s', hit: true },
   ];
   assert.deepEqual(resultsData(scores), {
     sets: [
       { set: 'small', patterns: [{ title: 'S', source: 'https://example.com/s', hit: true }] },
       { set: 'garments', patterns: [{ title: 'G', source: 'https://example.com/g', hit: false }] },
+      { set: 'fresh', patterns: [{ title: 'F', source: 'https://example.com/f', hit: true }] },
       { set: 'clean', patterns: [{ title: 'X', source: 'https://example.com/x', red: false }] },
     ],
   });

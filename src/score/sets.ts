@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check } from '../counter/check.ts';
 import { hasRed, isHit, missOf, parseExpected } from './score.ts';
-import type { Expected, PatternScore } from './score.ts';
+import type { CorrectedSet, Expected, PatternScore } from './score.ts';
 
 const problem = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -36,7 +36,7 @@ function folders(path: string): string[] {
   }
 }
 
-const corrected = (root: string, set: 'small' | 'garments'): PatternScore[] =>
+const corrected = (root: string, set: CorrectedSet): PatternScore[] =>
   folders(join(root, set)).map((name) => {
     const at = join(root, set, name);
     const expected = readExpected(join(at, 'expected.json'));
@@ -58,5 +58,6 @@ const clean = (root: string): PatternScore[] =>
 export const scoreSets = (root: string): PatternScore[] => [
   ...corrected(root, 'small'),
   ...corrected(root, 'garments'),
+  ...corrected(root, 'fresh'),
   ...clean(root),
 ];

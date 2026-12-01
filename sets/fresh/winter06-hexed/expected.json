@@ -1,0 +1,24 @@
+{
+  "title": "Hexed",
+  "by": "Woolly Wormhead, Knitty",
+  "source": "https://knitty.com/ISSUEwinter06/PATThexed.html",
+  "correction": "The hexagon setup changes the size XS allocation from 18 to 16 stitches per needle.",
+  "hits": [
+    {
+      "part": [
+        2,
+        16
+      ],
+      "lines": [
+        4
+      ],
+      "sizes": [
+        1
+      ],
+      "corrected": [
+        4
+      ]
+    }
+  ],
+  "sizes": 4
+}
