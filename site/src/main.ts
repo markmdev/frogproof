@@ -8,6 +8,7 @@ import { boxState, endState, type BoxState } from './paste-box.ts';
 import { readStream, type StreamItem } from './read-stream.ts';
 import { bandLines } from './bands.ts';
 import { pastedTitle, topWords, ownBandWords, boxStateWords, tryHat, pasteBoxPlaceholder } from './words.ts';
+import { pastedSizeNames } from './size-names.ts';
 import testHat from '../test-hat.txt';
 
 declare global {
@@ -314,7 +315,7 @@ if (pasteBoxElem && boxStateElem) {
             const view = {
               title: pastedTitle,
               under: { kind: 'pasted' as const, lines: lines.length, sizes: result.sizes },
-              sizeNames: sizeNames([], result.sizes),
+              sizeNames: sizeNames(pastedSizeNames(lines, result.sizes), result.sizes),
               words: lines,
               checked,
               result,
@@ -338,7 +339,7 @@ if (pasteBoxElem && boxStateElem) {
             const view = {
               title: pastedTitle,
               under: { kind: 'pasted' as const, lines: lines.length, sizes: result.sizes },
-              sizeNames: sizeNames([], result.sizes),
+              sizeNames: sizeNames(pastedSizeNames(lines, result.sizes), result.sizes),
               words: lines,
               checked,
               result,
