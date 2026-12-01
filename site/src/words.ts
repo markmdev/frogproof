@@ -51,6 +51,9 @@ export const footWords = {
   paper: 'Only the lines a check needs are shown. Each pattern belongs to its designer.',
   slate: 'A model reads each line and changes no number. Plain code counts every size.',
   results: 'How well it counts',
+  kiroween: 'Built with Kiro for Kiroween 2026',
+  source: 'Source on GitHub',
+  sourceHref: 'https://github.com/markmdev/frogproof#how-kiro-built-it',
 };
 
 export function checkedUnder(by: string, found: string): string {

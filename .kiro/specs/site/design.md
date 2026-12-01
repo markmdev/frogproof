@@ -533,7 +533,6 @@ Constants and arithmetic in `worker/ledger.ts`, exported so the tests use the sa
 
 ```ts
 export const DAY_LIMIT = 5_000_000;
-export const TOTAL_LIMIT = 60_000_000;
 export const NO_CREDIT_MS = 600_000;
 const bytes = (text: string): number => new TextEncoder().encode(text).length;
 export const setAside = (pattern: string): number =>
@@ -541,6 +540,9 @@ export const setAside = (pattern: string): number =>
 export const realCost = ({ input, output }: Usage): number => Math.ceil(input * 4 + output * 20);
 export const ROOM = setAside('');
 ```
+
+- The cap in force (the total limit) comes from wrangler.jsonc vars: EARLY_LIMIT before EARLY_UNTIL and TOTAL_LIMIT from then on. 
+  The Env interface gains the three vars; index.ts reads them once per request and passes the cap to setAsideRow and stateNow.
 
 - `setAside` counts UTF-8 bytes, so "ñ" counts 2 and "🧶" 4, while the 30,000 cap counts `pattern.length`, where "🧶"
   is 2 (Requirement 5.6, 11.3).
@@ -555,12 +557,12 @@ export const ROOM = setAside('');
 INSERT INTO ledger (day, started, cost, no_credit)
 SELECT ?1, ?2, ?3, 0
 WHERE COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) + ?3 <= ?4
-  AND COALESCE((SELECT SUM(cost) FROM ledger), 0) + ?3 <= ?5
+  AND COALESCE((SELECT SUM(cost) FROM ledger), 0) + ?3 <= ?6
   AND NOT EXISTS (
     SELECT 1 FROM (SELECT no_credit, booked FROM ledger ORDER BY id DESC LIMIT 1)
-    WHERE no_credit = 1 AND booked > ?2 - ?6)
+    WHERE no_credit = 1 AND booked > ?2 - ?5)
 RETURNING id;
--- ?1 day, ?2 now, ?3 set-aside, ?4 DAY_LIMIT, ?5 TOTAL_LIMIT, ?6 NO_CREDIT_MS
+-- ?1 day, ?2 now, ?3 set-aside, ?4 DAY_LIMIT, ?5 NO_CREDIT_MS, ?6 totalLimit (the cap in force)
 ```
 
 - A returned id is a Set_Aside accepted; no row is refused.
@@ -580,11 +582,11 @@ RETURNING id;
 SELECT
   COALESCE((SELECT SUM(cost) FROM ledger WHERE day = ?1), 0) AS today,
   COALESCE((SELECT SUM(cost) FROM ledger), 0) AS total,
-  (SELECT no_credit = 1 AND booked > ?2 - ?3 FROM ledger ORDER BY id DESC LIMIT 1) AS no_credit_pause;
--- ?1 day, ?2 now, ?3 NO_CREDIT_MS
+  (SELECT no_credit = 1 AND booked > ?2 - ?4 FROM ledger ORDER BY id DESC LIMIT 1) AS no_credit_pause;
+-- ?1 day, ?2 now, ?3 totalLimit (the cap in force), ?4 NO_CREDIT_MS
 ```
 
-`stateOf({ today, total, noCreditPause }, now)` is pure: `paused` when `total + ROOM > TOTAL_LIMIT` or
+`stateOf({ today, total, noCreditPause }, now, totalLimit)` is pure: `paused` when `total + ROOM > totalLimit` or
 `noCreditPause`; `day` when `today + ROOM > DAY_LIMIT`; else `open`.
 
 `LEDGER_SQL` for `npm run ledger`: `SELECT COALESCE(SUM(CASE WHEN day = date('now') THEN cost END), 0) AS today,

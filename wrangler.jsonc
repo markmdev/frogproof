@@ -4,6 +4,11 @@
   "compatibility_date": "2026-11-26",
   "routes": [{ "pattern": "frogproof.dev", "custom_domain": true }],
   "workers_dev": true,
+  "vars": {
+    "TOTAL_LIMIT": "15000000",
+    "EARLY_LIMIT": "5000000",
+    "EARLY_UNTIL": "2026-12-16T00:00:00Z"
+  },
   "assets": {
     "directory": "./dist/",
     "binding": "ASSETS",

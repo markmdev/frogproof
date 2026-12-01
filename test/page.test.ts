@@ -42,7 +42,8 @@ test('pattern page for bpt: bpt unlinked, mossbank linked to the home page, the 
   assert.ok(html.includes('<h2 class="own-question">Does yours add up?</h2>'));
   assert.ok(html.includes('<h2 class="own-answer">Count it.</h2>'));
   assert.ok(html.includes('id="count-it"'));
-  assert.ok(!/(src|href)="https?:/.test(html));
+  assert.ok(!/ src="https?:/.test(html), 'no external src attributes');
+  assert.ok(html.includes('href="https://github.com/markmdev/frogproof#how-kiro-built-it"'), 'GitHub link in footer');
 });
 
 test('every dynamic string is escaped', () => {

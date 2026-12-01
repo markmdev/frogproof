@@ -80,7 +80,8 @@ const foot = (): string =>
   row(
     'foot',
     `<p>${escapeHtml(footWords.paper)}</p>`,
-    `<p>${escapeHtml(footWords.slate)} <a class="foot-link" href="/results/">${escapeHtml(footWords.results)}</a></p>`,
+    `<p>${escapeHtml(footWords.slate)} <a class="foot-link" href="/results/">${escapeHtml(footWords.results)}</a></p>
+<p>${escapeHtml(footWords.kiroween)} · <a class="foot-link" href="${escapeHtml(footWords.sourceHref)}">${escapeHtml(footWords.source)}</a></p>`,
   );
 
 const titleOf = (check: SavedCheck): string =>
