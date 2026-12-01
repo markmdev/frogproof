@@ -761,6 +761,101 @@ a {
   padding-bottom: 44px;
 }
 
+/* Paste box */
+
+.paste-textarea {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: #fbf6ea;
+  color: var(--ink);
+  font: 400 14px/1.4 var(--mono);
+  resize: vertical;
+}
+
+.paste-textarea::placeholder {
+  color: var(--ink-soft);
+}
+
+.paste-textarea:focus {
+  outline: 2px solid var(--thread);
+  outline-offset: 2px;
+}
+
+.paste-count {
+  margin-top: 8px;
+  font: 400 12.5px/1.3 var(--sans);
+  color: var(--ink-soft);
+}
+
+.paste-over {
+  color: var(--ink);
+}
+
+.paste-over mark {
+  background: var(--mark);
+  color: inherit;
+}
+
+.try-button {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 13.5px/1.3 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.try-button:focus-visible {
+  outline: 2px solid var(--thread);
+  outline-offset: 2px;
+}
+
+#count-button {
+  width: 100%;
+}
+
+.box-state {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--slate-2);
+}
+
+.box-state:empty {
+  display: none;
+}
+
+.box-words {
+  font: 400 13.5px/1.4 var(--sans);
+  color: var(--chalk-soft);
+}
+
+.box-problem {
+  border-left: 3px solid var(--bad);
+}
+
+.box-bold {
+  font-weight: 700;
+  color: var(--chalk);
+}
+
+.box-plain {
+  margin-top: 4px;
+}
+
+.box-keeps {
+  margin-top: 8px;
+  font: 400 13px/1.3 var(--sans);
+  color: var(--chalk-soft);
+}
+
 .own-band .seam .frog,
 .title-band .seam .frog {
   position: absolute;
@@ -1027,6 +1122,7 @@ a {
 
   .top .paper > :first-child {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 14px;
   }
@@ -1055,6 +1151,14 @@ a {
   .button-quiet {
     background: none;
     color: var(--chalk);
+  }
+
+  #count-button {
+    height: 50px;
+  }
+
+  .box-keeps {
+    margin-top: 10px;
   }
 
   .title-band .paper,
