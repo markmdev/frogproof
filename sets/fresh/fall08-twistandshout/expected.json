@@ -1,0 +1,104 @@
+{
+  "title": "Twist + Shout",
+  "by": "Robynn Weldon, Knitty",
+  "source": "https://knitty.com/ISSUEfall08/PATTtwistandshout.html",
+  "correction": "Both front-panel shaping rows change 40 stitches to 41, both front waist annotations change the size D row total to 25, and right neckline Rows 1, 3 and 5 move the decrease closer to the marker and omit k1.",
+  "hits": [
+    {
+      "part": [
+        48,
+        110
+      ],
+      "lines": [
+        56
+      ],
+      "sizes": "all",
+      "corrected": [
+        58
+      ]
+    },
+    {
+      "part": [
+        48,
+        110
+      ],
+      "lines": [
+        59
+      ],
+      "sizes": [
+        4
+      ],
+      "corrected": [
+        61
+      ]
+    },
+    {
+      "part": [
+        48,
+        110
+      ],
+      "lines": [
+        82
+      ],
+      "sizes": "all",
+      "corrected": [
+        86
+      ]
+    },
+    {
+      "part": [
+        48,
+        110
+      ],
+      "lines": [
+        84
+      ],
+      "sizes": "all",
+      "corrected": [
+        88
+      ]
+    },
+    {
+      "part": [
+        48,
+        110
+      ],
+      "lines": [
+        86
+      ],
+      "sizes": "all",
+      "corrected": [
+        90
+      ]
+    },
+    {
+      "part": [
+        111,
+        170
+      ],
+      "lines": [
+        119
+      ],
+      "sizes": "all",
+      "corrected": [
+        123
+      ]
+    },
+    {
+      "part": [
+        111,
+        170
+      ],
+      "lines": [
+        122
+      ],
+      "sizes": [
+        4
+      ],
+      "corrected": [
+        126
+      ]
+    }
+  ],
+  "sizes": 4
+}

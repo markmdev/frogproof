@@ -22,6 +22,21 @@ garments  mariah                       miss
 garments  mood-vest                    miss
 garments  petit-chou                   miss
 garments  petrol                       hit
+fresh     fall05-josephine             miss
+fresh     fall07-greenjeans            hit
+fresh     fall08-twistandshout         miss
+fresh     spring05-hottamale           hit
+fresh     spring05-mariposa            miss
+fresh     spring05-peekaboob           miss
+fresh     spring05-soleil              miss
+fresh     summer05-lucky               hit
+fresh     summer06-halfdome            miss
+fresh     summer09-kingdom             miss
+fresh     winter05-bristow             hit
+fresh     winter06-hexed               miss
+fresh     winter08-amelia              miss
+fresh     winter08-larusardea          miss
+fresh     winter08-therapi             miss
 clean     clapotis                     no red
 clean     fetching                     no red
 clean     flax                         no red
@@ -30,4 +45,5 @@ clean     hey-teach                    no red
 
 small     12 of 15 hits
 garments  5 of 9 hits
+fresh     4 of 15 hits
 clean     0 of 5 with a red line

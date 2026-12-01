@@ -31,7 +31,7 @@ export const checkData = ({ words, reading, info }: SavedCheck): CheckData => ({
   },
 });
 
-const resultSetOrder = ['small', 'garments', 'clean'] as const;
+const resultSetOrder = ['small', 'garments', 'fresh', 'clean'] as const;
 
 export const resultsData = (scores: PatternScore[], checks: SavedCheck[] = []): ResultsData => ({
   sets: resultSetOrder.map((set) => ({

@@ -1,0 +1,35 @@
+{
+  "title": "Mariposa",
+  "by": "Sarah Sumner-Eisenbraun, Knitty",
+  "source": "https://knitty.com/ISSUEspring05/PATTmariposa.html",
+  "correction": "Both back pieces change the shaping repeat from six to twelve more times and the remaining stitch counts to 34, 41 and 48.",
+  "hits": [
+    {
+      "part": [
+        39,
+        64
+      ],
+      "lines": [
+        60
+      ],
+      "sizes": "all",
+      "corrected": [
+        52
+      ]
+    },
+    {
+      "part": [
+        65,
+        90
+      ],
+      "lines": [
+        86
+      ],
+      "sizes": "all",
+      "corrected": [
+        78
+      ]
+    }
+  ],
+  "sizes": 3
+}

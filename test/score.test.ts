@@ -168,6 +168,7 @@ test('parseExpected: the set is the folder two levels above the file, with eithe
   const { hits: _, ...noHits } = smallJson();
   assert.throws(() => parseExpected(noHits, 'C:\\repo\\sets\\small\\made-up\\expected.json'), /hits/);
   assert.throws(() => parseExpected(noHits, '/repo/sets/garments/made-up/expected.json'), /hits/);
+  assert.throws(() => parseExpected(noHits, '/repo/sets/fresh/made-up/expected.json'), /hits/);
   assert.deepEqual(parseExpected(noHits, '/repo/sets/clean/made-up/expected.json'), {
     title: 'Made-up Dishcloth',
     source: 'https://example.com/made-up',
@@ -221,6 +222,7 @@ test('formatScore: patterns by set then folder name, a blank line, then one tota
     { set: 'clean', name: 'cowl', red: false },
     { set: 'small', name: 'dishcloth', hit: true },
     { set: 'garments', name: 'cardigan-long-name', hit: true },
+    { set: 'fresh', name: 'vest', hit: true },
   ]);
   assert.equal(
     out,
@@ -229,11 +231,13 @@ test('formatScore: patterns by set then folder name, a blank line, then one tota
       'small     mitts               miss',
       'garments  cardigan-long-name  hit',
       'garments  pullover            miss',
+      'fresh     vest                hit',
       'clean     cowl                no red',
       'clean     hat                 red',
       '',
       'small     1 of 2 hits',
       'garments  1 of 2 hits',
+      'fresh     1 of 1 hits',
       'clean     1 of 2 with a red line',
     ].join('\n'),
   );
@@ -245,10 +249,11 @@ test('formatScore: totals come from the patterns given, and a set with none show
     { set: 'small', name: 'b', hit: true },
     { set: 'small', name: 'c', hit: false },
   ]);
-  assert.deepEqual(out.split('\n').slice(-4), [
+  assert.deepEqual(out.split('\n').slice(-5), [
     '',
     'small     2 of 3 hits',
     'garments  0 of 0 hits',
+    'fresh     0 of 0 hits',
     'clean     0 of 0 with a red line',
   ]);
 });

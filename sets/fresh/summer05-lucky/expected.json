@@ -1,0 +1,96 @@
+{
+  "title": "Lucky",
+  "by": "Elizabeth Morrison, Knitty",
+  "source": "https://knitty.com/ISSUEsummer05/PATTlucky.html",
+  "correction": "The sleeve correction fixes the first rib row, revises the increase repeats for M and XXL, changes the M stitch total to 75 and adds the underarm bind-offs with their total.",
+  "hits": [
+    {
+      "part": [
+        18,
+        37
+      ],
+      "lines": [
+        20
+      ],
+      "sizes": "all",
+      "corrected": [
+        20
+      ]
+    },
+    {
+      "part": [
+        18,
+        37
+      ],
+      "lines": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "sizes": [
+        2,
+        5
+      ],
+      "corrected": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    {
+      "part": [
+        18,
+        37
+      ],
+      "lines": [
+        26,
+        27,
+        28,
+        29
+      ],
+      "sizes": [
+        2,
+        5
+      ],
+      "corrected": [
+        30
+      ]
+    },
+    {
+      "part": [
+        18,
+        37
+      ],
+      "lines": [
+        29
+      ],
+      "sizes": [
+        2
+      ],
+      "corrected": [
+        30
+      ]
+    },
+    {
+      "part": [
+        18,
+        37
+      ],
+      "lines": [
+        31
+      ],
+      "sizes": "all",
+      "corrected": [
+        32
+      ]
+    }
+  ],
+  "sizes": 5
+}
