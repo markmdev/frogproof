@@ -178,6 +178,9 @@ if (pasteBoxElem && boxStateElem) {
     });
   };
 
+  let currentResolve: ((token: string) => void) | null = null;
+  let currentReject: ((error: Error) => void) | null = null;
+
   const renderTurnstile = () => {
     if (!window.turnstile) return;
     const container = document.createElement('div');
@@ -188,14 +191,32 @@ if (pasteBoxElem && boxStateElem) {
     turnstileId = window.turnstile.render('#turnstile-container', {
       sitekey: siteKey,
       execution: 'execute',
-      callback: () => {},
+      callback: (token: string) => {
+        if (currentResolve) {
+          currentResolve(token);
+          currentResolve = null;
+          currentReject = null;
+        }
+      },
       'error-callback': () => {
-        currentState = { kind: 'robot' };
-        drawBoxState(currentState);
+        if (currentReject) {
+          currentReject(new Error('Turnstile error'));
+          currentResolve = null;
+          currentReject = null;
+        } else {
+          currentState = { kind: 'robot' };
+          drawBoxState(currentState);
+        }
       },
       'expired-callback': () => {
-        currentState = { kind: 'robot' };
-        drawBoxState(currentState);
+        if (currentReject) {
+          currentReject(new Error('Turnstile expired'));
+          currentResolve = null;
+          currentReject = null;
+        } else {
+          currentState = { kind: 'robot' };
+          drawBoxState(currentState);
+        }
       },
     });
   };
@@ -207,14 +228,8 @@ if (pasteBoxElem && boxStateElem) {
         return;
       }
 
-      window.turnstile.render('#turnstile-container', {
-        sitekey: siteKey,
-        execution: 'execute',
-        callback: (token: string) => resolve(token),
-        'error-callback': () => reject(new Error('Turnstile error')),
-        'expired-callback': () => reject(new Error('Turnstile expired')),
-      });
-
+      currentResolve = resolve;
+      currentReject = reject;
       window.turnstile.reset(turnstileId);
       window.turnstile.execute(turnstileId);
     });

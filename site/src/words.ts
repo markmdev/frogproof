@@ -19,6 +19,8 @@ export const ownPageLink = "the pattern's own page";
 export const topWords = {
   brand: 'Frogproof',
   tagline: "Counts a knitting pattern's stitches, row by row, in every size",
+  why: "Forty rows into a sleeve and the count is off. Is it you or the pattern? Frogproof checks the pattern before you frog the sleeve.",
+  frog: 'Frog: what knitters call ripping rows back. Rip it, rip it.',
   button: 'Check your own pattern',
   buttonAgain: 'Check another pattern',
 };

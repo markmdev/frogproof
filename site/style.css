@@ -220,10 +220,35 @@ a {
 
 .top .paper {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   padding-top: 16px;
   padding-bottom: 16px;
+}
+
+.top .paper > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.top-why {
+  margin-top: 10px;
+  max-width: 470px;
+  font: 400 15px/1.42 var(--sans);
+  color: var(--ink);
+}
+
+.top-frog {
+  margin-top: 6px;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--ink-soft);
+}
+
+.top-frog-label {
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .top .slate {
@@ -354,6 +379,18 @@ a {
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--slate-2);
+  color: inherit;
+  text-decoration: none;
+  transition: outline 120ms var(--ease);
+}
+
+.found-row:hover {
+  outline: 1.5px solid var(--chalk-soft);
+  outline-offset: -1.5px;
+}
+
+.found-row:hover .found-line {
+  color: var(--chalk);
 }
 
 .found-line {
@@ -434,6 +471,23 @@ a {
 }
 
 /* A band */
+
+.band {
+  scroll-margin-top: 60px;
+}
+
+.band:target .paper {
+  background: var(--paper-2);
+  border-left: 4px solid var(--bad);
+}
+
+.band:target .seam::before {
+  animation: unstitch 240ms var(--ease) 200ms;
+}
+
+.band:target.band-red .seam::after {
+  animation: open 240ms var(--ease) 200ms;
+}
 
 .band + .band .paper {
   border-top: 1px solid var(--paper-2);
@@ -959,9 +1013,7 @@ a {
   }
 
   .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: block;
     padding: 16px;
     background: var(--paper);
   }
@@ -973,8 +1025,18 @@ a {
     background: none;
   }
 
-  .top .seam,
-  .tagline {
+  .top .paper > :first-child {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .top-why {
+    margin-top: 12px;
+    max-width: none;
+  }
+
+  .top .seam {
     display: none;
   }
 

@@ -456,8 +456,10 @@ function buildFoundList(doc: Document, view: View, rows: FoundRow[], bandOf: num
     const checked = view.checked[row.index];
     const line = view.result.lines[row.index];
     if (!checked || !line) continue;
-    const found = el(doc, 'div', 'found-row');
-    found.append(el(doc, 'span', 'found-line', bandName({ line: row.band, last: row.last })));
+    const found = doc.createElement('a');
+    found.className = 'found-row';
+    found.href = `#line-${row.band}`;
+    found.append(el(doc, 'span', 'found-line', `${bandName({ line: row.band, last: row.last })} ↓`));
     const text = el(doc, 'span', 'found-text');
     sentences(checked, line, view.sizeNames, bandOf)
       .filter((sentence) => sentence.tone === 'red')
@@ -556,6 +558,7 @@ function buildBand(doc: Document, view: View, band: Band, bandOf: number[]): HTM
   else if (isGreyBand(band.entries, view.result)) classes.push('band-grey');
   if (view.reading && view.reading.at >= band.line && view.reading.at <= band.last) classes.push('band-reading');
   const row = el(doc, 'div', classes.join(' '));
+  row.id = `line-${band.line}`;
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', bandAccessibleName(view, band, bandOf));
 
