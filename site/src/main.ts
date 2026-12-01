@@ -1,14 +1,33 @@
 import { patternLines } from '../../src/pattern-lines.ts';
 import { numberCheck } from '../../src/number-check/index.ts';
 import { check } from '../../src/counter/check.ts';
-import { drawView } from './check-view.ts';
+import { drawView, sizeNames } from './check-view.ts';
 import { drawResults, type ResultsData } from './results.ts';
 import { savedView, type CheckData } from './saved-view.ts';
 import { boxState, endState, type BoxState } from './paste-box.ts';
 import { readStream, type StreamItem } from './read-stream.ts';
-import { bandLines, entryBands } from './bands.ts';
-import { pastedTitle, topWords, ownBandWords, boxStateWords, tryHat } from './words.ts';
+import { bandLines } from './bands.ts';
+import { pastedTitle, topWords, ownBandWords, boxStateWords, tryHat, pasteBoxPlaceholder } from './words.ts';
 import testHat from '../test-hat.txt';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render(element: string, options: TurnstileOptions): string;
+      reset(widgetId: string): void;
+      execute(widgetId: string): void;
+      getResponse(widgetId: string): string;
+    };
+  }
+}
+
+interface TurnstileOptions {
+  sitekey: string;
+  execution: 'execute';
+  callback: (token: string) => void;
+  'error-callback': () => void;
+  'expired-callback': () => void;
+}
 
 const name = document.body.dataset.check;
 const root = document.getElementById('check');
@@ -39,7 +58,7 @@ if (pasteBoxElem && boxStateElem) {
 
   const textarea = document.createElement('textarea');
   textarea.className = 'paste-textarea';
-  textarea.placeholder = 'Paste the written directions here, from the cast-on to the bind-off.';
+  textarea.placeholder = pasteBoxPlaceholder;
   pasteBoxElem.appendChild(textarea);
 
   const countLine = document.createElement('div');
@@ -77,7 +96,7 @@ if (pasteBoxElem && boxStateElem) {
     button.id = 'count-button';
     button.className = 'button';
     button.textContent = words.button;
-    button.disabled = state.kind === 'empty' || state.kind === 'over' || state.kind === 'paused' || state.kind === 'unreachable';
+    button.disabled = state.kind === 'empty' || state.kind === 'over' || state.kind === 'day' || state.kind === 'paused' || state.kind === 'unreachable';
 
     const stateBox = document.createElement('div');
     stateBox.className = 'box-state';
@@ -132,14 +151,14 @@ if (pasteBoxElem && boxStateElem) {
     currentState = boxState(textarea.value, server, currentState);
     drawBoxState(currentState);
 
-    if (!turnstileId && currentState.kind !== 'unreachable') {
+    if (!turnstileId && currentState.kind !== 'unreachable' && currentState.kind !== 'day' && currentState.kind !== 'paused') {
       await loadTurnstile();
     }
   };
 
   const loadTurnstile = (): Promise<void> => {
     return new Promise((resolve) => {
-      if ((window as any).turnstile) {
+      if (window.turnstile) {
         renderTurnstile();
         resolve();
         return;
@@ -160,13 +179,13 @@ if (pasteBoxElem && boxStateElem) {
   };
 
   const renderTurnstile = () => {
-    if (!(window as any).turnstile) return;
+    if (!window.turnstile) return;
     const container = document.createElement('div');
     container.id = 'turnstile-container';
     container.style.display = 'none';
     document.body.appendChild(container);
     
-    turnstileId = (window as any).turnstile.render('#turnstile-container', {
+    turnstileId = window.turnstile.render('#turnstile-container', {
       sitekey: siteKey,
       execution: 'execute',
       callback: () => {},
@@ -174,25 +193,40 @@ if (pasteBoxElem && boxStateElem) {
         currentState = { kind: 'robot' };
         drawBoxState(currentState);
       },
+      'expired-callback': () => {
+        currentState = { kind: 'robot' };
+        drawBoxState(currentState);
+      },
+    });
+  };
+
+  const getTurnstileToken = (): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      if (!turnstileId || !window.turnstile) {
+        reject(new Error('Turnstile not ready'));
+        return;
+      }
+
+      window.turnstile.render('#turnstile-container', {
+        sitekey: siteKey,
+        execution: 'execute',
+        callback: (token: string) => resolve(token),
+        'error-callback': () => reject(new Error('Turnstile error')),
+        'expired-callback': () => reject(new Error('Turnstile expired')),
+      });
+
+      window.turnstile.reset(turnstileId);
+      window.turnstile.execute(turnstileId);
     });
   };
 
   const startCounting = async () => {
-    if (!turnstileId || !(window as any).turnstile) {
-      currentState = { kind: 'robot' };
-      drawBoxState(currentState);
-      return;
-    }
-
     currentPattern = textarea.value;
-    (window as any).turnstile.reset(turnstileId);
-    (window as any).turnstile.execute(turnstileId);
 
-    // Wait for token
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    const token = (window as any).turnstile.getResponse(turnstileId);
-    
-    if (!token) {
+    let token: string;
+    try {
+      token = await getTurnstileToken();
+    } catch {
       currentState = { kind: 'robot' };
       drawBoxState(currentState);
       return;
@@ -226,7 +260,6 @@ if (pasteBoxElem && boxStateElem) {
   };
 
   const handleStream = async (response: Response) => {
-    // Show "Your pattern" immediately
     if (topButton) {
       topButton.textContent = topWords.buttonAgain;
     }
@@ -235,44 +268,20 @@ if (pasteBoxElem && boxStateElem) {
     const lines = patternLines(words);
     currentReading = [];
 
-    // Draw initial view
     if (root) {
-      root.innerHTML = '';
-      const titleBand = document.createElement('div');
-      titleBand.className = 'row title-band';
-      titleBand.innerHTML = `
-        <div class="paper">
-          <div class="paper-head">THE PATTERN SAYS</div>
-          <h1 class="pattern-title">${pastedTitle}</h1>
-          <div class="pattern-under">Pasted just now · ${lines.length} lines</div>
-        </div>
-        <div class="seam"></div>
-        <div class="slate">
-          <div class="slate-head">THE COUNT SAYS</div>
-          <h2 class="slate-headline chalk">Reading line 0 of ${lines.length}</h2>
-        </div>
-      `;
-      root.appendChild(titleBand);
-
-      // Add all pattern lines
-      lines.forEach((line, i) => {
-        const band = document.createElement('div');
-        band.className = 'row band';
-        band.innerHTML = `
-          <div class="paper">
-            <div class="line-number">${i + 1}</div>
-            <div class="line-words">${escapeHtml(line)}</div>
-          </div>
-          <div class="seam"></div>
-          <div class="slate"></div>
-        `;
-        root.appendChild(band);
-      });
-
+      const view = {
+        title: pastedTitle,
+        under: { kind: 'pasted' as const, lines: lines.length, sizes: 0 },
+        sizeNames: [],
+        words: lines,
+        checked: [],
+        result: { sizes: 0, lines: [] },
+        notes: {},
+        reading: { at: 1 },
+      };
+      drawView(root, view);
       root.scrollIntoView({ behavior: 'smooth' });
     }
-
-    let lastBandLine: number | null = null;
 
     try {
       for await (const item of readStream(response)) {
@@ -282,27 +291,21 @@ if (pasteBoxElem && boxStateElem) {
           const checked = numberCheck(currentReading.join('\n'), words);
           const result = check(checked.map((c) => c.text).join('\n'));
           
-          // Update view with current reading
           if (root) {
+            const bands = bandLines(checked);
+            const lastBand = bands.length > 0 ? bands[bands.length - 1] : 1;
+            
             const view = {
               title: pastedTitle,
               under: { kind: 'pasted' as const, lines: lines.length, sizes: result.sizes },
-              sizeNames: Array.from({ length: result.sizes }, (_, i) => String(i + 1)),
+              sizeNames: sizeNames([], result.sizes),
               words: lines,
               checked,
               result,
               notes: {},
-              reading: { at: currentReading.length },
+              reading: { at: lastBand ?? 1 },
             };
             drawView(root, view);
-            
-            const bands = entryBands(checked);
-            if (currentReading.length > 0) {
-              const lastEntry = bands[currentReading.length - 1];
-              if (lastEntry) {
-                lastBandLine = lastEntry.line;
-              }
-            }
           }
         } else if ('end' in item) {
           const checked = numberCheck(currentReading.join('\n'), words);
@@ -311,13 +314,15 @@ if (pasteBoxElem && boxStateElem) {
             line.sizes.some((size) => size.worked && size.colour !== null)
           );
           
-          const state = endState(item.end, hasColour, lastBandLine, lines.length);
+          const bands = bandLines(checked);
+          const lastBand = bands.length > 0 ? bands[bands.length - 1] : null;
+          const state = endState(item.end, hasColour, lastBand, lines.length);
           
           if (state === 'counted' && root) {
             const view = {
               title: pastedTitle,
               under: { kind: 'pasted' as const, lines: lines.length, sizes: result.sizes },
-              sizeNames: Array.from({ length: result.sizes }, (_, i) => String(i + 1)),
+              sizeNames: sizeNames([], result.sizes),
               words: lines,
               checked,
               result,
@@ -347,12 +352,11 @@ if (pasteBoxElem && boxStateElem) {
     }
   };
 
-  const escapeHtml = (text: string): string =>
-    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
   textarea.addEventListener('input', () => {
     updateCountLine();
-    updateBoxState(null);
+    if (currentState.kind !== 'day' && currentState.kind !== 'paused' && currentState.kind !== 'unreachable') {
+      updateBoxState(null);
+    }
   });
 
   updateCountLine();

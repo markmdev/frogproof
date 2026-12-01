@@ -76,10 +76,10 @@ test('splitItems: blank lines are skipped', () => {
   assert.equal(rest, '');
 });
 
-test('splitItems: malformed JSON is skipped', () => {
-  const { items, rest } = splitItems('', '{"line":"Row 1"}\nnot json\n{"line":"Row 2"}\n');
-  assert.deepEqual(items, [{ line: 'Row 1' }, { line: 'Row 2' }]);
-  assert.equal(rest, '');
+test('splitItems: malformed JSON throws error', () => {
+  assert.throws(() => {
+    splitItems('', '{"line":"Row 1"}\nnot json\n{"line":"Row 2"}\n');
+  }, /Malformed stream line/);
 });
 
 test('splitItems: newline in middle of chunk splits correctly', () => {

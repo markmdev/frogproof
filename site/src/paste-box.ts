@@ -19,28 +19,25 @@ export const boxState = (text: string, server: ServerState | null, last: BoxStat
     if ('refused' in server) {
       if (server.refused === 'turnstile') return { kind: 'robot' };
       if (server.refused === 'length') return { kind: 'over' };
-      // Unknown refused value
-      if (last.kind === 'unreachable') return last;
       return { kind: 'unreachable' };
     }
     if ('state' in server) {
       if (server.state === 'day') return { kind: 'day', opens: server.opens };
       if (server.state === 'paused') return { kind: 'paused' };
       if (server.state === 'open') {
-        // Server is open, determine state from text
         if (text.length > 30_000) return { kind: 'over' };
         if (text.length === 0) return { kind: 'empty' };
         return { kind: 'ready' };
       }
-      // Unknown state value
-      if (last.kind === 'unreachable') return last;
       return { kind: 'unreachable' };
     }
-    // Server response has neither 'refused' nor 'state'
-    if (last.kind === 'unreachable') return last;
     return { kind: 'unreachable' };
   }
-  // No server response - use text
+
+  if (last.kind === 'day' || last.kind === 'paused' || last.kind === 'unreachable') {
+    return last;
+  }
+
   if (text.length > 30_000) return { kind: 'over' };
   if (text.length === 0) return { kind: 'empty' };
   return { kind: 'ready' };

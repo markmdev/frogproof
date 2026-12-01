@@ -112,6 +112,8 @@ export const resultsWords = {
 
 export const tryHat = 'Try a test hat';
 
+export const pasteBoxPlaceholder = 'Paste the written directions here, from the cast-on to the bind-off.';
+
 export const boxStateWords = {
   empty: {
     button: 'Count the stitches',

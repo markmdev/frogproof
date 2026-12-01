@@ -17,7 +17,7 @@ export const splitItems = (buffer: string, chunk: string): { items: StreamItem[]
     try {
       items.push(JSON.parse(line) as StreamItem);
     } catch {
-      // skip malformed lines
+      throw new Error('Malformed stream line');
     }
   }
   return { items, rest };

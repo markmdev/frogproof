@@ -92,3 +92,34 @@ test('endState: cut before any band (lastBand = 0) becomes unreachable', () => {
   const state = endState('cut', true, 0, 20);
   assert.deepEqual(state, { kind: 'unreachable' });
 });
+
+test('boxState: day state persists when typing', () => {
+  const opens = '2025-06-11T00:00:00.000Z';
+  const dayState = { kind: 'day' as const, opens };
+  const state = boxState('Cast on 80 stitches', null, dayState);
+  assert.deepEqual(state, dayState);
+});
+
+test('boxState: paused state persists when typing', () => {
+  const pausedState = { kind: 'paused' as const };
+  const state = boxState('Cast on 80 stitches', null, pausedState);
+  assert.deepEqual(state, pausedState);
+});
+
+test('boxState: unreachable state persists when typing', () => {
+  const unreachableState = { kind: 'unreachable' as const };
+  const state = boxState('Cast on 80 stitches', null, unreachableState);
+  assert.deepEqual(state, unreachableState);
+});
+
+test('boxState: ready state changes to empty when text is cleared', () => {
+  const readyState = { kind: 'ready' as const };
+  const state = boxState('', null, readyState);
+  assert.deepEqual(state, { kind: 'empty' });
+});
+
+test('boxState: ready state changes to over when text exceeds limit', () => {
+  const readyState = { kind: 'ready' as const };
+  const state = boxState('k'.repeat(30_001), null, readyState);
+  assert.deepEqual(state, { kind: 'over' });
+});
