@@ -138,10 +138,11 @@ The matcher is a regex tested against the saved file's path. Anchoring on `(^|/)
 absolute path and does not match a folder that merely ends in `src`. `PostFileSave` fires only for files the agent
 saves, which is how files under these folders are changed in this project.
 
-The action is an agent prompt, not a shell command. Checked on Kiro CLI 3.5.0 with a probe hook: a `PostFileSave`
-hook with a command action runs, but its output reaches neither the agent nor the screen, whether the command exits 0
-or fails, so `npm run score` ran and nobody saw the result. A `PostFileSave` hook with an agent action reaches the
-agent in the same turn, right after the save, in the CLI as in the IDE.
+The action is an agent prompt, not a shell command. Checked in Kiro's CLI with a probe hook, on 3.5.0 (19 November
+2026) and again on 3.8.0 (1 December 2026): a `PostFileSave` hook with a command action runs, but its output reaches
+neither the agent nor the screen, whether the command exits 0 or fails, so `npm run score` ran and nobody saw the
+result. A `PostFileSave` hook with an agent action reaches the agent in the same turn, right after the save. Only
+Kiro's CLI was tried, not the IDE.
 
 `docs/score.txt` holds the agreed score: the exact output of `npm run score`, every case line, the blank line and the
 three totals, without npm's own `> score` header lines (which `--silent` leaves out). The agent compares each new run
