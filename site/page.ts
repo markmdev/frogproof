@@ -51,7 +51,9 @@ const row = (className: string, paper: string, slate: string, seam = ''): string
 const top = (href = '#count-it'): string =>
   row(
     'top',
-    `<a class="brand" href="/">${escapeHtml(topWords.brand)}</a><span class="tagline">${escapeHtml(topWords.tagline)}</span>`,
+    `<div class="top-line"><a class="brand" href="/">${escapeHtml(topWords.brand)}</a><span class="tagline">${escapeHtml(topWords.tagline)}</span></div>
+<div class="top-why">${escapeHtml(topWords.why)}</div>
+<div class="top-frog"><span class="top-frog-label">Frog:</span> ${escapeHtml(topWords.frog.replace('Frog: ', ''))}</div>`,
     `<a class="button" id="top-button" href="${href}">${escapeHtml(topWords.button)}</a>`,
   );
 
@@ -80,7 +82,8 @@ const foot = (): string =>
   row(
     'foot',
     `<p>${escapeHtml(footWords.paper)}</p>`,
-    `<p>${escapeHtml(footWords.slate)} <a class="foot-link" href="/results/">${escapeHtml(footWords.results)}</a></p>`,
+    `<p>${escapeHtml(footWords.slate)} <a class="foot-link" href="/results/">${escapeHtml(footWords.results)}</a></p>
+<p>${escapeHtml(footWords.kiroween)} · <a class="foot-link" href="${escapeHtml(footWords.sourceHref)}">${escapeHtml(footWords.source)}</a></p>`,
   );
 
 const titleOf = (check: SavedCheck): string =>

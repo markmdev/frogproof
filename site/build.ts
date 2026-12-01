@@ -72,6 +72,7 @@ export const build = (siteKey: string, out = 'dist'): void => {
     format: 'esm',
     minify: true,
     platform: 'browser',
+    loader: { '.txt': 'text' },
   });
   copy('site/style.css', 'style.css');
   readdirSync('site/fonts').filter(isFontFile).forEach((name) => copy(join('site/fonts', name), join('fonts', name)));

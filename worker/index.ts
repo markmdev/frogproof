@@ -1,11 +1,19 @@
 import { readLines } from '../src/reader/read.ts';
 import { d1Db } from './db.ts';
 import { gate } from './gate.ts';
-import { book, setAsideRow, stateNow } from './ledger.ts';
+import { book, capInForce, setAsideRow, stateNow } from './ledger.ts';
 import { readResponse } from './stream.ts';
 import { verify } from './turnstile.ts';
 
-export interface Env { ANTHROPIC_API_KEY: string; TURNSTILE_SECRET: string; LEDGER: D1Database; ASSETS: Fetcher }
+export interface Env {
+  ANTHROPIC_API_KEY: string;
+  TURNSTILE_SECRET: string;
+  TOTAL_LIMIT: string;
+  EARLY_LIMIT: string;
+  EARLY_UNTIL: string;
+  LEDGER: D1Database;
+  ASSETS: Fetcher;
+}
 
 const json = (value: object): Response =>
   new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -16,17 +24,21 @@ async function missingPage(request: Request, env: Env): Promise<Response> {
 }
 
 async function state(env: Env): Promise<Response> {
-  return json(await stateNow(d1Db(env.LEDGER), Date.now()));
+  const totalLimit = capInForce(env, Date.now());
+  return json(await stateNow(d1Db(env.LEDGER), Date.now(), totalLimit));
 }
 
 async function read(request: Request, env: Env): Promise<Response> {
   const db = d1Db(env.LEDGER);
   const ip = request.headers.get('CF-Connecting-IP');
+  const now = Date.now();
+  const totalLimit = capInForce(env, now);
   const passed = await gate(await request.text(), ip, {
     verify: (token, from) => verify(token, from, env.TURNSTILE_SECRET, (input, init) => fetch(input, init)),
-    setAsideRow: (cost, now) => setAsideRow(db, cost, now),
-    stateNow: (now) => stateNow(db, now),
-    now: Date.now(),
+    setAsideRow: (cost, now, totalLimit) => setAsideRow(db, cost, now, totalLimit),
+    stateNow: (now, totalLimit) => stateNow(db, now, totalLimit),
+    now,
+    totalLimit,
   });
   if (!('id' in passed)) return json(passed);
   return readResponse(passed.pattern, passed.id, {

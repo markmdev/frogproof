@@ -5,11 +5,16 @@ import { DatabaseSync } from 'node:sqlite';
 import type { Db, Param } from '../worker/db.ts';
 import { gate } from '../worker/gate.ts';
 import { verify } from '../worker/turnstile.ts';
-import { book, setAsideRow, stateNow } from '../worker/ledger.ts';
+import { book, capInForce, setAsideRow, stateNow, ROOM } from '../worker/ledger.ts';
 import { readResponse } from '../worker/stream.ts';
 import { readLines } from '../src/reader/read.ts';
 
-const migration = readFileSync(new URL('../migrations/0001_ledger.sql', import.meta.url), 'utf8');
+const NOW = Date.UTC(2025, 5, 10, 12, 0);
+
+const wranglerConfig = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+const TOTAL_LIMIT = capInForce(wranglerConfig.vars, NOW);
+const EARLY_LIMIT = Number(wranglerConfig.vars.EARLY_LIMIT);
+const EARLY_UNTIL = wranglerConfig.vars.EARLY_UNTIL;
 
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const MESSAGES = 'https://api.anthropic.com/v1/messages';
@@ -17,7 +22,8 @@ const SECRET = 'turnstile-secret-for-tests';
 const KEY = 'anthropic-key-for-tests';
 const TOKEN = 'visitor-token-7f3a';
 const IP = '203.0.113.9';
-const NOW = Date.UTC(2025, 5, 10, 12, 0);
+
+const migration = readFileSync(new URL('../migrations/0001_ledger.sql', import.meta.url), 'utf8');
 
 const sqliteDb = (): Db => {
   const sqlite = new DatabaseSync(':memory:');
@@ -32,7 +38,7 @@ const sqliteDb = (): Db => {
 
 type Calls = { siteverify: string[]; ledger: string[]; model: number };
 
-const worker = (accepts: boolean, db: Db = sqliteDb()) => {
+const worker = (accepts: boolean, db: Db = sqliteDb(), totalLimit: number = TOTAL_LIMIT) => {
   const calls: Calls = { siteverify: [], ledger: [], model: 0 };
   const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input);
@@ -49,15 +55,16 @@ const worker = (accepts: boolean, db: Db = sqliteDb()) => {
   const ask = async (body: string): Promise<string> => {
     const result = await gate(body, IP, {
       verify: (token, ip) => verify(token, ip, SECRET, fakeFetch),
-      setAsideRow: (cost, now) => {
+      setAsideRow: (cost, now, limit) => {
         calls.ledger.push('setAsideRow');
-        return setAsideRow(db, cost, now);
+        return setAsideRow(db, cost, now, limit);
       },
-      stateNow: (now) => {
+      stateNow: (now, limit) => {
         calls.ledger.push('stateNow');
-        return stateNow(db, now);
+        return stateNow(db, now, limit);
       },
       now: NOW,
+      totalLimit,
     });
     if (!('id' in result)) return JSON.stringify(result);
     const answer = await readResponse(result.pattern, result.id, {
@@ -115,7 +122,7 @@ test('a refused Token asks neither the ledger nor the model', async () => {
 test('a Set_Aside the Day_Limit refuses answers the day state and does not call the model', async () => {
   const db = sqliteDb();
   await db.run('INSERT INTO ledger (day, started, cost, no_credit) VALUES (?, ?, ?, 0)', '2025-06-10', NOW, 5_000_000);
-  const { calls, ask } = worker(true, db);
+  const { calls, ask } = worker(true, db, 60_000_000); // totalLimit large enough that only day refuses
   const answer = await ask(bodyOf(PATTERN));
   assert.deepEqual(JSON.parse(answer), { state: 'day', opens: '2025-06-11T00:00:00.000Z' });
   assert.equal(calls.siteverify.length, 1);
@@ -126,7 +133,7 @@ test('a Set_Aside the Day_Limit refuses answers the day state and does not call 
 
 test('a Set_Aside the Total_Limit refuses answers paused and does not call the model', async () => {
   const db = sqliteDb();
-  await db.run('INSERT INTO ledger (day, started, cost, no_credit) VALUES (?, ?, ?, 0)', '2025-05-01', NOW, 60_000_000);
+  await db.run('INSERT INTO ledger (day, started, cost, no_credit) VALUES (?, ?, ?, 0)', '2025-05-01', NOW, TOTAL_LIMIT);
   const { calls, ask } = worker(true, db);
   const answer = await ask(bodyOf(PATTERN));
   assert.deepEqual(JSON.parse(answer), { state: 'paused' });

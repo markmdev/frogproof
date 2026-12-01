@@ -104,7 +104,7 @@ no task deploys or sets a secret.
 - **Ledger**: the D1 table, created by a migration in `migrations/`, that holds one row per call: an id, the UTC
   day, times, costs in whole millionths of a dollar (micro-dollars), and `no_credit` (0 or 1).
 - **Day_Limit**: 5,000,000 micro-dollars per UTC date.
-- **Total_Limit**: 60,000,000 micro-dollars in all.
+- **Total_Limit**: the cap in force: $5 in all before 16 December 2026, $15 in all from then on, set in wrangler.jsonc's vars.
 - **Numbered_Pattern**: the pasted pattern with each line prefixed by its number as `src/reader/read.ts` numbers it
   for the model.
 - **Set_Aside**: a call's worst cost in micro-dollars: (UTF-8 bytes of the reader's system text + UTF-8 bytes of the

@@ -30,7 +30,7 @@ Kiro wrote the code under `src/`, `worker/`, `site/` and `test/`, through its co
 
 **The first commit holds no code.** [`cfd61bd`](https://github.com/markmdev/frogproof/commit/cfd61bd) is the notation, the steering and the frozen test sets. The test sets came first, so the counter was never tuned on patterns it would be scored on.
 
-**Done by hand.** The notation in `docs/notation.md`, the steering, the test sets and the four saved checks' data in `site/checks/`. In the last days before the deadline, our designer also changed some code directly: the page's styles and words, one band across an instruction that spans two lines, the reason shown under each miss on the results page (`missOf` in `src/score/score.ts`), and links from the results page to the saved checks. Each is its own commit marked with the designer's name.
+**Done by hand.** The notation in `docs/notation.md`, the steering, the test sets and the four saved checks' data in `site/checks/`. In the last days before the deadline, our designer also changed some code directly: the page's styles and words (the layout of the top of each page and of the paste box among them), one band across an instruction that spans two lines, the reason shown under each miss on the results page (`missOf` in `src/score/score.ts`), and links from the results page to the saved checks. Each is its own commit marked with the designer's name.
 
 ## Run it
 

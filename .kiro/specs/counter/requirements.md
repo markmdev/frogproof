@@ -409,7 +409,7 @@ The contract is `docs/notation.md`. Every criterion below says what it states, a
 
 1. THE Hook SHALL be defined as a file in `.kiro/hooks/`, named `score-on-save`, with the trigger `PostFileSave` and the matcher `(^|/)src/(notation|counter)/`.
 2. THE Hook SHALL match saves to both `src/notation/**` and `src/counter/**`.
-3. THE Hook SHALL have an agent action (`"type": "agent"` with a prompt), so that the result reaches the agent in Kiro's CLI as well as in the IDE.
+3. THE Hook SHALL have an agent action (`"type": "agent"` with a prompt), so that the result reaches the agent in Kiro's CLI, where a command action's output reaches nobody.
 4. THE file `docs/score.txt` SHALL hold the agreed score: the exact output of `npm run score`, every case line and the three totals.
 5. WHEN a file under `src/notation` or `src/counter` is saved, THE Hook's prompt SHALL tell the agent to run `npm run score` and compare its output with `docs/score.txt` line by line.
 6. WHEN the comparison is made, THE Hook's prompt SHALL tell the agent to say the three totals and name every case whose result changed.

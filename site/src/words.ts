@@ -19,6 +19,8 @@ export const ownPageLink = "the pattern's own page";
 export const topWords = {
   brand: 'Frogproof',
   tagline: "Counts a knitting pattern's stitches, row by row, in every size",
+  why: "Forty rows into a sleeve and the count is off. Is it you or the pattern? Frogproof checks the pattern before you frog the sleeve.",
+  frog: 'Frog: what knitters call ripping rows back. Rip it, rip it.',
   button: 'Check your own pattern',
   buttonAgain: 'Check another pattern',
 };
@@ -51,6 +53,9 @@ export const footWords = {
   paper: 'Only the lines a check needs are shown. Each pattern belongs to its designer.',
   slate: 'A model reads each line and changes no number. Plain code counts every size.',
   results: 'How well it counts',
+  kiroween: 'Built with Kiro for Kiroween 2026',
+  source: 'Source on GitHub',
+  sourceHref: 'https://github.com/markmdev/frogproof#how-kiro-built-it',
 };
 
 export function checkedUnder(by: string, found: string): string {
@@ -105,6 +110,54 @@ export const resultsWords = {
   checkCommand: 'npm run score',
   missed: ' · missed',
   falseRed: ' · false red',
+};
+
+export const tryHat = 'Try a test hat';
+
+export const pasteBoxPlaceholder = 'Paste the written directions here, from the cast-on to the bind-off.';
+
+export const boxStateWords = {
+  empty: {
+    button: 'Count the stitches',
+    bold: "Paste a pattern and I'll count it.",
+    plain: 'Every stitch, in every size, from the cast-on to the bind-off.',
+  },
+  ready: { button: 'Count the stitches' },
+  over: {
+    button: 'Count the stitches',
+    bold: "That's a whole jumper.",
+    plain: 'One reading takes up to 30,000 characters. Paste one piece at a time, like the back or a sleeve.',
+  },
+  day: {
+    button: 'Count the stitches',
+    bold: 'Zzz. Back at',
+    plain: 'Counting new patterns is paused for today. The checked patterns on this page still open.',
+  },
+  paused: {
+    button: 'Count the stitches',
+    bold: 'Zzz. Napping for now.',
+    plain: 'Counting new patterns is paused. The checked patterns on this page still open.',
+  },
+  robot: {
+    button: 'Count it again',
+    bold: "I couldn't tell you from a robot.",
+    plain: 'Count it again, or try another browser.',
+  },
+  unreachable: {
+    button: 'Count the stitches',
+    bold: "I've lost the thread.",
+    plain: "Frogproof can't be reached right now. The checked patterns on this page still open.",
+  },
+  nothing: {
+    button: 'Count the stitches',
+    bold: 'Not a stitch in that.',
+    plain: 'Paste the written directions, from the cast-on to the bind-off.',
+  },
+  dropped: {
+    button: 'Count it again',
+    bold: 'I dropped a stitch at',
+    plain: 'Nothing was kept. Count it again.',
+  },
 };
 
 export const missWords = {
