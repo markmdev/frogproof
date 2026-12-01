@@ -105,11 +105,11 @@ if (pasteBoxElem && boxStateElem) {
 
     if (state.kind !== 'ready') {
       const stateWords = document.createElement('div');
-      stateWords.className = state.kind === 'over' || state.kind === 'robot' || state.kind === 'unreachable' || state.kind === 'nothing' || state.kind === 'dropped' ? 'box-words box-problem' : 'box-words';
+      stateWords.className = state.kind === 'over' || state.kind === 'robot' || state.kind === 'unreachable' || state.kind === 'nothing' || state.kind === 'dropped' ? 'state-words state-problem' : 'state-words';
       
       if ('bold' in words) {
         const bold = document.createElement('div');
-        bold.className = 'box-bold';
+        bold.className = 'state-bold';
         if (state.kind === 'day') {
           const time = new Date(state.opens).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           bold.textContent = `${words.bold} ${time}.`;
@@ -123,7 +123,7 @@ if (pasteBoxElem && boxStateElem) {
 
       if ('plain' in words) {
         const plain = document.createElement('div');
-        plain.className = 'box-plain';
+        plain.className = 'state-plain';
         plain.textContent = words.plain;
         stateWords.appendChild(plain);
       }

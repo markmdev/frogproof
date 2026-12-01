@@ -843,7 +843,7 @@ a {
   grid-column: 1 / -1;
 }
 
-.box-state:has(.box-problem) {
+.box-state:has(.state-problem) {
   border-left: 3px solid var(--bad);
 }
 
@@ -858,18 +858,17 @@ a {
   display: none;
 }
 
-.box-words {
+.state-words {
   font: 400 13.5px/1.4 var(--sans);
   color: var(--chalk-soft);
 }
 
-
-.box-bold {
+.state-bold {
   font-weight: 700;
   color: var(--chalk);
 }
 
-.box-plain {
+.state-plain {
   margin-top: 4px;
 }
 
