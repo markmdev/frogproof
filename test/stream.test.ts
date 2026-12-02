@@ -4,21 +4,21 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { readLines, type LinesEnd } from '../src/reader/read.ts';
 import type { Db, Param } from '../worker/db.ts';
-import { book, setAside, setAsideRow } from '../worker/ledger.ts';
+import { migrations } from './migrations.ts';
+import { book, limitsOf, setAside, setAsideRow } from '../worker/ledger.ts';
 import { isNoCredit, isRefusal, readResponse, type Lines, type StreamDeps } from '../worker/stream.ts';
 
 const wranglerConfig = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-const TOTAL_LIMIT = Number(wranglerConfig.vars.TOTAL_LIMIT);
+const PUBLIC = limitsOf('public', wranglerConfig.vars, Date.UTC(2027, 0, 10));
 
 const PATTERN = 'Cast on 24 sts.\nRow 1: k to end.';
 
-const migration = readFileSync(new URL('../migrations/0001_ledger.sql', import.meta.url), 'utf8');
 
 const at = Date.UTC(2025, 5, 10, 12);
 
 const sqliteDb = (): { db: Db; rows: () => Record<string, unknown>[] } => {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(migration);
+  sqlite.exec(migrations);
   const db: Db = {
     first: async <T>(sql: string, ...params: Param[]) => (sqlite.prepare(sql).get(...params) ?? null) as T | null,
     run: async (sql: string, ...params: Param[]) => {
@@ -149,9 +149,9 @@ test('a refused request leaves the day and the total as they were before its Set
     (await db.first<{ today: number; total: number }>(
       "SELECT COALESCE(SUM(CASE WHEN day = '2025-06-10' THEN cost END), 0) AS today, COALESCE(SUM(cost), 0) AS total FROM ledger",
     ))!;
-  await setAsideRow(db, 700_000, at, TOTAL_LIMIT);
+  await setAsideRow(db, 700_000, at, PUBLIC);
   const before = await sums();
-  const id = await setAsideRow(db, setAside(PATTERN), at, TOTAL_LIMIT);
+  const id = await setAsideRow(db, setAside(PATTERN), at, PUBLIC);
   assert.notEqual(id, null);
   assert.equal((await sums()).today, before.today + setAside(PATTERN));
   const refusal = Object.assign(new Error('the Messages API answered 500: Internal server error'), { status: 500 });

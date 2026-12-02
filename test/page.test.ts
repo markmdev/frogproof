@@ -112,7 +112,7 @@ test('results page: its title words, no own-pattern band and no fresh set, the t
   const html = resultsPage('KEY');
   assert.ok(html.includes('HOW WELL IT COUNTS'));
   assert.ok(html.includes('Every pattern we tried'));
-  assert.ok(html.includes('Each pattern was read once, before this counter was written, and the readings were frozen. Every number here is the counter run on them.'));
+  assert.ok(html.includes('The first three sets were read and frozen before the counter was built. The fresh set was sealed then, and read and scored on 1 December. The scores below use those fixed readings.'));
   assert.ok(html.includes('Check it yourself'));
   assert.ok(html.includes('npm run score'));
   assert.ok(html.includes('id="results"'));
