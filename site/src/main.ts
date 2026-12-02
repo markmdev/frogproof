@@ -7,7 +7,8 @@ import { savedView, type CheckData } from './saved-view.ts';
 import { boxState, endState, type BoxState } from './paste-box.ts';
 import { readStream, type StreamItem } from './read-stream.ts';
 import { bandLines } from './bands.ts';
-import { pastedTitle, topWords, ownBandWords, boxStateWords, tryHat, pasteBoxPlaceholder } from './words.ts';
+import { pastedTitle, topWords, ownBandWords, boxStateWords, tryHat, pasteBoxPlaceholder, judgeActiveWords } from './words.ts';
+import { JUDGE_HEADER, judgeLink } from './judge-link.ts';
 import { pastedSizeNames } from './size-names.ts';
 import testHat from '../test-hat.txt';
 
@@ -37,6 +38,10 @@ const pasteBoxElem = document.getElementById('paste-box');
 const boxStateElem = document.getElementById('box-state');
 const topButton = document.getElementById('top-button');
 
+const judge = judgeLink(location.href);
+if (judge.token !== null) history.replaceState(history.state, '', judge.address);
+const judgeHeaders: Record<string, string> = judge.token === null ? {} : { [JUDGE_HEADER]: judge.token };
+
 if (name && root) {
   fetch(`/checks/${name}.json`)
     .then((response) => response.json())
@@ -56,6 +61,7 @@ if (pasteBoxElem && boxStateElem) {
   let currentPattern = '';
   let currentState: BoxState = { kind: 'empty' };
   let currentReading: string[] = [];
+  let judgeActive = false;
 
   const textarea = document.createElement('textarea');
   textarea.className = 'paste-textarea';
@@ -140,6 +146,13 @@ if (pasteBoxElem && boxStateElem) {
     boxStateElem.appendChild(stateBox);
     boxStateElem.appendChild(keeps);
 
+    if (judgeActive) {
+      const judgeLabel = document.createElement('div');
+      judgeLabel.className = 'box-judge';
+      judgeLabel.textContent = judgeActiveWords;
+      boxStateElem.appendChild(judgeLabel);
+    }
+
     button.addEventListener('click', startCounting);
 
     // Update frog
@@ -153,7 +166,7 @@ if (pasteBoxElem && boxStateElem) {
     currentState = boxState(textarea.value, server, currentState);
     drawBoxState(currentState);
 
-    if (!turnstileId && currentState.kind !== 'unreachable' && currentState.kind !== 'day' && currentState.kind !== 'paused') {
+    if (!judgeActive && !turnstileId && currentState.kind !== 'unreachable' && currentState.kind !== 'day' && currentState.kind !== 'paused') {
       await loadTurnstile();
     }
   };
@@ -240,18 +253,21 @@ if (pasteBoxElem && boxStateElem) {
   const startCounting = async () => {
     currentPattern = textarea.value;
 
-    let token: string;
-    try {
-      token = await getTurnstileToken();
-    } catch {
-      currentState = { kind: 'robot' };
-      drawBoxState(currentState);
-      return;
+    let token = '';
+    if (!judgeActive) {
+      try {
+        token = await getTurnstileToken();
+      } catch {
+        currentState = { kind: 'robot' };
+        drawBoxState(currentState);
+        return;
+      }
     }
 
     try {
       const response = await fetch('/api/read', {
         method: 'POST',
+        headers: judgeHeaders,
         body: JSON.stringify({ pattern: currentPattern, token }),
       });
 
@@ -379,9 +395,10 @@ if (pasteBoxElem && boxStateElem) {
   updateCountLine();
 
   // Load initial state
-  fetch('/api/state')
+  fetch('/api/state', { headers: judgeHeaders })
     .then((response) => response.json())
-    .then((state: { state: 'open' } | { state: 'day'; opens: string } | { state: 'paused' }) => {
+    .then((state: ({ state: 'open' } | { state: 'day'; opens: string } | { state: 'paused' }) & { judge?: true }) => {
+      judgeActive = state.judge === true;
       if (state.state === 'day') {
         updateBoxState({ state: 'day', opens: state.opens });
       } else if (state.state === 'paused') {

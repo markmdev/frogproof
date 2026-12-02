@@ -5,8 +5,8 @@
   "routes": [{ "pattern": "frogproof.dev", "custom_domain": true }],
   "workers_dev": true,
   "vars": {
-    "TOTAL_LIMIT": "15000000",
-    "EARLY_LIMIT": "5000000",
+    "PUBLIC_TOTAL_LIMIT": "10000000",
+    "EARLY_LIMIT": "3000000",
     "EARLY_UNTIL": "2026-12-16T00:00:00Z"
   },
   "assets": {
