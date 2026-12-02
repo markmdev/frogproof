@@ -104,7 +104,7 @@ export const resultsWords = {
   head: 'HOW WELL IT COUNTS',
   title: 'Every pattern we tried',
   under:
-    'Each pattern was read once, before this counter was written, and the readings were frozen. Every number here is the counter run on them.',
+    'The first three sets were read and frozen before the counter was built. The fresh set was sealed then, and read and scored on 1 December. The scores below use those fixed readings.',
   checkHead: 'Check it yourself',
   checkWords: 'One command in the repository prints the same numbers.',
   checkCommand: 'npm run score',
@@ -113,6 +113,8 @@ export const resultsWords = {
 };
 
 export const tryHat = 'Try a test hat';
+
+export const judgeActiveWords = 'Judge access active';
 
 export const pasteBoxPlaceholder = 'Paste the written directions here, from the cast-on to the bind-off.';
 
