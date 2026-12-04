@@ -4,6 +4,7 @@ Frogproof counts a knitting pattern's stitches row by row, in every size, and ma
 
 - **Site:** https://frogproof.dev
 - **How well it counts:** https://frogproof.dev/results/
+- **Demo video:** https://www.youtube.com/watch?v=fS-l2YD37Nc
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026, category Frankenstein: a language model reads each line of a pattern into a small notation, and plain code counts every size.
 
